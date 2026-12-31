@@ -127,3 +127,11 @@ export const INTENTS: IntentDefinition[] = [
     60,
     true,
   ),
+  def(
+    "expected_stipend",
+    "What monthly stipend do you expect?",
+    "Rupees per month for this internship.",
+    "inr_per_month",
+    60,
+    true,
+  ),
