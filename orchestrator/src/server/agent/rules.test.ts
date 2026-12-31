@@ -59,3 +59,64 @@ describe("job identity", () => {
     expect(readJobAddress(one).key).not.toBe(readJobAddress(two).key);
     expect(readJobAddress(one).jobId).toBe("DEV-BE02");
   });
+  it("treats two Amazon requisitions as two jobs, and two links to one job as one", () => {
+    const a = readJobAddress("https://www.amazon.jobs/en/jobs/10572995/sde-intern?cmpid=1");
+    const b = readJobAddress("https://amazon.jobs/jobs/10627794");
+    expect(a.key).toBe("amazon:10572995");
+    expect(b.key).toBe("amazon:10627794");
+    expect(readJobAddress("https://amazon.jobs/en/jobs/10572995").key).toBe(a.key);
+  });
+  it("recognises employer boards", () => {
+    expect(readJobAddress("https://job-boards.greenhouse.io/cloudsek/jobs/6272361004?gh_src=a").key).toBe(
+      "greenhouse:cloudsek:6272361004",
+    );
+    expect(readJobAddress("https://boards.greenhouse.io/embed/job_app?for=cloudsek&token=6272361004").key).toBe(
+      "greenhouse:cloudsek:6272361004",
+    );
+    expect(() => readJobAddress("javascript:alert(1)")).toThrow();
+  });
+});
+
+describe("eligibility", () => {
+  it("does not read an internship year as a graduation year", () => {
+    expect(readBatches("SDE Intern, Summer 2027. Apply now.").years).toEqual([]);
+    const text =
+      "Summer 2027 internship. Candidates must be graduating between December 2027 and September 2029.";
+    expect(readBatches(text).years).toEqual([2027, 2028, 2029]);
+    const checks = checkEligibility(post("SDE Intern 2027", text), facts, DEFAULT_RULES);
+    expect(find(checks, "gradBatch")?.state).toBe("satisfied");
+  });
+  it("excludes a stated batch that does not match and quotes it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "This role is only for the 2027 batch."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "gradBatch")).toMatchObject({ state: "excluded", excerpt: expect.stringContaining("2027 batch") });
+    expect(verdictOf(checks)).toBe("excluded");
+  });
+  it("asks for the graduation month instead of guessing it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "Open to 2028 graduates."),
+      { ...facts, gradMonth: null },
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "gradBatch")).toMatchObject({ state: "missing", needsAnswer: "grad_month" });
+  });
+  it("flags “related field” for a Civil student without deciding it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "Pursuing a degree in Computer Science, Information Technology or a related field."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "degree")).toMatchObject({ state: "conflict", resolveBy: "employer" });
+    expect(verdictOf(checks)).toBe("check");
+  });
+  it("excludes a strict computer science rule", () => {
+    const checks = checkEligibility(
+      post("Engineer", "Must have a B.Tech in Computer Science only."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "degree")?.state).toBe("excluded");
+  });
