@@ -133,3 +133,64 @@ export function ProofPage() {
             </ul>
           </section>
         );
+      })}
+      {listed.length > 0 ? (
+        <section>
+          <h2>Skills your resume lists</h2>
+          <p>{listed.join(", ")}</p>
+          <p className="small soft">
+            A listed skill counts for half as much as one with proof.
+          </p>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+const LABEL = {
+  unconfirmed: "Not confirmed",
+  confirmed: "Confirmed",
+  blocked: "Blocked",
+};
+
+function Item({ item }: { item: ProofItem }) {
+  const [editing, setEditing] = useState(false);
+  const change = useAct((body: Record<string, unknown>) =>
+    send("PATCH", `/proof/${item.id}`, body),
+  );
+  const remove = useAct(() => send("DELETE", `/proof/${item.id}`), "Deleted");
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    change.mutate(
+      {
+        text: String(data.get("text")),
+        sourceUrl: String(data.get("url")).trim() || null,
+        status: "confirmed",
+      },
+      { onSuccess: () => setEditing(false) },
+    );
+  };
+  if (editing)
+    return (
+      <li>
+        <form className="ja-form" onSubmit={submit}>
+          <label>
+            What you did
+            <textarea name="text" required defaultValue={item.text} />
+          </label>
+          <label>
+            Link to it
+            <input name="url" type="url" defaultValue={item.sourceUrl ?? ""} />
+          </label>
+          <div className="ja-actions">
+            <button type="submit" className="main">
+              Save and confirm
+            </button>
+            <button type="button" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </li>
+    );
