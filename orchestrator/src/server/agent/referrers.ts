@@ -785,7 +785,7 @@ export function readReferrers(id: string): ReferrerSearch {
     at: saved?.at ?? null,
     notes: saved?.notes ?? [],
     college,
-    alumni: college ? alumniLink(opening.employer, college) : null,
+    alumni: college ? alumniLink(target.employer, college) : null,
     people: (saved?.people ?? []).map(({ score: _score, ...person }) => {
       const message = draftToStranger(opening, lead, person);
       return {
