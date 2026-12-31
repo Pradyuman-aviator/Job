@@ -394,3 +394,13 @@ export async function scanAll(): Promise<void> {
     status.finishedAt = nowIso();
     writeKv("last_scan", status);
   }
+}
+
+/** Deadlines pass even when the board is slow to remove the job. */
+export function expireOld(now = nowIso()): void {
+  run(
+    "UPDATE agent_openings SET state='closed', closed_at=? WHERE tenant_id=? AND state<>'closed' AND deadline_at IS NOT NULL AND deadline_at<?",
+    now,
+    tenant(),
+    now,
+  );
