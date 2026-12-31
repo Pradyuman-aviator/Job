@@ -282,7 +282,9 @@ describe("claims", () => {
     ).toBe(false);
   });
   it("blocks a skill that was never shown", () => {
-    expect(checkClaims("I built backend services in Rust.", items, [])[0].reason).toContain("Rust");
+    expect(
+      checkClaims("I built backend services in Rust.", items, [])[0].reason,
+    ).toContain("Rust");
   });
   it("respects a claim you blocked, and warns about a dead link", () => {
     const blocked = { ...items[1], status: "blocked" as const };
