@@ -467,3 +467,13 @@ function location(
       "Remote, but no hiring country is stated.",
       { excerpt: post.location || null, resolveBy: "employer" },
     );
+  }
+  if (place === "remote_open")
+    return check(
+      "location",
+      label,
+      "satisfied",
+      "Remote across a region that includes India.",
+      {
+        excerpt: post.location,
+      },
