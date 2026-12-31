@@ -69,3 +69,14 @@ export function readJobAddress(raw: string): JobAddress {
         board: null,
         jobId: id,
       };
+  }
+  const named = ["jobId", "jobid", "job_id", "gh_jid", "reqId", "req", "id"];
+  const jobId =
+    named.map((name) => url.searchParams.get(name)).find(Boolean) ?? null;
+  return {
+    key: `url:${url.toString()}`,
+    url: url.toString(),
+    board: null,
+    jobId,
+  };
+}
