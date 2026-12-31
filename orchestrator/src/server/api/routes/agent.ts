@@ -228,3 +228,11 @@ agentRouter.post(
         snapshot: JSON.stringify(packet?.sheet ?? []),
       }),
     );
+    ok(res, getSubmission(id));
+  }),
+);
+agentRouter.post(
+  "/openings/:id/studio",
+  asyncRoute(async (req, res) =>
+    ok(res, { jobId: await sendToJobOps(opening(param(req)).id) }),
+  ),
