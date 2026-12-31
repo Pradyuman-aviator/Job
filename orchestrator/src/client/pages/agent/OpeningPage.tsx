@@ -260,3 +260,76 @@ function SubmissionBox({
       </div>
     </section>
   );
+}
+
+type FillReport = {
+  filled: string[];
+  left: Array<{ label: string; reason: string }>;
+};
+
+function PacketView({ id }: { id: string }) {
+  const navigate = useNavigate();
+  const query = useAgent<Packet>(`/openings/${id}/packet`);
+  const [report, setReport] = useState<FillReport | null>(null);
+  const fill = useAct(
+    () => send<FillReport>("POST", `/openings/${id}/fill`),
+    "Form filled. Check it, then submit it yourself.",
+  );
+  const studio = useAct(() =>
+    send<{ jobId: string }>("POST", `/openings/${id}/studio`),
+  );
+  const packet = query.data;
+  if (!packet) return <Loading query={query} />;
+  const ready = packet.sheet.filter((row) => row.status === "ready").length;
+  return (
+    <>
+      <section>
+        <h2>Your proof for this job</h2>
+        {packet.evidence.length === 0 ? (
+          <p className="soft">
+            The posting names no skill this app recognises.
+          </p>
+        ) : (
+          <ul className="ja-list">
+            {packet.evidence.map((row) => (
+              <li key={row.need} className="ja-item">
+                <div>
+                  <h3>{row.need}</h3>
+                  <p className="small">
+                    {row.proof
+                      ? row.proof.text
+                      : "No confirmed proof. Do not claim it."}
+                  </p>
+                </div>
+                <span className="soft small">
+                  {row.required ? "Asked for" : "Bonus"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {packet.resumeEdits.length > 0 ? (
+        <section>
+          <h2>Resume changes for this job</h2>
+          <p className="soft">
+            Your existing sentences stay as you wrote them.
+          </p>
+          <ul className="ja-list">
+            {packet.resumeEdits.map((edit) => (
+              <li key={edit.change}>
+                <strong>{edit.change}.</strong> {edit.because}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section>
+        <button
+          type="button"
+          disabled={studio.isPending}
+          onClick={() =>
+            studio.mutate(undefined, {
+              onSuccess: ({ jobId }) => navigate(`/job/${jobId}`),
+            })
+          }
