@@ -146,6 +146,21 @@ describe("typst resume renderer", () => {
     expect(typst).toContain("= Technical Skills");
   });
 
+  it("leaves the date empty when a project has none", async () => {
+    const tokens = await readNativeThemeTokens("classic");
+    const typst = buildTypstDocument(
+      {
+        ...baseDocument,
+        projects: [{ title: "Undated project", bullets: ["Built it"] }],
+      },
+      "__BODY__",
+      tokens,
+    );
+
+    expect(typst).toContain("[*Undated project*], []");
+    expect(typst).not.toContain("[[]]");
+  });
+
   it("renders compact theme tokens and localized section titles", async () => {
     const tokens = await readNativeThemeTokens("compact");
     const typst = buildTypstDocument(
