@@ -301,3 +301,14 @@ export type TodayBrief = {
     offRole: number;
     failedSources: number;
   };
+};
+
+export type ScanStatus = {
+  running: boolean;
+  startedAt: string | null;
+  finishedAt: string | null;
+  done: number;
+  total: number;
+  found: number;
+  failed: number;
+};
