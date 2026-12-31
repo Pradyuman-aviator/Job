@@ -132,19 +132,32 @@ function parseTex(tex: string): ParsedResume {
 }
 
 const HEADINGS =
-  /^(experience|work experience|projects?|education|(?:technical )?skills|achievements.*|leadership|open source.*|awards|certifications?|publications?)\s*:?$/i;
+  /^((?:work |professional |industry |research )?experience|(?:work|employment) history|internships?|(?:key |personal |academic |selected )?projects?|education|(?:technical |core |key )?skills.*|achievements.*|honou?rs.*|leadership.*|open[- ]source.*|awards.*|certifi\w+.*|publications?|positions? of responsibility|extra[- ]?curricular.*|volunteer\w*.*|(?:relevant )?coursework|summary|objective|profile|about me)\s*:?$/i;
+const IDLE = /^(summary|objective|profile|about me|(relevant )?coursework)$/i;
 
 function parseText(text: string): ParsedResume {
   const items: ParsedProof[] = [];
   const listed = new Set<string>();
   let section = "Resume";
   let group = "";
+  let groupUrl: string | null = null;
+  // Two plain lines in a row are one heading: the place, then the role.
+  let naming = false;
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/^#+\s*/, "").trim();
+    let line = raw.replace(/^#+\s*/, "").trim();
+    // The PDF reader keeps a link as <url> at the end of its line.
+    const link = line.match(/\s*<(https?:\/\/[^<>\s]+)>$/);
+    if (link)
+      line = line
+        .slice(0, link.index)
+        .replace(/\s*\[[^\]]{1,24}\]/g, "")
+        .trim();
     if (!line) continue;
-    if (HEADINGS.test(line)) {
+    if (line.length < 60 && HEADINGS.test(line)) {
       section = line.replace(/:$/, "");
       group = section;
+      groupUrl = null;
+      naming = false;
       continue;
     }
     if (/skill/i.test(section)) {
@@ -153,15 +166,27 @@ function parseText(text: string): ParsedResume {
     }
     const bullet = line.match(/^[-•*–▪◦]\s*(.+)$/);
     const previous = items.at(-1);
-    if (bullet)
+    if (bullet) {
       items.push({
         group: group || section,
         text: bullet[1].trim(),
-        url: bullet[1].match(/https?:\/\/\S+/)?.[0] ?? null,
+        url: link?.[1] ?? bullet[1].match(/https?:\/\/\S+/)?.[0] ?? groupUrl,
       });
-    else if (previous && previous.group === group && /^[a-z(]/.test(line))
+      naming = false;
+    } else if (/^education$/i.test(section))
+      items.push({ group: "Education", text: line, url: null });
+    else if (
+      previous &&
+      !naming &&
+      previous.group === group &&
+      /^[a-z(]/.test(line)
+    )
       previous.text += ` ${line}`;
-    else if (section !== "Resume") group = line;
+    else if (section !== "Resume" && !IDLE.test(section)) {
+      group = naming ? `${group} | ${line}` : line;
+      groupUrl = link?.[1] ?? (naming ? groupUrl : null);
+      naming = !naming;
+    }
   }
   return { items, listed: [...listed] };
 }
