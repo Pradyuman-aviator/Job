@@ -228,6 +228,9 @@ export function agrees(
   }
 }
 
+type Doubt = FormField & { saved: string | null };
+
+/** Also returns the filled fields these rules could not judge. */
 export function checkByRules(
   fields: FormField[],
   answers: SavedAnswer[],
