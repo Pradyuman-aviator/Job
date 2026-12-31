@@ -211,3 +211,10 @@ function requirements(
   const bonus = description.search(
     /\b(?:nice[- ]to[- ]have|good[- ]to[- ]have|bonus|preferred (?:qualifications|skills)|plus points|brownie points|it'?s a plus)\b/i,
   );
+  const must = bonus > 200 ? description.slice(0, bonus) : description;
+  const needed = new Set(skillsIn(must));
+  return skillsIn(description).map((skill) => ({
+    skill,
+    required: needed.has(skill),
+  }));
+}
