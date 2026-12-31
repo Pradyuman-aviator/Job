@@ -159,7 +159,11 @@ function AskQwen() {
         </div>
       </form>
       {run ? (
-        <div className="ja-stack" aria-live="polite">
+        <div
+          className="ja-stack"
+          style={{ marginTop: "1.5rem" }}
+          aria-live="polite"
+        >
           <h3>{run.question}</h3>
           {run.steps.length > 0 ? (
             <ol className="small soft">
