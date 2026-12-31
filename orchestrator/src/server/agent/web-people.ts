@@ -15,3 +15,17 @@ export type WebPerson = {
   source: { label: string; url: string };
   score: number;
 };
+
+const words = (name: string) => normalizeName(name).replace(/ /g, "\\W+");
+
+/**
+ * Does this line say the person works there now? A past job, or the name alone
+ * among many others, does not count.
+ */
+export function worksNow(line: string, employer: string): boolean {
+  const key = words(employer);
+  if (!key) return false;
+  const past = new RegExp(
+    `\\b(?:ex|former(?:ly)?|previously|past|was|alum(?:ni|na|nus)?)\\b[^.;|·•\\n]{0,50}\\b${key}\\b`,
+    "i",
+  );
