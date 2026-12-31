@@ -144,7 +144,14 @@ function parseText(text: string): ParsedResume {
   // Two plain lines in a row are one heading: the place, then the role.
   let naming = false;
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/^#+\s*/, "").trim();
+    let line = raw.replace(/^#+\s*/, "").trim();
+    // The PDF reader keeps a link as <url> at the end of its line.
+    const link = line.match(/\s*<(https?:\/\/[^<>\s]+)>$/);
+    if (link)
+      line = line
+        .slice(0, link.index)
+        .replace(/\s*\[[^\]]{1,24}\]/g, "")
+        .trim();
     if (!line) continue;
     if (HEADINGS.test(line)) {
       section = line.replace(/:$/, "");
