@@ -516,5 +516,6 @@ describe("reading outside text", () => {
     ])
       expect(isPrivateAddress(ip)).toBe(true);
     expect(isPrivateAddress("140.82.121.4")).toBe(false);
+    expect(isPrivateAddress("2606:4700::6810:84e5")).toBe(false);
   });
 });
