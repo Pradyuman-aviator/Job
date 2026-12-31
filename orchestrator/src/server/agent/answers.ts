@@ -83,3 +83,10 @@ export const INTENTS: IntentDefinition[] = [
     "text",
     180,
   ),
+  def(
+    "percentage",
+    "What percentage does your college certify?",
+    "Only use your college's own conversion.",
+    "number",
+    180,
+  ),
