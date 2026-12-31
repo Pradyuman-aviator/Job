@@ -186,3 +186,15 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     },
     interview: interviewQuestions(evidence, lead),
   };
+}
+
+function interviewQuestions(
+  evidence: Packet["evidence"],
+  lead: ProofItem[],
+): string[] {
+  const out = lead
+    .slice(0, 3)
+    .map(
+      (item) =>
+        `${plainGroup(item.group)}: “${shortClaim(item.text)}”. What was broken before, what did you try first, and how do you know it worked?`,
+    );
