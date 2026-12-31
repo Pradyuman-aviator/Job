@@ -112,6 +112,12 @@ export function TodayPage() {
       <div className="ja-two side-first">
         <div className="ja-stack" id="queue">
           <Setup brief={brief} />
+          {brief.setup.proof === 0 && brief.queue.length > 0 ? (
+            <p className="soft">
+              This is a preview. Your real list starts once you confirm some
+              proof.
+            </p>
+          ) : null}
           {brief.queue.map((item) => (
             <OpeningCard key={item.opening.id} item={item} />
           ))}
