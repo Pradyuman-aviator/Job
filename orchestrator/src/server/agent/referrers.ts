@@ -591,3 +591,20 @@ type Saved = { at: string; people: Found[]; notes: string[] };
 const keyOf = (id: string) => `referrers:${id}`;
 let running: { id: string; now: string } | null = null;
 
+export const getCollege = () => readKv<string>("college", "");
+export const saveCollege = (college: string) => writeKv("college", college);
+
+export function readReferrers(id: string): ReferrerSearch {
+  const opening = getOpening(id);
+  if (!opening) throw new Error("This job is not on this laptop");
+  const saved = readKv<Saved | null>(keyOf(id), null);
+  const college = getCollege();
+  const lead = leadProof(id);
+  const proof = listProof();
+  const skills = listedSkills();
+  const asked = new Map(
+    listContacts(opening.employer).map((item) => [
+      normalizeName(item.name),
+      item.lastContactAt,
+    ]),
+  );
