@@ -239,3 +239,7 @@ describe("the filled form", () => {
       {},
       ask,
     );
+    expect(result.qwen).toBe(false);
+    expect(result.issues).toHaveLength(1);
+  });
+});
