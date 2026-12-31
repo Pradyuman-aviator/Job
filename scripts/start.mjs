@@ -137,6 +137,7 @@ const server = spawn(
   },
 );
 server.on("exit", (code) => {
+  stopSearch();
   if (code) console.error(`The app stopped. The reason is in ${log}`);
   process.exit(code ?? 0);
 });
