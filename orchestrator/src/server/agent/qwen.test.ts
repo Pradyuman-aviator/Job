@@ -100,3 +100,12 @@ describe("Qwen and the web crawler", () => {
     await runQwen({ task: "x", schema: {}, toolbox, ask });
     expect(toolbox.call).toHaveBeenCalledTimes(1);
   });
+
+  it("carries on when a tool fails, and reports it", async () => {
+    const toolbox = box();
+    toolbox.call.mockRejectedValueOnce(new Error("Timed out"));
+    const { ask, sent } = script(
+      callTool("find_jobs", { url: "a" }),
+      say("Could not read it"),
+      final(),
+    );
