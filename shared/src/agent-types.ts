@@ -138,3 +138,15 @@ export type EvaluatedOpening = {
     requisitionId: string | null;
   }>;
 };
+
+export type AnswerUnit =
+  | "text"
+  | "month"
+  | "date"
+  | "yes_no"
+  | "inr_per_month"
+  | "inr_per_year"
+  | "days"
+  | "number"
+  | "list";
+
