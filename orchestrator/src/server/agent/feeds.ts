@@ -1,0 +1,142 @@
+/** Readers for employers' own public job boards. */
+import type { FormQuestion, SourceKind } from "@shared/agent-types";
+import { getJson } from "./net";
+import { htmlToText } from "./text";
+
+export type RawOpening = {
+  jobId: string;
+  /** Overrides the default identity, for feeds that carry many employers. */
+  key?: string;
+  employer: string | null;
+  title: string;
+  location: string;
+  url: string;
+  applyUrl: string;
+  /** null means the list left it out and it must be read separately. */
+  description: string | null;
+  postedAt: string | null;
+  deadlineAt: string | null;
+  updatedToken: string | null;
+};
+export type Detail = {
+  description: string;
+  questions: FormQuestion[] | null;
+  deadlineAt?: string | null;
+};
+export type Feed = {
+  list(token: string): Promise<RawOpening[]>;
+  detail?(token: string, jobId: string): Promise<Detail>;
+};
+
+const iso = (value: unknown): string | null => {
+  if (value === null || value === undefined || value === "") return null;
+  const date = new Date(value as string | number);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
+const slug = (token: string) => encodeURIComponent(token);
+
+type GreenhouseJob = {
+  id: number;
+  title: string;
+  company_name?: string;
+  location?: { name?: string };
+  offices?: Array<{ name?: string; location?: string | null }>;
+  absolute_url: string;
+  updated_at?: string;
+  first_published?: string;
+  application_deadline?: string | null;
+  content?: string;
+  questions?: Array<{
+    label: string;
+    required: boolean | null;
+    fields: Array<{ type: string }>;
+  }>;
+};
+
+const greenhouse: Feed = {
+  async list(token) {
+    const body = await getJson<{ jobs: GreenhouseJob[] }>(
+      `https://boards-api.greenhouse.io/v1/boards/${slug(token)}/jobs`,
+    );
+    return body.jobs.map((job) => ({
+      jobId: String(job.id),
+      employer: job.company_name?.trim() || null,
+      title: job.title.trim(),
+      location: job.location?.name?.trim() ?? "",
+      url: job.absolute_url,
+      applyUrl: `https://job-boards.greenhouse.io/${slug(token)}/jobs/${job.id}`,
+      description: null,
+      postedAt: iso(job.first_published),
+      deadlineAt: iso(job.application_deadline),
+      updatedToken: job.updated_at ?? null,
+    }));
+  },
+  async detail(token, jobId) {
+    const job = await getJson<GreenhouseJob>(
+      `https://boards-api.greenhouse.io/v1/boards/${slug(token)}/jobs/${slug(jobId)}?questions=true`,
+    );
+    return {
+      description: htmlToText(job.content ?? ""),
+      deadlineAt: iso(job.application_deadline),
+      questions:
+        job.questions?.map((question) => ({
+          label: question.label.trim(),
+          required: Boolean(question.required),
+          type: question.fields[0]?.type ?? "text",
+        })) ?? null,
+    };
+  },
+};
+
+type LeverJob = {
+  id: string;
+  text: string;
+  categories?: {
+    location?: string;
+    allLocations?: string[];
+    commitment?: string;
+  };
+  createdAt?: number;
+  descriptionPlain?: string;
+  lists?: Array<{ text: string; content: string }>;
+  additionalPlain?: string;
+  hostedUrl: string;
+  applyUrl: string;
+  workplaceType?: string;
+};
+const lever: Feed = {
+  async list(token) {
+    const jobs = await getJson<LeverJob[]>(
+      `https://api.lever.co/v0/postings/${slug(token)}?mode=json`,
+    );
+    return jobs.map((job) => {
+      const places = job.categories?.allLocations?.length
+        ? job.categories.allLocations
+        : [job.categories?.location ?? ""];
+      if (job.workplaceType === "remote" && !/remote/i.test(places.join()))
+        places.push("Remote");
+      return {
+        jobId: job.id,
+        employer: null,
+        title: job.text.trim(),
+        location: places.filter(Boolean).join("; "),
+        url: job.hostedUrl,
+        applyUrl: job.applyUrl,
+        description: [
+          job.descriptionPlain,
+          ...(job.lists ?? []).map(
+            (list) => `${list.text}\n${htmlToText(list.content)}`,
+          ),
+          job.additionalPlain,
+        ]
+          .filter(Boolean)
+          .join("\n\n")
+          .trim(),
+        postedAt: iso(job.createdAt),
+        deadlineAt: null,
+        updatedToken: null,
+      };
+    });
+  },
+};
+
