@@ -787,10 +787,12 @@ const PARTS: Array<[keyof QwenParts, string]> = [
 const LOOKED = { found: "Jobs found", none: "No match", failed: "Not read" };
 
 function QwenPanel() {
-  const query = useAgent<{ parts: QwenParts; work: QwenWork; model: string }>(
-    "/qwen",
-    5_000,
-  );
+  const query = useAgent<{
+    parts: QwenParts;
+    work: QwenWork;
+    model: string;
+    reader: string;
+  }>("/qwen", 5_000);
   const save = useAct(
     (parts: QwenParts) => send("PUT", "/qwen", parts),
     "Saved",
