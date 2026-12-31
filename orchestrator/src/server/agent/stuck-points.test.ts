@@ -34,8 +34,8 @@ const facts: Facts = {
 };
 const nothing: RawReading = {
   batch_quote: "",
-  batch_from: null,
-  batch_to: null,
+  batch_from: 0,
+  batch_to: 0,
   degree_quote: "",
   degree_rule: "not_stated",
   years_quote: "",
