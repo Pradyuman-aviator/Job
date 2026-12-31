@@ -56,3 +56,22 @@ export function chooseQueue(
     picked.push(item);
     count(item);
   }
+  return picked;
+}
+
+export function pendingQuestions(
+  list: EvaluatedOpening[],
+  answers = listAnswers(),
+): PendingQuestion[] {
+  const found = new Map<string, PendingQuestion>();
+  const add = (
+    intent: string,
+    context: string,
+    wording: string | null,
+    item: EvaluatedOpening | null,
+  ) => {
+    const definition = INTENT.get(intent);
+    if (!definition) return;
+    const saved = answers.find(
+      (entry) => entry.intent === intent && entry.context === context,
+    );
