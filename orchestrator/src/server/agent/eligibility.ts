@@ -117,13 +117,17 @@ export function readBatches(text: string): {
       const [low, high] = [Math.min(...years), Math.max(...years)];
       years = Array.from({ length: high - low + 1 }, (_, i) => low + i);
     }
-    const open = /or later|onwards|and after|\bafter\b|no earlier/i.test(
-      hit.excerpt,
-    )
-      ? "after"
-      : /or earlier|\bbefore\b|\bby\b|no later/i.test(hit.excerpt)
-        ? "before"
-        : null;
+    const near = hit.excerpt.slice(hit.excerpt.indexOf(hit.text.slice(0, 12)));
+    const open =
+      /\b20[2-3]\d\s*(?:or later|or after|onwards?|and (?:after|later|above|beyond))|\b(?:after|no earlier than)\s+(?:[a-z/]+\s+){0,2}20[2-3]\d/i.test(
+        near,
+      )
+        ? "after"
+        : /\b20[2-3]\d\s*(?:or (?:earlier|before))|\b(?:by|before|no later than|until)\s+(?:[a-z/]+\s+){0,3}20[2-3]\d/i.test(
+              near,
+            )
+          ? "before"
+          : null;
     return { years: [...new Set(years)].sort(), excerpt: hit.excerpt, open };
   }
   return { years: [], excerpt: null, open: null };
