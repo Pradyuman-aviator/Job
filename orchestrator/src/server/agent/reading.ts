@@ -55,3 +55,12 @@ export type RawReading = {
   place_quote: string;
   india_allowed: string;
 };
+
+export const readingTask = (title: string, description: string) =>
+  `Read this job posting and answer four questions about who may apply.
+Copy each quote word for word from the posting. Use an empty quote, null or "not_stated" when the posting does not say it.
+1. batch: which graduation years may apply?
+2. degree: is any branch allowed, or only computer science?
+3. years: what is the lowest number of years of work experience asked for? Freshers welcome means 0.
+4. place: may someone living in India do this job?
+
