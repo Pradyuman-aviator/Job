@@ -19,6 +19,7 @@ import {
 } from "./eligibility";
 import { scoreFit, titleKey } from "./fit";
 import { listedSkills, listProof } from "./proof";
+import { applyReading, type Reading } from "./reading";
 import { toOpening } from "./scan";
 import { all, get, getRules, tenant } from "./store";
 import { normalizeName } from "./text";
