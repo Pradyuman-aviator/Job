@@ -98,8 +98,8 @@ export function checkReading(raw: RawReading, posting: string): Reading {
   // "By 2028" also takes earlier years, and "2027 or later" later ones.
   const one = raw.batch_from === raw.batch_to;
   const from =
-    raw.batch_from ?? (EARLIER.test(batch_quote) ? null : raw.batch_to);
-  const to = raw.batch_to ?? (LATER.test(batch_quote) ? null : raw.batch_from);
+    (one && EARLIER.test(batch_quote) ? null : raw.batch_from) || null;
+  const to = (one && LATER.test(batch_quote) ? null : raw.batch_to) || null;
   const named = [from, to].filter((year) => year !== null);
   return {
     batch:
