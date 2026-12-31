@@ -62,6 +62,20 @@ describe("AgentRoutes", () => {
 
   it("sends a first visit to account setup", async () => {
     vi.mocked(hasAuthenticatedSession).mockReturnValue(false);
+    vi.mocked(getAuthBootstrapStatus).mockResolvedValue({
+      setupRequired: true,
+    } as never);
+    show("/", "/");
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("/onboarding"),
+    );
+  });
+
+  it("asks for sign-in before loading anything and remembers the page", async () => {
+    vi.mocked(hasAuthenticatedSession).mockReturnValue(false);
+    vi.mocked(getAuthBootstrapStatus).mockResolvedValue({
+      setupRequired: false,
+    } as never);
     show("/openings", "/openings");
     expect(screen.getByRole("status")).toHaveTextContent(
       "/sign-in?next=%2Fopenings",
