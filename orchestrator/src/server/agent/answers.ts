@@ -494,3 +494,14 @@ export function buildSheet(
         value: null,
         note: `Old answer “${saved.value}” needs confirming.`,
       };
+    const unit = UNIT_WORDS[saved.unit];
+    return {
+      ...base,
+      status: "ready",
+      value: saved.value,
+      note: INTENT.get(read.intent)?.sensitive
+        ? `Check before sending${unit ? `. In ${unit}` : ""}.`
+        : `Approved ${saved.approvedAt.slice(0, 10)}${unit ? `. In ${unit}` : ""}.`,
+    };
+  });
+}
