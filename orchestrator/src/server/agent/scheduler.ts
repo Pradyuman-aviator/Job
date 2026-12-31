@@ -3,6 +3,7 @@ import { logger } from "@infra/logger";
 import { sanitizeUnknown } from "@infra/sanitize";
 import { discoverEmployers, prettify } from "./discover";
 import { pullFromJobOps } from "./inbox";
+import { runQwenWork } from "./pipeline";
 import { addSource, scanAll, scanStatus } from "./scan";
 import employers from "./seed-employers.json";
 import { readKv, writeKv } from "./store";
