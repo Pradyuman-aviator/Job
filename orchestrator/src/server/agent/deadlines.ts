@@ -102,3 +102,20 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
           String.raw`${clock}\s*(?:\(?[a-z]{2,4}\)?)?\s*(?:on|,)?\s*$`,
           "i",
         ),
+      );
+    const hasTime = Boolean(time && (time[2] || time[3]));
+    let hour = hasTime ? Number(time?.[1]) : 23;
+    const minute = hasTime ? Number(time?.[2] ?? 0) : 59;
+    if (hasTime && /pm/i.test(time?.[3] ?? "") && hour < 12) hour += 12;
+    if (hasTime && /am/i.test(time?.[3] ?? "") && hour === 12) hour = 0;
+    const named = `${before} ${after}`.match(
+      /\b(ist|utc|gmt|pst|pdt|pt|est|edt|et|cet|cest|bst|sgt)\b/i,
+    )?.[1];
+    const zone = ZONES[named?.toLowerCase() ?? "ist"];
+    const wall = Date.UTC(year, monthIndex, day, hour, minute);
+    const at = new Date(wall - offsetMinutes(zone, new Date(wall)) * 60_000);
+    return {
+      at: at.toISOString(),
+      text: around.replace(/\s+/g, " ").trim(),
+      zone: `${named ? named.toUpperCase() : "IST, because none was written"}${hasTime ? "" : ", end of day assumed"}`,
+    };
