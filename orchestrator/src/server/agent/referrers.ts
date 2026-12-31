@@ -92,3 +92,13 @@ type Person = {
   location: string | null;
   html_url: string;
 };
+
+const hostOf = (link: string | null) => {
+  try {
+    const url = new URL(
+      /^https?:/i.test(link ?? "") ? `${link}` : `https://${link}`,
+    );
+    return url.hostname.includes(".") ? url.hostname.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
