@@ -27,6 +27,8 @@ function useReviewTimer(active: boolean) {
   }, [active]);
 }
 
+const SETUP_QUESTIONS = 7;
+
 function Setup({ brief }: { brief: TodayBrief }) {
   const steps = [
     {
