@@ -219,6 +219,29 @@ function requirements(
   }));
 }
 
+type Asks = {
+  needs: ReturnType<typeof requirements>;
+  domains: string[];
+};
+const asked = new Map<string, Asks>();
+
+/** What a posting asks for. Its words do not change when your proof does. */
+function asksFor(title: string, description: string): Asks {
+  const text = `${title}\n${description}`;
+  let asks = asked.get(text);
+  if (!asks) {
+    asks = {
+      needs: requirements(description),
+      domains: Object.entries(DOMAINS)
+        .filter(([, domain]) => domain.posting.test(text))
+        .map(([name]) => name),
+    };
+    if (asked.size > 20_000) asked.clear();
+    asked.set(text, asks);
+  }
+  return asks;
+}
+
 export function scoreFit(
   title: string,
   description: string,
@@ -227,7 +250,8 @@ export function scoreFit(
 ): RoleFit {
   const { family, reason } = readFamily(title);
   const usable = proof.filter((item) => item.status === "confirmed");
-  const skills = requirements(description).map(({ skill, required }) => ({
+  const asks = asksFor(title, description);
+  const skills = asks.needs.map(({ skill, required }) => ({
     skill,
     required,
     proofIds: usable
@@ -235,11 +259,8 @@ export function scoreFit(
       .map((item) => item.id),
     listed: listed.includes(skill),
   }));
-  const text = `${title}\n${description}`;
   const mine = new Set(usable.flatMap((item) => item.domains));
-  const domains = Object.entries(DOMAINS)
-    .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
-    .map(([name]) => name);
+  const domains = asks.domains.filter((name) => mine.has(name));
 
   let got = 0;
   let total = 0;
