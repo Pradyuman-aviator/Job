@@ -799,3 +799,12 @@ export function checkEligibility(
     ...conditions(post, facts),
   ].filter((item): item is EligibilityCheck => item !== null);
 }
+
+export function verdictOf(checks: EligibilityCheck[]): Verdict {
+  if (checks.some((item) => item.state === "excluded")) return "excluded";
+  return checks.some(
+    (item) => item.state === "missing" || item.state === "conflict",
+  )
+    ? "check"
+    : "eligible";
+}
