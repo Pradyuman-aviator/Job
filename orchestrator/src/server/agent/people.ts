@@ -55,3 +55,18 @@ const toContact = (row: Row): Contact => ({
   lastContactAt: row.last_contact_at as string | null,
   followUpOn: row.follow_up_on as string | null,
 });
+
+export function addContact(input: {
+  name: string;
+  company: string;
+  role?: string;
+  relation?: string;
+  url?: string | null;
+  source?: string;
+}): boolean {
+  const old = get(
+    "SELECT id FROM agent_contacts WHERE tenant_id=? AND name=? AND company=?",
+    tenant(),
+    input.name,
+    input.company,
+  );
