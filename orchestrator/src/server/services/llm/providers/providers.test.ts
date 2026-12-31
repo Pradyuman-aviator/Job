@@ -283,6 +283,28 @@ describe("provider adapters", () => {
     expect(request.headers.Authorization).toBe("Bearer local-token");
   });
 
+  it("asks a local Qwen for a direct answer with room for a resume", () => {
+    const request = ollamaStrategy.buildRequest({
+      mode: "json_schema",
+      baseUrl: "http://localhost:11434",
+      apiKey: null,
+      model: "qwen3.5:4b",
+      messages,
+      jsonSchema: schema,
+    });
+
+    expect(request.url).toBe("http://localhost:11434/api/chat");
+    expect(request.body).toMatchObject({
+      think: false,
+      stream: false,
+      format: schema.schema,
+      options: { num_ctx: 12_288 },
+    });
+    expect(ollamaStrategy.extractText({ message: { content: "ok" } })).toBe(
+      "ok",
+    );
+  });
+
   it("sends the LiteLLM virtual key only when one is configured", () => {
     const withKey = liteLlmStrategy.buildRequest({
       mode: "none",
