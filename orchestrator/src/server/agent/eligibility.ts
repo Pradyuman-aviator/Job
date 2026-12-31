@@ -224,3 +224,15 @@ function degree(text: string, facts: Facts): EligibilityCheck {
       : `Names computer science without saying other branches are refused.`,
     { excerpt: cs.excerpt, resolveBy: strict ? "nobody" : "employer" },
   );
+}
+
+function cgpa(text: string, facts: Facts): EligibilityCheck | null {
+  const points =
+    find(
+      text,
+      /\b(?:c?gpa)\b[^.\d\n]{0,40}(\d(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?))?/i,
+    ) ??
+    find(
+      text,
+      /\b(\d(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?))?\s*\+?\s*(?:and above\s*)?c?gpa\b/i,
+    );
