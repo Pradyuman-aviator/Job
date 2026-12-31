@@ -1,0 +1,93 @@
+// @vitest-environment node
+import type { Server } from "node:http";
+import type { RawOpening } from "@server/agent/feeds";
+import type { EvaluatedOpening, TodayBrief } from "@shared/agent-types";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { startServer, stopServer } from "./test-utils";
+
+const LONG =
+  "You will build Python services on Kubernetes with our platform team in Bengaluru. ".repeat(
+    6,
+  );
+const raw = (jobId: string, change: Partial<RawOpening> = {}): RawOpening => ({
+  jobId,
+  employer: "Juspay",
+  title: "Backend Engineer Intern",
+  location: "Bengaluru, India",
+  url: `https://example.com/jobs?jobId=${jobId}`,
+  applyUrl: `https://example.com/apply?jobId=${jobId}`,
+  description: LONG,
+  postedAt: new Date().toISOString(),
+  deadlineAt: null,
+  updatedToken: null,
+  ...change,
+});
+
+describe.sequential("Job Agent", () => {
+  let server: Server;
+  let baseUrl: string;
+  let closeDb: () => void;
+  let tempDir: string;
+  let scan: typeof import("@server/agent/scan");
+  let source: import("@server/agent/scan").SourceRow;
+
+  beforeEach(async () => {
+    ({ server, baseUrl, closeDb, tempDir } = await startServer());
+    scan = await import("@server/agent/scan");
+    source = scan.getSource(
+      scan.addSource("lever", "juspay", "Juspay", "seed"),
+    ) as typeof source;
+    // The first start loads the whole app, which is slow on a cold disk.
+  }, 180_000);
+  afterEach(async () => {
+    await stopServer({ server, closeDb, tempDir });
+  });
+
+  async function call<T>(method: string, path: string, body?: unknown) {
+    const response = await fetch(`${baseUrl}/api/agent${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const json = (await response.json()) as {
+      ok: boolean;
+      data: T;
+      error?: { message: string };
+    };
+    return {
+      status: response.status,
+      data: json.data,
+      error: json.error?.message,
+    };
+  }
+  const list = async (view = "possible") =>
+    (await call<{ items: EvaluatedOpening[] }>("GET", `/openings?view=${view}`))
+      .data.items;
+
+  it("closes a job only after two clean scans miss it, and reopens it", async () => {
+    await scan.recordScan(source, [
+      raw("A-100001"),
+      raw("B-100002", { title: "Data Engineer" }),
+    ]);
+    await scan.recordScan(source, [raw("A-100001")]);
+    expect((await list()).map((item) => item.opening.state).sort()).toEqual([
+      "open",
+      "unconfirmed",
+    ]);
+    await scan.recordScan(source, [raw("A-100001")]);
+    expect(
+      (await list("closed")).map((item) => item.opening.requisitionId),
+    ).toEqual(["B-100002"]);
+    await scan.recordScan(source, [
+      raw("A-100001"),
+      raw("B-100002", { title: "Data Engineer" }),
+    ]);
+    const back = (await list()).find(
+      (item) => item.opening.requisitionId === "B-100002",
+    );
+    expect(back?.opening).toMatchObject({
+      state: "open",
+      changeNote: "Opened again after closing",
+    });
+  });
+
