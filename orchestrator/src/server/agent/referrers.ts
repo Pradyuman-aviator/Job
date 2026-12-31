@@ -708,7 +708,7 @@ export function draftToStranger(
     `We have not met. I found you through ${person.hook}. ${opening.url ? `I am applying for ${opening.title} at ${opening.employer}` : `I am looking for ${opening.title ? `${opening.title} work` : "a role"} at ${opening.employer}`}.`,
     ...claimLines(lead),
     "If this looks like a fit, would you be open to referring me, or telling me who to ask? If not, no problem at all.",
-    `The job: ${opening.url}`,
+    ...(opening.url ? [`The job: ${opening.url}`] : []),
   ].join("\n\n");
 }
 
