@@ -356,3 +356,139 @@ agentRouter.delete(
   }),
 );
 
+agentRouter.get(
+  "/people",
+  asyncRoute(async (_req, res) => ok(res, listContacts())),
+);
+agentRouter.post(
+  "/people",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        name: text(200),
+        company: text(200),
+        role: z.string().trim().max(200).optional(),
+        relation: z.string().trim().max(200).optional(),
+        url: link.optional(),
+      }),
+      req,
+    );
+    ok(res, { added: addContact(input) }, 201);
+  }),
+);
+agentRouter.post(
+  "/people/import",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ text: text(8_000_000) }), req);
+    ok(res, await attempt(() => importConnections(input.text)));
+  }),
+);
+agentRouter.post(
+  "/people/:id/messaged",
+  asyncRoute(async (req, res) => {
+    markMessaged(param(req));
+    ok(res, null);
+  }),
+);
+agentRouter.delete(
+  "/people/:id",
+  asyncRoute(async (req, res) => {
+    deleteContact(param(req));
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/inbox",
+  asyncRoute(async (_req, res) => {
+    pullFromJobOps();
+    ok(res, listInbox());
+  }),
+);
+agentRouter.post(
+  "/inbox",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        subject: text(500),
+        body: text(50_000),
+        receivedAt: z
+          .string()
+          .datetime({ offset: true })
+          .default(() => nowIso()),
+      }),
+      req,
+    );
+    ok(res, { id: addEmail(input) }, 201);
+  }),
+);
+agentRouter.patch(
+  "/inbox/:id",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        openingId: z.string().max(100).optional(),
+        done: z.boolean().optional(),
+      }),
+      req,
+    );
+    if (input.openingId) opening(input.openingId);
+    updateInbox(param(req), input);
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/sources",
+  asyncRoute(async (_req, res) => ok(res, listSources())),
+);
+agentRouter.post(
+  "/sources",
+  asyncRoute(async (req, res) => {
+    const { url } = parse(
+      z.object({
+        url: z.string().trim().url("Paste the careers page link").max(2000),
+      }),
+      req,
+    );
+    const board = await attempt(() => readJobAddress(url).board);
+    if (!board)
+      throw badRequest(
+        "This careers page is not on Greenhouse, Lever, Ashby or SmartRecruiters. Add single job links instead.",
+      );
+    const token =
+      board.kind === "smartrecruiters"
+        ? new URL(url).pathname.split("/").filter(Boolean)[0]
+        : board.token;
+    // Read it before saving, so a wrong link never becomes a silent source.
+    await attempt(() => feedFor(board.kind).list(token));
+    const id = addSource(board.kind, token, prettify(token), "you");
+    const source = getSource(id);
+    const added = source ? await scanSource(source) : 0;
+    ok(res, { id, added }, 201);
+  }),
+);
+agentRouter.post(
+  "/sources/discover",
+  asyncRoute(async (_req, res) => ok(res, await discoverEmployers())),
+);
+agentRouter.post(
+  "/sources/:id/scan",
+  asyncRoute(async (req, res) => {
+    const source = getSource(param(req));
+    if (!source) throw notFound();
+    ok(res, { added: await attempt(() => scanSource(source)) });
+  }),
+);
+agentRouter.patch(
+  "/sources/:id",
+  asyncRoute(async (req, res) => {
+    const { state } = parse(
+      z.object({ state: z.enum(["watching", "paused"]) }),
+      req,
+    );
+    patch("agent_sources", param(req), { state });
+    ok(res, null);
+  }),
+);
+
