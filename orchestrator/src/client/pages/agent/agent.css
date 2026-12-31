@@ -493,3 +493,11 @@
     gap: 0.7rem;
     border-bottom: 1.5px solid var(--rule);
   }
+  .ja-nav > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ja .ja-menu {
+    display: inline-flex;
+  }
