@@ -53,3 +53,11 @@ describe("reading a LinkedIn result", () => {
   ])("drops %s", (_what, title) =>
     expect(readLinkedInHit(hit(title), "Acme")).toBeNull());
 
+  it("drops someone whose newer line says they left", () =>
+    expect(
+      readLinkedInHit(
+        hit("Raj Paul - Recruiter at Globex", "Ex-Acme · Experience: Acme"),
+        "Acme",
+      ),
+    ).toBeNull());
+
