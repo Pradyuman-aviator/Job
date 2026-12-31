@@ -7,3 +7,13 @@ const KEY = "job.theme";
 const listeners = new Set<() => void>();
 const root = () => document.documentElement.classList;
 
+export const currentTheme = (): Theme =>
+  root().contains("dark") ? "night" : "day";
+
+export function setTheme(theme: Theme) {
+  root().toggle("dark", theme === "night");
+  try {
+    localStorage.setItem(KEY, theme);
+  } catch {
+    // Private windows may refuse storage. The choice then lasts for this visit.
+  }
