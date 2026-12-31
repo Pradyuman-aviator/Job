@@ -183,7 +183,8 @@
 .ja-side > * {
   min-width: 0;
 }
-.ja section + section {
+.ja section + section,
+.ja-main > :not(section, header) + section {
   margin-top: 2.4rem;
 }
 .ja-side section + section {
