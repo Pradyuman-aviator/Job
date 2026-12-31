@@ -374,3 +374,14 @@ export function PeoplePage() {
       )}
     </>
   );
+}
+
+/* Coach */
+
+export function CoachPage() {
+  const query = useAgent<CoachState>("/coach");
+  const rules = useAgent<AgentRules>("/rules");
+  const save = useAct(
+    (body: unknown) => send("PUT", "/coach/plan", body),
+    "Plan saved",
+  );
