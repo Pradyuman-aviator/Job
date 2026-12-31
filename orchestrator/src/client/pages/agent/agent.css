@@ -189,7 +189,7 @@
   background: var(--under) left bottom / min(100%, 17rem) 0.8rem no-repeat;
 }
 .ja-head p {
-  margin-top: 0.35rem;
+  margin-top: 0.5rem;
   color: var(--soft);
 }
 .ja-two {
