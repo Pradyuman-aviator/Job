@@ -189,3 +189,11 @@ export const INTENTS: IntentDefinition[] = [
     "Used only when a form asks.",
     "text",
   ),
+  def(
+    "relatives",
+    "Do you have relatives at this company?",
+    "Answered for each company.",
+    "yes_no",
+    null,
+    true,
+  ),
