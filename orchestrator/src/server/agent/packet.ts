@@ -167,3 +167,14 @@ export async function buildPacket(id: string): Promise<Packet | null> {
         because: "The page no longer opens for other people.",
       });
 
+  return {
+    openingId: id,
+    evidence,
+    resumeEdits,
+    leadProof: lead,
+    sheet: buildSheet(
+      questions,
+      opening.employer,
+      opening.location,
+      listAnswers(),
+    ),
