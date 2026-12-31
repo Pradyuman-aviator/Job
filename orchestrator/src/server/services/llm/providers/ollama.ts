@@ -1,5 +1,6 @@
 import type { LlmMessage } from "../types";
 import { buildHeaders, joinUrl } from "../utils/http";
+import { getNestedValue } from "../utils/object";
 import {
   buildChatCompletionsBody,
   createProviderStrategy,
