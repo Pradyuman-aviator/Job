@@ -74,3 +74,13 @@ export function evaluate(
         context.proof,
         context.listed,
       ),
+    };
+    if (cache.size > 20_000) cache.clear();
+    cache.set(key, known);
+  }
+  const { checks, fit } = known;
+  const verdict = verdictOf(checks);
+  const connections = context.people.get(normalizeName(opening.employer)) ?? 0;
+  const why: string[] = [];
+  let priority = fit.score * 100;
+
