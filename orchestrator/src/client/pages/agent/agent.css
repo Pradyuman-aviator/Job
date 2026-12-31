@@ -721,11 +721,8 @@
   justify-items: start;
   gap: 1.6rem;
 }
-.ja-entry-art img {
-  width: min(100%, 33rem);
-  height: auto;
-  align-self: center;
-  mix-blend-mode: multiply;
+.ja-entry-art .ja-brand {
+  font-size: 3rem;
 }
 .ja-entry-art p:last-child {
   font: 500 1.35rem / 1.35 var(--head);
