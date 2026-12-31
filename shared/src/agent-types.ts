@@ -28,3 +28,11 @@ export type AgentSource = {
   shown: number;
   pursued: number;
 };
+
+export type CheckState =
+  | "excluded"
+  | "satisfied"
+  | "preference"
+  | "missing"
+  | "conflict";
+
