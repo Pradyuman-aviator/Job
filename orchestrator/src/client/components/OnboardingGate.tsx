@@ -1,4 +1,5 @@
 import { useOnboardingStatus } from "@client/hooks/useOnboardingStatus";
+import { isAgentPath } from "@client/pages/agent/paths";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -66,6 +67,9 @@ export const OnboardingGate: React.FC = () => {
   if (setupRequired) {
     return <Navigate to="/onboarding" replace />;
   }
+
+  // The agent works without a model or a JobOps resume.
+  if (isAgentPath(location.pathname)) return null;
 
   return <OnboardingRedirect pathname={location.pathname} />;
 };
