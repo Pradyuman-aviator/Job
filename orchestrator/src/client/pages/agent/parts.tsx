@@ -174,3 +174,26 @@ export function Loading({
       </button>
     </div>
   );
+}
+
+export function Empty({
+  art,
+  title,
+  children,
+  action,
+}: {
+  art: "look" | "stamp" | "letter" | "line";
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="ja-empty">
+      <img src={`/doodles/${art}.webp`} alt="" width={720} height={720} />
+      <div>
+        <h2>{title}</h2>
+        <p>{children}</p>
+        {action ? <div className="ja-actions">{action}</div> : null}
+      </div>
+    </div>
+  );
