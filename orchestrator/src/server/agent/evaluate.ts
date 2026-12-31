@@ -97,6 +97,7 @@ export function readContext(rules = getRules()): Context {
     ]),
     now: Date.now(),
     people,
+    hidden: hiddenKeys(),
     readings,
   };
 }
@@ -244,15 +245,22 @@ export function loadOpenings(
   ).map((row) => ({ opening: toOpening(row), material: String(row.material) }));
 }
 
-/** Same employer and title in another city is a separate vacancy, linked. */
+/**
+ * Same employer and title in another city is a separate vacancy, linked.
+ * Hidden companies are left out, except for jobs already being pursued.
+ */
 export function evaluateAll(
   context = readContext(),
   where?: string,
   ...values: string[]
 ): EvaluatedOpening[] {
-  const list = loadOpenings(where, ...values).map(({ opening, material }) =>
-    evaluate(opening, material, context),
-  );
+  const list = loadOpenings(where, ...values)
+    .filter(
+      ({ opening }) =>
+        opening.decision === "pursue" ||
+        !context.hidden.has(employerKey(opening.employer)),
+    )
+    .map(({ opening, material }) => evaluate(opening, material, context));
   const groups = new Map<string, typeof list>();
   for (const item of list) {
     const key = titleKey(item.opening.employer, item.opening.title);
