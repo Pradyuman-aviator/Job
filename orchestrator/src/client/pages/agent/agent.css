@@ -790,9 +790,8 @@
   .ja-nav {
     position: static;
     height: auto;
-    padding: 0.7rem 1rem;
-    gap: 0.7rem;
-    border-bottom: 1.5px solid var(--rule);
+    padding: 0.8rem 1rem;
+    gap: 0.9rem;
   }
   .ja-nav > div {
     display: flex;
