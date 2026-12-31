@@ -112,7 +112,10 @@ describe("eligibility", () => {
       facts,
       DEFAULT_RULES,
     );
-    expect(find(checks, "gradBatch")).toMatchObject({ state: "excluded", excerpt: expect.stringContaining("2027 batch") });
+    expect(find(checks, "gradBatch")).toMatchObject({
+      state: "excluded",
+      excerpt: expect.stringContaining("2027 batch"),
+    });
     expect(verdictOf(checks)).toBe("excluded");
   });
   it("asks for the graduation month instead of guessing it", () => {
