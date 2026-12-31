@@ -20,6 +20,7 @@ import {
   pullFromJobOps,
   updateInbox,
 } from "@server/agent/inbox";
+import { saveLetter, writeLetter } from "@server/agent/letter";
 import { buildPacket, jobWords, sendToJobOps } from "@server/agent/packet";
 import {
   addContact,
@@ -346,6 +347,22 @@ agentRouter.post(
       }),
     );
     ok(res, getSubmission(id));
+  }),
+);
+agentRouter.post(
+  "/openings/:id/letter",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    ok(res, await attempt(() => writeLetter(found)));
+  }),
+);
+agentRouter.put(
+  "/openings/:id/letter",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ text: text(10_000) }), req);
+    const { id } = opening(param(req));
+    await attempt(() => saveLetter(id, input.text));
+    ok(res, null);
   }),
 );
 agentRouter.post(
