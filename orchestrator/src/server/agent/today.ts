@@ -13,3 +13,10 @@ import { listSources, scanStatus } from "./scan";
 import { inTransaction, nowIso, patch } from "./store";
 import { listSubmissions } from "./submissions";
 
+/** Calendar day in India, so the list does not change at 5:30 in the morning. */
+export const dayInIndia = (at = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(at);
+
+const PER_EMPLOYER = 2;
+const ADJACENT_A_DAY = 2;
+
