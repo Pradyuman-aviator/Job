@@ -196,3 +196,10 @@ export async function runQwenWork(): Promise<void> {
     employers: qwenWork().employers,
     running: true,
   };
+  work = state;
+  let toolbox: Toolbox | null = null;
+  try {
+    if (parts.search) {
+      toolbox = await openToolbox();
+      if (toolbox) await searchEmployers(state, toolbox);
+    }
