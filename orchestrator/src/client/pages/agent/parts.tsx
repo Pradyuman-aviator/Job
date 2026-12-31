@@ -32,3 +32,12 @@ export function ago(value: string | null): string {
   const days = Math.round(hours / 24);
   return days < 31 ? `${plural(days, "day")} ago` : day(value);
 }
+export function until(value: string): string {
+  const minutes = Math.round((Date.parse(value) - Date.now()) / 60_000);
+  if (minutes < 0) return "Passed";
+  if (minutes < 60) return `${minutes} min left`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 48
+    ? `${plural(hours, "hour")} left`
+    : `${plural(Math.round(hours / 24), "day")} left`;
+}
