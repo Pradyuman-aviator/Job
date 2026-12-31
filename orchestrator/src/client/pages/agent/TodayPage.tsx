@@ -59,3 +59,75 @@ function Setup({ brief }: { brief: TodayBrief }) {
   );
 }
 
+export function TodayPage() {
+  const query = useAgent<TodayBrief>("/today", 60_000);
+  const rules = useAgent<AgentRules>("/rules");
+  const brief = query.data;
+  const scan = useAct(() => send("POST", "/scan"), "Checking employers now");
+  const running = brief?.scan.running ?? false;
+  const { refetch } = query;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => void refetch(), 4_000);
+    return () => window.clearInterval(timer);
+  }, [running, refetch]);
+  useReviewTimer((brief?.queue.length ?? 0) > 0);
+  if (!brief) return <Loading query={query} />;
+
+  const today = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const { scan: status, counts } = brief;
+  return (
+    <>
+      <Head
+        title={today}
+        action={
+          <button
+            type="button"
+            disabled={running}
+            onClick={() => scan.mutate()}
+          >
+            {running
+              ? `Checking ${status.done} of ${status.total}`
+              : "Check for new jobs"}
+          </button>
+        }
+      >
+        {status.finishedAt
+          ? `${plural(brief.queue.length, "job")} to review. Employers checked ${ago(status.finishedAt).toLowerCase()}.`
+          : "The first check takes about a minute."}
+        {counts.failedSources > 0 ? (
+          <>
+            {" "}
+            <Link to="/sources">
+              {plural(counts.failedSources, "employer")} could not be checked
+            </Link>
+            .
+          </>
+        ) : null}
+      </Head>
+      <div className="ja-two side-first">
+        <div className="ja-stack" id="queue">
+          <Setup brief={brief} />
+          {brief.queue.map((item) => (
+            <OpeningCard key={item.opening.id} item={item} />
+          ))}
+          {brief.queue.length === 0 ? (
+            running || !status.finishedAt ? (
+              <Empty art="look" title="Looking at employers' own job pages">
+                {status.total > 0
+                  ? `${status.done} of ${status.total} checked, ${plural(status.found, "new opening")} so far.`
+                  : "Your first list appears here when the check ends."}
+              </Empty>
+            ) : (
+              <Empty
+                art="look"
+                title="That is everything for today"
+                action={
+                  <Link className="btn" to="/openings">
+                    Browse all openings
+                  </Link>
+                }
