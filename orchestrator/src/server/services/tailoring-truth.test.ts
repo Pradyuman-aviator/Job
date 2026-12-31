@@ -125,3 +125,10 @@ describe("keepToResume", () => {
       }).summary,
     ).toBe("Cleaned survey data at Contoso.");
   });
+
+  it("falls back to the person's own summary", () => {
+    expect(
+      run({ summary: "Expert in firewalls. Worked at Google." }).summary,
+    ).toBe("Engineer who likes data.");
+  });
+
