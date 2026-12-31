@@ -375,3 +375,13 @@ export async function scanAll(): Promise<void> {
     found: 0,
     failed: 0,
   });
+  try {
+    await eachLimited(sources, 6, async (source) => {
+      try {
+        status.found += await scanSource(source);
+      } catch (error) {
+        status.failed += 1;
+        logger.warn("Job Agent source failed", {
+          source: `${source.kind}:${source.token}`,
+          error: sanitizeUnknown(error),
+        });
