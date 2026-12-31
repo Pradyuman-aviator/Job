@@ -122,3 +122,23 @@ export function checkByRules(
         label,
         problem: `Shows “${value}”. Your saved answer is “${saved.value}”`,
       });
+    else if (saved.stale)
+      issues.push({ label, problem: "Your saved answer is old. Confirm it" });
+  }
+  return issues;
+}
+
+export async function checkForm(
+  fields: FormField[],
+  answers: SavedAnswer[],
+  job: { title: string; employer: string; location: string },
+  matches: Matches,
+  ask: Chat | null = chat,
+): Promise<FormCheck> {
+  const issues = checkByRules(
+    fields,
+    answers,
+    job.employer,
+    job.location,
+    matches,
+  );
