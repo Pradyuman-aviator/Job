@@ -60,6 +60,16 @@ describe.sequential("Job Agent", () => {
       error: json.error?.message,
     };
   }
+  async function confirmProof() {
+    await call("POST", "/proof", {
+      text: "Shipped Python services to Kubernetes",
+      group: "Work",
+    });
+    const { items } = (
+      await call<{ items: Array<{ id: string }> }>("GET", "/proof")
+    ).data;
+    await call("PATCH", `/proof/${items[0].id}`, { status: "confirmed" });
+  }
   const list = async (view = "possible") =>
     (await call<{ items: EvaluatedOpening[] }>("GET", `/openings?view=${view}`))
       .data.items;
