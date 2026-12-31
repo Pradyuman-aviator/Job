@@ -109,3 +109,72 @@ export function addEmail(input: {
   return id;
 }
 
+/** Copies job email that JobOps' own Gmail sync has already fetched. */
+export function pullFromJobOps(): number {
+  const rows = sql()
+    .prepare(
+      `SELECT id, subject, snippet, sender_name, received_at FROM post_application_messages
+       WHERE tenant_id=? AND relevance_decision='relevant' ORDER BY received_at DESC LIMIT 200`,
+    )
+    .all(tenant()) as Row[];
+  let added = 0;
+  for (const row of rows)
+    if (
+      addEmail({
+        subject: String(row.subject),
+        body: `${row.sender_name ?? ""}\n${row.snippet}`,
+        receivedAt: new Date(Number(row.received_at)).toISOString(),
+        externalId: `jobops:${row.id}`,
+      })
+    )
+      added += 1;
+  return added;
+}
+
+export function listInbox(): InboxItem[] {
+  return all(
+    "SELECT * FROM agent_inbox WHERE tenant_id=? ORDER BY done, due_at IS NULL, due_at, received_at DESC LIMIT 200",
+    tenant(),
+  ).map((row) => ({
+    id: String(row.id),
+    kind: row.kind as InboxKind,
+    subject: String(row.subject),
+    body: String(row.body),
+    receivedAt: String(row.received_at),
+    dueAt: row.due_at as string | null,
+    dueText: row.due_text as string | null,
+    dueZone: row.due_zone as string | null,
+    openingId: row.opening_id as string | null,
+    candidates: (JSON.parse(String(row.candidates)) as string[]).flatMap(
+      (id) => {
+        const found = get(
+          "SELECT id,title,location FROM agent_openings WHERE id=? AND tenant_id=?",
+          id,
+          tenant(),
+        );
+        return found
+          ? [
+              {
+                id: String(found.id),
+                title: String(found.title),
+                location: String(found.location),
+              },
+            ]
+          : [];
+      },
+    ),
+    done: Boolean(row.done),
+  }));
+}
+
+export function updateInbox(
+  id: string,
+  change: { openingId?: string; done?: boolean },
+): void {
+  patch("agent_inbox", id, {
+    ...(change.openingId
+      ? { opening_id: change.openingId, candidates: "[]" }
+      : {}),
+    ...(change.done === undefined ? {} : { done: change.done ? 1 : 0 }),
+  });
+}
