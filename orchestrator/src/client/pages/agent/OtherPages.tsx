@@ -47,3 +47,35 @@ export function ApplicationsPage() {
               Go to today's list
             </Link>
           }
+        >
+          When you open an employer's form, it is recorded here so you never
+          apply twice by accident.
+        </Empty>
+      ) : null}
+      {STATES.map(([state, label]) => {
+        const some = list.filter((item) => item.state === state);
+        return some.length > 0 ? (
+          <section key={state}>
+            <h2>{label}</h2>
+            <ul className="ja-list">
+              {some.map((item) => (
+                <li key={item.id} className="ja-item">
+                  <div>
+                    <h3>
+                      <Link to={`/openings/${item.openingId}`}>
+                        {item.title}
+                      </Link>
+                    </h3>
+                    <p className="small">
+                      {item.employer}, {item.location || "place not stated"}
+                    </p>
+                  </div>
+                  <span className="soft small">{day(item.at)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null;
+      })}
+    </>
+  );
