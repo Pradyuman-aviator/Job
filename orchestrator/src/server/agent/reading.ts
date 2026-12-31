@@ -1,0 +1,203 @@
+/**
+ * What the local model read in a posting where the fixed rules found nothing.
+ * Each point needs a quote that is really in the posting. A reading can settle
+ * a check or raise a doubt. It can never hide a job from you.
+ */
+import type { EligibilityCheck } from "@shared/agent-types";
+import type { Facts } from "./eligibility";
+import { wasSeen } from "./qwen";
+
+export type Reading = {
+  batch: { quote: string; from: number; to: number } | null;
+  degree: { quote: string; anyBranch: boolean } | null;
+  years: { quote: string; years: number } | null;
+  place: { quote: string; india: boolean } | null;
+};
+
+const text = { type: "string" };
+const number = { type: ["integer", "null"] };
+export const READING_SCHEMA = {
+  type: "object",
+  properties: {
+    batch_quote: text,
+    batch_from: number,
+    batch_to: number,
+    degree_quote: text,
+    degree_rule: {
+      type: "string",
+      enum: ["any_branch", "computer_science_only", "not_stated"],
+    },
+    years_quote: text,
+    years_minimum: number,
+    place_quote: text,
+    india_allowed: { type: "string", enum: ["yes", "no", "not_stated"] },
+  },
+  required: [
+    "batch_quote",
+    "batch_from",
+    "batch_to",
+    "degree_quote",
+    "degree_rule",
+    "years_quote",
+    "years_minimum",
+    "place_quote",
+    "india_allowed",
+  ],
+};
+export type RawReading = {
+  batch_quote: string;
+  batch_from: number | null;
+  batch_to: number | null;
+  degree_quote: string;
+  degree_rule: string;
+  years_quote: string;
+  years_minimum: number | null;
+  place_quote: string;
+  india_allowed: string;
+};
+
+export const readingTask = (title: string, description: string) =>
+  `Read this job posting and answer four questions about who may apply.
+Copy each quote word for word from the posting. Use an empty quote, null or "not_stated" when the posting does not say it.
+1. batch: which graduation years may apply?
+2. degree: is any branch allowed, or only computer science?
+3. years: what is the lowest number of years of work experience asked for? Freshers welcome means 0.
+4. place: may someone living in India do this job?
+
+Title: ${title}
+Posting:
+${description.slice(0, 14_000)}`;
+
+const INDIA =
+  /\bindia\b|bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai|\bapac\b|\basia\b|anywhere|worldwide|global|any (?:country|location)/i;
+const ELSEWHERE =
+  /united states|\bu\.?s\.?a?\b|canada|united kingdom|\buk\b|europe|\beu\b|\bemea\b|germany|france|australia|singapore|japan|latin america|latam|brazil|americas?/i;
+const STUDY =
+  /degree|branch|discipline|stream|\bfield|major|engineer|student|graduat|bachelor|b\.?\s?tech|background/i;
+const OPEN_STUDY =
+  /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b/i;
+
+/** Keeps a point only when its quote is in the posting and supports it. */
+export function checkReading(raw: RawReading, posting: string): Reading {
+  const quoted = (quote: string) =>
+    quote.trim().length >= 6 && wasSeen(posting, quote);
+  const says = (quote: string, value: number) =>
+    new RegExp(`(?<!\\d)${value}(?!\\d)`).test(quote);
+  const from = raw.batch_from ?? raw.batch_to;
+  const to = raw.batch_to ?? raw.batch_from;
+  const years = raw.years_minimum;
+  const { batch_quote, degree_quote, years_quote, place_quote } = raw;
+  return {
+    batch:
+      from !== null &&
+      to !== null &&
+      from <= to &&
+      from >= 2020 &&
+      to <= 2039 &&
+      quoted(batch_quote) &&
+      says(batch_quote, from) &&
+      says(batch_quote, to) &&
+      /graduat|batch|class of|pass|degree|stud/i.test(batch_quote)
+        ? { quote: batch_quote, from, to }
+        : null,
+    degree:
+      raw.degree_rule !== "not_stated" &&
+      quoted(degree_quote) &&
+      STUDY.test(degree_quote) &&
+      (raw.degree_rule === "any_branch"
+        ? OPEN_STUDY.test(degree_quote)
+        : /computer|software|\bcse?\b|\bit\b/i.test(degree_quote))
+        ? { quote: degree_quote, anyBranch: raw.degree_rule === "any_branch" }
+        : null,
+    years:
+      years !== null &&
+      years >= 0 &&
+      years <= 20 &&
+      quoted(years_quote) &&
+      (years === 0
+        ? /fresher|no (?:prior |previous )?(?:work )?experience|new grad|recent graduate|\b0\b/i.test(
+            years_quote,
+          )
+        : says(years_quote, years) && /year|yr/i.test(years_quote))
+        ? { quote: years_quote, years }
+        : null,
+    place:
+      raw.india_allowed !== "not_stated" &&
+      quoted(place_quote) &&
+      (raw.india_allowed === "yes"
+        ? INDIA.test(place_quote)
+        : ELSEWHERE.test(place_quote) && !INDIA.test(place_quote))
+        ? { quote: place_quote, india: raw.india_allowed === "yes" }
+        : null,
+  };
+}
+
+/** Rules that already reached an answer from the posting are left alone. */
+const isOpen = (item: EligibilityCheck) =>
+  item.resolveBy === "employer" &&
+  (item.state === "missing" || item.state === "conflict");
+const READABLE = ["gradBatch", "degree", "experience", "location"];
+export const isUnclear = (checks: EligibilityCheck[]) =>
+  checks.some((item) => READABLE.includes(item.key) && isOpen(item));
+
+export function applyReading(
+  checks: EligibilityCheck[],
+  reading: Reading | undefined,
+  facts: Facts,
+  maxYears: number,
+): EligibilityCheck[] {
+  if (!reading) return checks;
+  return checks.map((item) => {
+    if (!isOpen(item)) return item;
+    const settle = (ok: boolean, detail: string, quote: string) => ({
+      ...item,
+      state: ok ? ("satisfied" as const) : ("conflict" as const),
+      detail: `Qwen read: ${detail}`,
+      excerpt: quote,
+      resolveBy: ok ? ("nobody" as const) : ("employer" as const),
+    });
+    const { batch, degree, years, place } = reading;
+    if (item.key === "gradBatch" && batch) {
+      const said = [...new Set([batch.from, batch.to])].join(" to ");
+      if (!facts.gradMonth)
+        return {
+          ...item,
+          detail: `Qwen read: asks for ${said} graduates.`,
+          excerpt: batch.quote,
+          resolveBy: "you",
+          needsAnswer: "grad_month",
+        };
+      const mine = Number(facts.gradMonth.slice(0, 4));
+      return settle(
+        mine >= batch.from && mine <= batch.to,
+        `asks for ${said} graduates. You graduate in ${mine}.`,
+        batch.quote,
+      );
+    }
+    if (item.key === "degree" && degree) {
+      if (degree.anyBranch)
+        return settle(true, "open to other branches.", degree.quote);
+      if (item.state === "missing")
+        return settle(
+          /computer|software|information tech/i.test(facts.branch ?? ""),
+          "asks for a computer science branch.",
+          degree.quote,
+        );
+    }
+    if (item.key === "experience" && years && item.state === "missing")
+      return settle(
+        years.years <= maxYears,
+        years.years === 0
+          ? "open to freshers."
+          : `asks for ${years.years}+ years. Your rule allows up to ${maxYears}.`,
+        years.quote,
+      );
+    if (item.key === "location" && place)
+      return settle(
+        place.india,
+        place.india ? "open to India." : "limited to another country.",
+        place.quote,
+      );
+    return item;
+  });
+}
