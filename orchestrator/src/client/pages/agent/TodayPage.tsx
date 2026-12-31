@@ -24,3 +24,14 @@ function useReviewTimer(active: boolean) {
       window.clearInterval(timer);
       for (const name of events) window.removeEventListener(name, mark);
     };
+  }, [active]);
+}
+
+function Setup({ brief }: { brief: TodayBrief }) {
+  const steps = [
+    {
+      done: brief.setup.proof > 0,
+      title: "Add your resume",
+      detail: "Approve the lines that are true. Only those count as proof.",
+      to: "/proof",
+    },
