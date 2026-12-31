@@ -304,3 +304,8 @@ export async function checkLinks(): Promise<{
       link_status: states.get(item.sourceUrl as string) ?? "unchecked",
       link_checked_at: nowIso(),
     });
+  return {
+    checked: urls.length,
+    broken: [...states.values()].filter((state) => state === "broken").length,
+  };
+}
