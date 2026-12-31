@@ -194,7 +194,7 @@ export function SignInPage() {
   const description =
     authMode === "signup"
       ? "Create your JobOps account for this hosted workspace."
-      : "Enter your JobOps username and password.";
+      : "Enter your username and password.";
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(120,119,198,0.08),_transparent_45%),linear-gradient(180deg,_rgba(15,23,42,0.02),_transparent_30%)] px-4 py-16">
