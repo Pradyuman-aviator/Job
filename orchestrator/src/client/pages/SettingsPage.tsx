@@ -668,8 +668,8 @@ const getDerivedSettings = (settings: AppSettings | null) => {
     },
     reactiveResume: {
       pdfRenderer: {
-        effective: settings?.pdfRenderer?.value ?? "rxresume",
-        default: settings?.pdfRenderer?.default ?? "rxresume",
+        effective: settings?.pdfRenderer?.value ?? "typst",
+        default: settings?.pdfRenderer?.default ?? "typst",
       },
       typstTheme: {
         effective: settings?.typstTheme?.value ?? "classic",
