@@ -195,3 +195,12 @@ agentRouter.post(
       z.object({ decision: z.enum(["pursue", "later", "skip"]).nullable() }),
       req,
     );
+    const { id } = opening(param(req));
+    patch("agent_openings", id, {
+      decision,
+      decided_at: decision ? nowIso() : null,
+      later_until:
+        decision === "later"
+          ? dayInIndia(new Date(Date.now() + 3 * 86_400_000))
+          : null,
+    });
