@@ -51,7 +51,12 @@ export function checkAnswer(raw: QwenAnswer, seen: string): QwenAnswer {
     jobs.length +
     (raw.links ?? []).length -
     links.length;
-  return { answer: String(raw.answer ?? ""), jobs, links, dropped };
+  return {
+    answer: withoutGuessedLinks(String(raw.answer ?? ""), seen),
+    jobs,
+    links,
+    dropped,
+  };
 }
 
 export async function answerQuestion(
