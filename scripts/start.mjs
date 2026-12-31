@@ -41,3 +41,14 @@ const openBrowser = () => {
     spawnSync(process.platform === "darwin" ? "open" : "xdg-open", [url], {
       stdio: "ignore",
     });
+};
+const isUp = () =>
+  fetch(`${url}/health`)
+    .then((response) => response.ok)
+    .catch(() => false);
+
+if (await isUp()) {
+  console.log(`Already running at ${url}`);
+  openBrowser();
+  process.exit(0);
+}
