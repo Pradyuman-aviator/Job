@@ -426,3 +426,82 @@ export function readFacts(answers = listAnswers()): Facts {
     noc: value("noc"),
     bond: value("bond"),
   };
+}
+
+const UNIT_WORDS: Partial<Record<IntentDefinition["unit"], string>> = {
+  inr_per_month: "rupees a month",
+  inr_per_year: "rupees a year",
+  days: "days",
+};
+
+export function buildSheet(
+  questions: FormQuestion[],
+  employer: string,
+  location: string,
+  answers: SavedAnswer[],
+): SheetRow[] {
+  return questions.map((question) => {
+    const read = readQuestion(question.label, employer, location);
+    const base = {
+      question: question.label,
+      required: question.required,
+      intent: read.intent,
+    };
+    if (/^(resume|cv\b|cover letter)/i.test(question.label.trim()))
+      return {
+        ...base,
+        status: "yours_to_tick",
+        value: null,
+        note: "Attach the file yourself after checking it.",
+      };
+    if (read.personal)
+      return {
+        ...base,
+        status: "yours_to_tick",
+        value: null,
+        note: "Private question. The app never fills this.",
+      };
+    if (read.consent)
+      return {
+        ...base,
+        status: "yours_to_tick",
+        value: null,
+        note: "Read it and accept it yourself.",
+      };
+    if (!read.intent)
+      return {
+        ...base,
+        status: "needs_you",
+        value: null,
+        note: "No saved answer matches this wording.",
+      };
+    const saved = answers.find(
+      (item) => item.intent === read.intent && item.context === read.context,
+    );
+    if (!saved)
+      return {
+        ...base,
+        status: "needs_you",
+        value: null,
+        note: read.context
+          ? `Not answered for ${read.context}.`
+          : "Not answered yet.",
+      };
+    if (saved.stale)
+      return {
+        ...base,
+        status: "needs_you",
+        value: null,
+        note: `Old answer “${saved.value}” needs confirming.`,
+      };
+    const unit = UNIT_WORDS[saved.unit];
+    return {
+      ...base,
+      status: "ready",
+      value: saved.value,
+      note: INTENT.get(read.intent)?.sensitive
+        ? `Check before sending${unit ? `. In ${unit}` : ""}.`
+        : `Approved ${saved.approvedAt.slice(0, 10)}${unit ? `. In ${unit}` : ""}.`,
+    };
+  });
+}
