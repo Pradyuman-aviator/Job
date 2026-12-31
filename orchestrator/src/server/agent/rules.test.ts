@@ -66,7 +66,9 @@ describe("job identity", () => {
     expect(readJobAddress(one).jobId).toBe("DEV-BE02");
   });
   it("treats two Amazon requisitions as two jobs, and two links to one job as one", () => {
-    const a = readJobAddress("https://www.amazon.jobs/en/jobs/10572995/sde-intern?cmpid=1");
+    const a = readJobAddress(
+      "https://www.amazon.jobs/en/jobs/10572995/sde-intern?cmpid=1",
+    );
     const b = readJobAddress("https://amazon.jobs/jobs/10627794");
     expect(a.key).toBe("amazon:10572995");
     expect(b.key).toBe("amazon:10627794");
