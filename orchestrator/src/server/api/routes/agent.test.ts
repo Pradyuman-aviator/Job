@@ -297,3 +297,19 @@ describe.sequential("Job Agent", () => {
       ready.evidence.find((item) => item.need === "Kubernetes")?.proof?.id,
     ).toBe(items[0].id);
   });
+
+  it("imports LinkedIn connections without storing email addresses", async () => {
+    await scan.recordScan(source, [raw("C-1")]);
+    const csv =
+      'Notes:\n"text"\n\nFirst Name,Last Name,URL,Email Address,Company,Position,Connected On\nAsha,Rao,https://linkedin.com/in/a,asha@example.com,Juspay Technologies Pvt Ltd,SDE,01 Jan 2026\n';
+    expect(
+      (await call<{ added: number }>("POST", "/people/import", { text: csv }))
+        .data.added,
+    ).toBe(1);
+    expect((await list())[0].connections).toBe(1);
+    const { sql } = await import("@server/agent/store");
+    expect(
+      JSON.stringify(sql().prepare("SELECT * FROM agent_contacts").all()),
+    ).not.toContain("asha@");
+  });
+});
