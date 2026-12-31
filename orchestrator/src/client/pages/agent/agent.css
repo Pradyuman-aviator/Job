@@ -408,6 +408,11 @@ body:has(.ja) {
   margin-top: 0.18rem;
   accent-color: var(--ink);
 }
+.ja-form,
+.ja form.ja-row,
+.ja input[type="search"] {
+  max-width: 54rem;
+}
 .ja-form {
   display: grid;
   gap: 0.9rem;
