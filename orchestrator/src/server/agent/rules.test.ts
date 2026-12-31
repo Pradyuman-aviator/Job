@@ -103,3 +103,12 @@ describe("eligibility", () => {
     );
     expect(find(checks, "gradBatch")).toMatchObject({ state: "missing", needsAnswer: "grad_month" });
   });
+  it("flags “related field” for a Civil student without deciding it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "Pursuing a degree in Computer Science, Information Technology or a related field."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "degree")).toMatchObject({ state: "conflict", resolveBy: "employer" });
+    expect(verdictOf(checks)).toBe("check");
+  });
