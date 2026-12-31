@@ -205,3 +205,17 @@ export const INTENTS: IntentDefinition[] = [
     null,
     true,
   ),
+];
+export const INTENT = new Map(INTENTS.map((item) => [item.id, item]));
+
+/** Asked first, because each one settles many postings at once. */
+export const SETUP_INTENTS = [
+  "grad_month",
+  "degree",
+  "branch",
+  "cities",
+  "relocate",
+  "available_from",
+  "stipend_min",
+];
+
