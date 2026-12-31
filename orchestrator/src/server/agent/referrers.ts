@@ -712,7 +712,7 @@ export function draftToStranger(
   ].join("\n\n");
 }
 
-/* One search at a time, only for a job you chose */
+/* One search at a time, for a job or a company you chose */
 
 type Saved = { at: string; people: Found[]; notes: string[] };
 const keyOf = (id: string) => `referrers:${id}`;
