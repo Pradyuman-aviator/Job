@@ -130,3 +130,21 @@ function Rows({
       ))}
     </ul>
   );
+}
+
+export function ReferralPage() {
+  const { id = "" } = useParams();
+  const query = useAgent<ReferrerSearch>(`/referrals/${id}`);
+  if (!query.data) return <Loading query={query} />;
+  return (
+    <>
+      <Head
+        title={query.data.employer}
+        mark={query.data.title || "Any role"}
+        art="line"
+      >
+        <Link to="/referrals">All referral searches</Link>
+      </Head>
+      <Referrers id={id} />
+    </>
+  );
