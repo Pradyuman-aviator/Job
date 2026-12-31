@@ -57,7 +57,6 @@ export const ollamaStrategy = createProviderStrategy({
     const headers = buildHeaders({ apiKey, provider: "ollama" });
     if (usesNativeChat(model))
       return {
-        url: joinUrl(baseUrl, "/api/chat"),
         headers,
         body: {
           model,
