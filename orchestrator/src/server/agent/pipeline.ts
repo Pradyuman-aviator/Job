@@ -153,3 +153,13 @@ async function searchEmployers(
           const last = current.at(-1);
           if (last) state.now = `Looking for jobs at ${name}: ${last.tool}`;
         },
+      );
+      let added = 0;
+      for (const job of answer.jobs.slice(0, 15)) {
+        const result = await addLink(
+          {
+            url: job.url,
+            title: job.title,
+            employer: name,
+            location: job.location,
+          },
