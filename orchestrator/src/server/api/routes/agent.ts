@@ -287,17 +287,14 @@ agentRouter.post(
     const sent = getSubmission(found.id);
     if (sent && sent.state !== "preparing")
       throw badRequest(`This application is already marked ${sent.state}.`);
-    ok(
-      res,
-      await attempt(() =>
-        openAndFill(
-          found.applyUrl,
-          listAnswers(),
-          found.employer,
-          found.location,
-        ),
-      ),
-    );
+    ok(res, await attempt(() => openAndFill(found, listAnswers())));
+  }),
+);
+agentRouter.post(
+  "/openings/:id/check-form",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    ok(res, await attempt(() => checkOpenForm(found, listAnswers())));
   }),
 );
 agentRouter.get(
