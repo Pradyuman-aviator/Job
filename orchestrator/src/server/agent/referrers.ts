@@ -32,3 +32,14 @@ export type Found = Omit<
 > & {
   score: number;
 };
+export type Read = <T>(path: string) => Promise<T>;
+type Job = Pick<Opening, "title" | "employer" | "description">;
+
+/* GitHub */
+
+export const readGitHub: Read = async <T>(path: string): Promise<T> => {
+  const response = await fetch(`${GITHUB}${path}`, {
+    headers: {
+      accept: "application/vnd.github+json",
+      "user-agent": "job-agent",
+    },
