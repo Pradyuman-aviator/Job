@@ -627,3 +627,16 @@ export function readReferrers(id: string): ReferrerSearch {
           person.hook,
         ]),
       };
+    }),
+  };
+}
+
+export async function findReferrers(
+  job: Job,
+  tools: {
+    read: Read;
+    toolbox: Toolbox | null;
+    ask: Chat;
+    notMe?: string;
+    siteOf?: (employer: string) => Promise<string>;
+  },
