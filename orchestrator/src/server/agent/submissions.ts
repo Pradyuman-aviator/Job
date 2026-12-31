@@ -75,3 +75,21 @@ export function setSubmission(
   )
     logEvent("application", openingId);
 }
+
+export function listSubmissions(): Submission[] {
+  return all(
+    `SELECT s.*, o.employer, o.title, o.location FROM agent_submissions s
+     JOIN agent_openings o ON o.id=s.opening_id WHERE s.tenant_id=? ORDER BY s.at DESC`,
+    tenant(),
+  ).map((row) => ({
+    id: String(row.id),
+    openingId: String(row.opening_id),
+    employer: String(row.employer),
+    title: String(row.title),
+    location: String(row.location),
+    state: row.state as SubmissionState,
+    at: String(row.at),
+    receipt: row.receipt as string | null,
+    note: String(row.note),
+  }));
+}
