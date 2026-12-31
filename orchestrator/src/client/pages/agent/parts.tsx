@@ -274,7 +274,7 @@ export function Empty({
 }) {
   return (
     <div className="ja-empty">
-      <img src={`/doodles/${art}.webp`} alt="" />
+      <Doodle scene={art} />
       <div>
         <h2>{title}</h2>
         <p>{children}</p>
