@@ -264,6 +264,7 @@ export function OpeningsPage() {
         it excluded.
       </Head>
       <div className="ja-stack">
+        <AskQwen />
         <AddJob />
         <label>
           Search by title, employer or place
