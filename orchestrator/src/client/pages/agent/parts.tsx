@@ -308,6 +308,7 @@ export function Facts({ item }: { item: EvaluatedOpening }) {
     <dl className="ja-facts">
       {facts.map(([icon, label, value]) => (
         <div key={label}>
+          <Icon name={icon} />
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
