@@ -155,7 +155,7 @@
 
 /* Page */
 .ja-main {
-  padding: 2.2rem clamp(1rem, 3vw, 3rem) 5rem;
+  padding: 1.6rem clamp(1rem, 3vw, 3rem) 5rem;
   min-width: 0;
 }
 .ja-main > * {
