@@ -277,7 +277,7 @@ describe("the filled form", () => {
     expect(asked[0]).not.toContain("me@example.com");
     // Nothing is saved about the tool, so nothing can contradict it.
     expect(result).toEqual({
-      fields: 1,
+      fields: 4,
       qwen: true,
       issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
     });
