@@ -140,3 +140,11 @@ describe("keepToResume", () => {
             { ...job("Fabrikam", "Rust Developer", "Rust"), visible: false },
           ],
         },
+      },
+    };
+    expect(
+      run(
+        {
+          headline: "Rust Developer",
+          skills: [{ name: "Skills", keywords: ["Rust"] }],
+        },
