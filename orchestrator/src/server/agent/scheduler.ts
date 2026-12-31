@@ -20,3 +20,21 @@ export function seedEmployers(): void {
       prettify(token),
       "seed",
     );
+  addSource("jobicy", "apac", "Jobicy, remote APAC", "Jobicy");
+  writeKv("seeded", true);
+}
+
+let busy = false;
+export async function runScan(withDiscovery: boolean): Promise<void> {
+  if (busy) return;
+  busy = true;
+  try {
+    seedEmployers();
+    await scanAll();
+    pullFromJobOps();
+    if (withDiscovery) await discoverEmployers();
+  } catch (error) {
+    logger.error("Job Agent scan failed", { error: sanitizeUnknown(error) });
+  } finally {
+    busy = false;
+  }
