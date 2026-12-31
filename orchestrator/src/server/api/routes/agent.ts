@@ -543,3 +543,14 @@ agentRouter.put(
       }),
       req,
     );
+    saveWeekPlan(input.plan, input.goals);
+    ok(res, readCoach());
+  }),
+);
+agentRouter.post(
+  "/coach/practice",
+  asyncRoute(async (_req, res) => {
+    logEvent("practice", null);
+    ok(res, readCoach());
+  }),
+);
