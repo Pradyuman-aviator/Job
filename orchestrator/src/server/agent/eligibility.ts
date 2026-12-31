@@ -313,3 +313,68 @@ function backlogs(text: string, facts: Facts): EligibilityCheck | null {
         resolveBy: "you",
         needsAnswer: "backlogs",
       },
+    );
+  return check(
+    "backlogs",
+    "Backlogs",
+    facts.backlogs === 0 ? "satisfied" : "excluded",
+    `Asks for none. You reported ${facts.backlogs}.`,
+    { excerpt: hit.excerpt },
+  );
+}
+
+/** Lowest number of years asked of the applicant. */
+export function readYears(
+  text: string,
+): { years: number; excerpt: string } | null {
+  const pattern =
+    /\b(?:minimum(?: of)?|at least|over|around)?\s*(\d{1,2})(?:\.\d)?\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b(?!\s*(?:old|ago|contract|bond|degree|program))([^.\n]{0,80})/gi;
+  let best: { years: number; excerpt: string } | null = null;
+  for (const match of text.matchAll(pattern)) {
+    const around =
+      text.slice(Math.max(0, match.index - 70), match.index) + match[0];
+    if (
+      !/experience|exp\b|working|hands[- ]on|building|professional|industry|software|engineering|development/i.test(
+        around,
+      )
+    )
+      continue;
+    if (
+      /\b(our|we have|we've|company|founded|for over|past|last|graduat\w+ within|within)\b/i.test(
+        around.slice(0, 90),
+      )
+    )
+      continue;
+    const years = Number(match[1]);
+    if (years > 20) continue;
+    // Several lines usually list separate skills. The strictest one governs.
+    if (!best || years > best.years)
+      best = { years, excerpt: excerptAt(text, match.index, match[0].length) };
+  }
+  return best;
+}
+
+const EARLY =
+  /\b(intern(?:ship)?|graduate|new grad|fresher|freshers|entry[- ]level|early career|campus|trainee|apprentice|junior|jr\.?|sde[- ]?(?:1|i)\b|engineer[- ]?(?:1|i)\b|associate (?:software|developer|engineer))\b/i;
+const SENIOR =
+  /\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect|distinguished|fellow|chief|(?:sde|engineer|developer|swe)[- ]?(?:2|3|4|ii|iii|iv)|sme)\b/i;
+
+export function readLevel(title: string): "early" | "senior" | "open" {
+  // "Senior Associate" is senior; "Associate Software Engineer" is not.
+  if (/\bintern(?:ship)?\b/i.test(title)) return "early";
+  if (SENIOR.test(title)) return "senior";
+  return EARLY.test(title) ? "early" : "open";
+}
+
+function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
+  const out: EligibilityCheck[] = [];
+  const level = readLevel(post.title);
+  if (level === "senior")
+    out.push(
+      check(
+        "seniority",
+        "Level",
+        rules.allowSenior ? "preference" : "excluded",
+        "The title is a senior or lead role.",
+        { excerpt: post.title },
+      ),
