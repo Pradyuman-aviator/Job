@@ -46,8 +46,12 @@ import {
 } from "@server/agent/proof";
 import { modelName } from "@server/agent/qwen";
 import {
+  addCompany,
+  listReferrals,
   noteReferrerMessaged,
   readReferrers,
+  referralWords,
+  removeCompany,
   saveCollege,
   startReferrers,
 } from "@server/agent/referrers";
@@ -239,24 +243,49 @@ agentRouter.get(
   ),
 );
 agentRouter.get(
-  "/openings/:id/referrers",
+  "/referrals",
+  asyncRoute(async (_req, res) => ok(res, await listReferrals())),
+);
+agentRouter.post(
+  "/referrals",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        employer: text(100),
+        title: z.string().trim().max(100).default(""),
+      }),
+      req,
+    );
+    const id = addCompany(input.employer, input.title);
+    await attempt(() => startReferrers(id));
+    ok(res, { id }, 202);
+  }),
+);
+// The id is a job's, or that of a company you typed.
+agentRouter.get(
+  "/referrals/:id",
   asyncRoute(async (req, res) =>
-    ok(res, readReferrers(opening(param(req)).id)),
+    ok(res, await attempt(() => readReferrers(param(req)))),
   ),
 );
 agentRouter.post(
-  "/openings/:id/referrers",
+  "/referrals/:id",
+  asyncRoute(async (req, res) =>
+    ok(res, await attempt(() => startReferrers(param(req))), 202),
+  ),
+);
+agentRouter.delete(
+  "/referrals/:id",
   asyncRoute(async (req, res) => {
-    const { id } = opening(param(req));
-    ok(res, await attempt(() => startReferrers(id)), 202);
+    await attempt(() => removeCompany(param(req)));
+    ok(res, null);
   }),
 );
 agentRouter.post(
-  "/openings/:id/referrers/messaged",
+  "/referrals/:id/messaged",
   asyncRoute(async (req, res) => {
     const { name } = parse(z.object({ name: text(200) }), req);
-    const { id } = opening(param(req));
-    await attempt(() => noteReferrerMessaged(id, name));
+    await attempt(() => noteReferrerMessaged(param(req), name));
     ok(res, null);
   }),
 );
@@ -397,10 +426,19 @@ agentRouter.post(
   "/proof/claims",
   asyncRoute(async (req, res) => {
     const input = parse(
-      z.object({ text: text(10_000), openingId: text(100).optional() }),
+      z.object({
+        text: text(10_000),
+        openingId: text(100).optional(),
+        referralId: text(100).optional(),
+      }),
       req,
     );
-    const about = input.openingId ? jobWords(opening(input.openingId)) : [];
+    const { openingId, referralId } = input;
+    const about = openingId
+      ? jobWords(opening(openingId))
+      : referralId
+        ? await attempt(() => referralWords(referralId))
+        : [];
     ok(res, checkClaims(input.text, listProof(), listedSkills(), about));
   }),
 );
