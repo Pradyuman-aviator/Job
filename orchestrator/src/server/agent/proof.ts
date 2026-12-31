@@ -153,7 +153,7 @@ function parseText(text: string): ParsedResume {
         .replace(/\s*\[[^\]]{1,24}\]/g, "")
         .trim();
     if (!line) continue;
-    if (HEADINGS.test(line)) {
+    if (line.length < 60 && HEADINGS.test(line)) {
       section = line.replace(/:$/, "");
       group = section;
       continue;
