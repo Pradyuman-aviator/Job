@@ -4,9 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAuthBootstrapStatus } from "@/client/api";
 import { OnboardingGate } from "./OnboardingGate";
 
-vi.mock("@client/api", () => ({
-  getAuthBootstrapStatus: vi.fn(async () => ({ setupRequired: false })),
-}));
+vi.mock("@/client/api", () => ({ getAuthBootstrapStatus: vi.fn() }));
 
 vi.mock("@client/hooks/useOnboardingStatus", () => ({
   useOnboardingStatus: vi.fn(),
