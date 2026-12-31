@@ -76,3 +76,10 @@ export const INTENTS: IntentDefinition[] = [
     "inr_per_year",
     120,
   ),
+  def(
+    "cgpa",
+    "What is your CGPA?",
+    "Write it with the scale, for example 8.1/10.",
+    "text",
+    180,
+  ),
