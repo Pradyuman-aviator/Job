@@ -28,3 +28,10 @@ function AddJob() {
   const add = useAct((body: Record<string, string>) =>
     send<AddResult>("POST", "/openings", body),
   );
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = Object.fromEntries(
+      [...new FormData(event.currentTarget)]
+        .map(([key, value]) => [key, String(value).trim()])
+        .filter(([, value]) => value),
+    );
