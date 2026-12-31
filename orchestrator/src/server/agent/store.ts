@@ -168,3 +168,13 @@ export function countEvents(kind: string, since: string): number {
       since,
     )?.n ?? 0,
   );
+}
+
+export const DEFAULT_RULES: AgentRules = {
+  maxYears: 1,
+  allowSenior: false,
+  countries: ["IN"],
+  includeRemoteUnstated: true,
+  dailyLimit: 10,
+  coachOn: true,
+};
