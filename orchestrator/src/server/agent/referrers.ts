@@ -204,3 +204,16 @@ export async function peopleOnGitHub(
       )
     ).map((member) => member.login),
   );
+  const since = new Date(Date.now() - 270 * 86_400_000).toISOString();
+  const work = new Map<
+    string,
+    { commits: number; repo: Repo; shared: string[] }
+  >();
+  for (const { repo, shared } of repos) {
+    const commits = await read<Commit[]>(
+      `/repos/${repo.full_name}/commits?per_page=100&since=${since}`,
+    ).catch((error: Error) => {
+      // An empty repository answers with an error of its own.
+      if (/limited number/.test(error.message)) throw error;
+      return [];
+    });
