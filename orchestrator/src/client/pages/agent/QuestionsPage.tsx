@@ -47,3 +47,25 @@ const UNIT: Partial<Record<IntentDefinition["unit"], string>> = {
   inr_per_year: "Rupees a year",
   days: "Days",
 };
+
+function AnswerForm({
+  intent,
+  context,
+  unit,
+  value,
+  label,
+  help,
+  done,
+}: {
+  intent: string;
+  context: string;
+  unit: IntentDefinition["unit"];
+  value?: string;
+  label: string;
+  help: string;
+  done?: () => void;
+}) {
+  const save = useAct(
+    (next: string) => send("PUT", "/answers", { intent, context, value: next }),
+    "Answer saved",
+  );
