@@ -263,7 +263,7 @@ export function OpeningsPage() {
     setParams({ view, q, ...next }, { replace: true });
   return (
     <>
-      <Head title="Openings">
+      <Head title="Openings" art="look">
         Every job in India or remote that the app has found, including the ones
         it excluded.
       </Head>
