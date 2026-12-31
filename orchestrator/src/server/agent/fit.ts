@@ -99,3 +99,14 @@ export const DOMAINS: Record<
       "developer advocate",
     ],
   },
+  "Kubernetes and cloud native": {
+    proof: /\bkubernetes|headlamp|kubeflow|k8s/i,
+    posting:
+      /\bkubernetes\b|\bcloud[- ]native\b|\bcncf\b|\bplatform engineering\b/i,
+    roles: [
+      "platform engineer",
+      "cloud native",
+      "site reliability",
+      "solutions engineer Kubernetes",
+    ],
+  },
