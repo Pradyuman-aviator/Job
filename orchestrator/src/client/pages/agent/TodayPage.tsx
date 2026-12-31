@@ -12,3 +12,15 @@ function useReviewTimer(active: boolean) {
     const mark = () => {
       moved = true;
     };
+    const events = ["pointermove", "keydown", "scroll"] as const;
+    for (const name of events)
+      window.addEventListener(name, mark, { passive: true });
+    const timer = window.setInterval(() => {
+      if (moved && !document.hidden)
+        void send("POST", "/review-minute").catch(() => undefined);
+      moved = false;
+    }, 60_000);
+    return () => {
+      window.clearInterval(timer);
+      for (const name of events) window.removeEventListener(name, mark);
+    };
