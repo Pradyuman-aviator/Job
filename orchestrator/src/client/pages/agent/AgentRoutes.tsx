@@ -48,3 +48,19 @@ export function AgentRoutes({ location }: { location: Location }) {
     </Shell>
   );
 }
+
+/** A first visit goes straight to account setup, without a flash of sign-in. */
+function AskSignIn({ next }: { next: string }) {
+  const { data, isPending } = useQuery({
+    queryKey: ["agent-first-visit"],
+    queryFn: getAuthBootstrapStatus,
+    retry: false,
+  });
+  if (isPending) return null;
+  return (
+    <Navigate
+      to={data?.setupRequired ? "/onboarding" : buildSignInPath(next)}
+      replace
+    />
+  );
+}
