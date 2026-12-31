@@ -166,7 +166,7 @@ function parseText(text: string): ParsedResume {
     }
     const bullet = line.match(/^[-•*–▪◦]\s*(.+)$/);
     const previous = items.at(-1);
-    if (bullet)
+    if (bullet) {
       items.push({
         group: group || section,
         text: bullet[1].trim(),
