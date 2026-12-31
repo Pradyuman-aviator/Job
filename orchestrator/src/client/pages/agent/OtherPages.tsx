@@ -270,3 +270,107 @@ export function PeoplePage() {
       .toLowerCase()
       .includes(words),
   );
+  return (
+    <>
+      <Head title="People">
+        People you already know at employers with openings. The app drafts
+        messages and never sends one.
+      </Head>
+      <details open={query.data.length === 0}>
+        <summary>Add people</summary>
+        <div className="ja-form">
+          <label>
+            Connections.csv from LinkedIn
+            <input
+              type="file"
+              accept=".csv"
+              onChange={(event) => void pick(event)}
+            />
+            <span className="small soft">
+              In LinkedIn, open Settings, Data privacy, Get a copy of your data,
+              and choose Connections. Email addresses in the file are not
+              stored.
+            </span>
+          </label>
+          <form className="ja-row" onSubmit={submit}>
+            <label>
+              Name
+              <input name="name" required />
+            </label>
+            <label>
+              Company
+              <input name="company" required />
+            </label>
+            <label>
+              Role
+              <input name="role" />
+            </label>
+            <button type="submit">Add person</button>
+          </form>
+        </div>
+      </details>
+      {query.data.length === 0 ? (
+        <Empty art="line" title="Someone you know may work there">
+          Import your connections and each job shows who you could ask.
+        </Empty>
+      ) : (
+        <div className="ja-stack" style={{ marginTop: "1.2rem" }}>
+          <label>
+            Find a person or company
+            <input
+              type="search"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+            />
+          </label>
+          <ul className="ja-list">
+            {people.slice(0, 100).map((person) => (
+              <li key={person.id} className="ja-item">
+                <div>
+                  <h3>
+                    {person.url ? (
+                      <a href={person.url} target="_blank" rel="noreferrer">
+                        {person.name}
+                      </a>
+                    ) : (
+                      person.name
+                    )}
+                  </h3>
+                  <p className="small">
+                    {person.role ? `${person.role}, ` : ""}
+                    {person.company}
+                  </p>
+                  {person.followUpOn ? (
+                    <p
+                      className={`small ${person.followUpOn <= today ? "hot" : "soft"}`}
+                    >
+                      Follow up once on {day(person.followUpOn)}
+                    </p>
+                  ) : person.lastContactAt ? (
+                    <p className="small soft">
+                      Messaged {day(person.lastContactAt)}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="ja-actions">
+                  <button
+                    type="button"
+                    onClick={() => messaged.mutate(person.id)}
+                  >
+                    I messaged them
+                  </button>
+                  <button
+                    type="button"
+                    className="plain"
+                    onClick={() => remove.mutate(person.id)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
