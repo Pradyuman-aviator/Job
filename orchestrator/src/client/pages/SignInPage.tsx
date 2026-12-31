@@ -278,21 +278,59 @@ export function SignInPage() {
                   disabled={isBusy}
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="auth-password">
-                  Password
-                </label>
-                <Input
-                  id="auth-password"
-                  type="password"
-                  autoComplete={
-                    authMode === "signup" ? "new-password" : "current-password"
-                  }
-                  value={password}
-                  onChange={(event) => setPassword(event.currentTarget.value)}
-                  placeholder="Enter password"
-                  disabled={isBusy}
-                />
+            ) : null}
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="auth-username">
+                Username
+              </label>
+              <Input
+                id="auth-username"
+                autoComplete="username"
+                value={username}
+                onChange={(event) => setUsername(event.currentTarget.value)}
+                placeholder="Enter username"
+                disabled={isBusy}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="auth-password">
+                Password
+              </label>
+              <Input
+                id="auth-password"
+                type="password"
+                autoComplete={
+                  authMode === "signup" ? "new-password" : "current-password"
+                }
+                value={password}
+                onChange={(event) => setPassword(event.currentTarget.value)}
+                placeholder="Enter password"
+                disabled={isBusy}
+              />
+            </div>
+            {errorMessage ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errorMessage}
+              </p>
+            ) : null}
+            <Button className="w-full" type="submit" disabled={isBusy}>
+              {isBusy
+                ? authMode === "signup"
+                  ? "Creating account..."
+                  : "Signing in..."
+                : authMode === "signup"
+                  ? "Create account"
+                  : "Sign in"}
+            </Button>
+          </form>
+          {ssoProviders.length > 0 ? (
+            <div className="mt-6 space-y-3">
+              <div className="flex items-center gap-3">
+                <Separator className="flex-1" />
+                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  or continue with
+                </span>
+                <Separator className="flex-1" />
               </div>
               {errorMessage ? (
                 <p className="text-sm text-destructive" role="alert">
