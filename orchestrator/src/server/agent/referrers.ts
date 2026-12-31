@@ -435,3 +435,14 @@ export async function peopleOnSite(
       (link) => /engineering|tech/i.test(link.url) && BLOG.test(link.url),
     ) ?? links.find((link) => BLOG.test(link.url));
 
+  const pages: Array<{ page: WebPage; kind: "team" | "post" }> = [];
+  // Two addresses may lead to the same page.
+  const add = (page: WebPage | null, kind: "team" | "post") => {
+    if (page && !pages.some((item) => item.page.url === page.url))
+      pages.push({ page, kind });
+  };
+  for (const url of [...new Set(team)].slice(0, 2)) {
+    onStep(`Reading ${url}`);
+    const page = await readPage(toolbox, url);
+    add(page, "team");
+  }
