@@ -43,3 +43,17 @@ export const readGitHub: Read = async <T>(path: string): Promise<T> => {
       accept: "application/vnd.github+json",
       "user-agent": "job-agent",
     },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (response.ok) return (await response.json()) as T;
+  await response.body?.cancel();
+  if (
+    response.status === 429 ||
+    (response.status === 403 &&
+      response.headers.get("x-ratelimit-remaining") === "0")
+  ) {
+    const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+    const wait = Math.max(1, Math.ceil((reset - Date.now()) / 60_000));
+    throw new Error(
+      `GitHub allows a limited number of free reads an hour. Try again in ${plural(Number.isFinite(wait) ? wait : 60, "minute")}.`,
+    );
