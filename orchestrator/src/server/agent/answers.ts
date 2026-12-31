@@ -104,3 +104,10 @@ export const INTENTS: IntentDefinition[] = [
     "yes_no",
     120,
   ),
+  def(
+    "bond",
+    "Would you accept a service bond?",
+    "A bond can make you pay if you leave early.",
+    "yes_no",
+    180,
+  ),
