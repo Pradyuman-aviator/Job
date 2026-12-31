@@ -25,6 +25,7 @@ const visit = (path: string) =>
 describe("OnboardingGate", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    account(false);
   });
 
   it("redirects incomplete users to the onboarding page", async () => {
