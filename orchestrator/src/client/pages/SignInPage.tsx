@@ -250,47 +250,11 @@ export function SignInPage() {
                       setErrorMessage(null);
                     }}
                   >
-                    Sign in
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="signup"
-                    onClick={() => resetFormFeedback("signup")}
-                  >
-                    Create account
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            ) : null}
-            {authMode === "sign-in" && rememberedUsers.length > 0 ? (
-              <div className="mb-5 space-y-2">
-                <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Remembered on this browser
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {rememberedUsers.map((user) => (
-                    <Button
-                      key={user.username}
-                      type="button"
-                      variant={
-                        username.trim() === user.username
-                          ? "secondary"
-                          : "outline"
-                      }
-                      size="sm"
-                      className="h-8 max-w-full px-2.5"
-                      disabled={isBusy}
-                      onClick={() => {
-                        setUsername(user.username);
-                        setPassword("");
-                        setErrorMessage(null);
-                      }}
-                    >
-                      <span className="truncate">
-                        {user.displayName ?? user.username}
-                      </span>
-                    </Button>
-                  ))}
-                </div>
+                    <span className="truncate">
+                      {user.displayName ?? user.username}
+                    </span>
+                  </Button>
+                ))}
               </div>
             ) : null}
             <form className="space-y-4" onSubmit={handleSubmit}>
