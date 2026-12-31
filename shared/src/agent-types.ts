@@ -263,3 +263,16 @@ export type InboxKind =
   | "receipt"
   | "other";
 
+export type InboxItem = {
+  id: string;
+  kind: InboxKind;
+  subject: string;
+  body: string;
+  receivedAt: string;
+  dueAt: string | null;
+  dueText: string | null;
+  dueZone: string | null;
+  openingId: string | null;
+  candidates: Array<{ id: string; title: string; location: string }>;
+  done: boolean;
+};
