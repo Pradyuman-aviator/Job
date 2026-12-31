@@ -5,7 +5,7 @@ import type {
   RoleFamily,
   RoleFit,
 } from "@shared/agent-types";
-import { readLevel } from "./eligibility";
+import { readLevel, readYears } from "./eligibility";
 import { normalizeTitle } from "./text";
 
 /** name: pattern. Patterns are matched against the posting and your proof. */
@@ -290,6 +290,12 @@ export function scoreFit(
     domains,
   };
 }
+
+/** Not another field, not a senior title, and at most two years asked. */
+export const suitsBeginner = (title: string, description: string) =>
+  readFamily(title).family !== "off" &&
+  readLevel(title) !== "senior" &&
+  (readYears(description)?.years ?? 0) <= 2;
 
 export const titleKey = (employer: string, title: string) =>
   `${employer.toLowerCase().trim()}|${normalizeTitle(title)}`;
