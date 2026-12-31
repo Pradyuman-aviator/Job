@@ -955,7 +955,7 @@ export function startReferrers(id: string): ReferrerSearch {
       const github =
         listAnswers().find((item) => item.intent === "github")?.value ?? "";
       result = await findReferrers(
-        opening,
+        target,
         {
           read: readGitHub,
           toolbox,
