@@ -59,3 +59,66 @@ export function chooseQueue(
   return picked;
 }
 
+export function pendingQuestions(
+  list: EvaluatedOpening[],
+  answers = listAnswers(),
+): PendingQuestion[] {
+  const found = new Map<string, PendingQuestion>();
+  const add = (
+    intent: string,
+    context: string,
+    wording: string | null,
+    item: EvaluatedOpening | null,
+  ) => {
+    const definition = INTENT.get(intent);
+    if (!definition) return;
+    const saved = answers.find(
+      (entry) => entry.intent === intent && entry.context === context,
+    );
+    if (saved && !saved.stale) return;
+    const key = `${intent}|${context}`;
+    const entry = found.get(key) ?? {
+      intent,
+      context,
+      label: definition.label,
+      help: definition.help,
+      unit: definition.unit,
+      wordings: [],
+      affects: [],
+      staleValue: saved?.value ?? null,
+    };
+    if (wording && !entry.wordings.includes(wording))
+      entry.wordings.push(wording);
+    if (item && !entry.affects.some((other) => other.id === item.opening.id))
+      entry.affects.push({
+        id: item.opening.id,
+        title: item.opening.title,
+        employer: item.opening.employer,
+      });
+    found.set(key, entry);
+  };
+  for (const intent of SETUP_INTENTS) add(intent, "", null, null);
+  for (const saved of answers)
+    if (saved.stale) add(saved.intent, saved.context, null, null);
+  for (const item of list) {
+    if (item.verdict === "excluded" || item.fit.family === "off") continue;
+    if (item.fit.band === "weak" && item.opening.decision !== "pursue")
+      continue;
+    for (const check of item.checks)
+      if (check.needsAnswer) add(check.needsAnswer, "", check.excerpt, item);
+    if (item.opening.decision === "pursue")
+      for (const question of item.opening.questions ?? []) {
+        const read = readQuestion(
+          question.label,
+          item.opening.employer,
+          item.opening.location,
+        );
+        if (read.intent) add(read.intent, read.context, question.label, item);
+      }
+  }
+  return [...found.values()].sort(
+    (a, b) =>
+      Number(SETUP_INTENTS.includes(b.intent)) -
+        Number(SETUP_INTENTS.includes(a.intent)) ||
+      b.affects.length - a.affects.length,
+  );
