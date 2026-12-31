@@ -69,3 +69,12 @@ async function install(home) {
     uvHome,
     { sha256: file[1] },
   );
+  const uv = find(uvHome, windows ? "uv.exe" : "/uv");
+  const top = `searxng-${COMMIT}`;
+  // The rest of the archive has file names that Windows cannot store.
+  await getArchive(
+    `https://codeload.github.com/searxng/searxng/${windows ? "zip" : "tar.gz"}/${COMMIT}`,
+    home,
+    {
+      only: ["searx", "requirements.txt", "LICENSE"].map((x) => `${top}/${x}`),
+    },
