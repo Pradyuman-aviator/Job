@@ -125,6 +125,18 @@ agentRouter.post(
 );
 
 agentRouter.get(
+  "/ask",
+  asyncRoute(async (_req, res) => ok(res, lastQuestion())),
+);
+agentRouter.post(
+  "/ask",
+  asyncRoute(async (req, res) => {
+    const { question } = parse(z.object({ question: text(1000) }), req);
+    ok(res, await attempt(() => startQuestion(question)), 202);
+  }),
+);
+
+agentRouter.get(
   "/openings",
   asyncRoute(async (req, res) => {
     const view = String(req.query.view ?? "possible");
