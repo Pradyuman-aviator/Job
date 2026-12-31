@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { copy, send, useAct, useAgent } from "./api";
 import { ago, Decide, day, Facts, Head, Loading, plural, STATE } from "./parts";
+import { MessageBox, Referrers } from "./Referrals";
 
 type Detail = {
   evaluated: EvaluatedOpening;
