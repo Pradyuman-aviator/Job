@@ -683,6 +683,7 @@ export function SourcesPage() {
         shown as failed, never as “no jobs”.
       </Head>
       <RulesForm />
+      <HiddenCompanies />
       <QwenPanel />
       <section>
         <h2>Employers</h2>
