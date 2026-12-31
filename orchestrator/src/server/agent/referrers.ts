@@ -584,3 +584,73 @@ export function draftToStranger(
     `The job: ${opening.url}`,
   ].join("\n\n");
 }
+
+/* One search at a time, only for a job you chose */
+
+type Saved = { at: string; people: Found[]; notes: string[] };
+const keyOf = (id: string) => `referrers:${id}`;
+let running: { id: string; now: string } | null = null;
+
+export const getCollege = () => readKv<string>("college", "");
+export const saveCollege = (college: string) => writeKv("college", college);
+
+export function readReferrers(id: string): ReferrerSearch {
+  const opening = getOpening(id);
+  if (!opening) throw new Error("This job is not on this laptop");
+  const saved = readKv<Saved | null>(keyOf(id), null);
+  const college = getCollege();
+  const lead = leadProof(id);
+  const proof = listProof();
+  const skills = listedSkills();
+  const asked = new Map(
+    listContacts(opening.employer).map((item) => [
+      normalizeName(item.name),
+      item.lastContactAt,
+    ]),
+  );
+  return {
+    running: running?.id === id,
+    now: running?.id === id ? running.now : null,
+    at: saved?.at ?? null,
+    notes: saved?.notes ?? [],
+    college,
+    alumni: college ? alumniLink(opening.employer, college) : null,
+    people: (saved?.people ?? []).map(({ score: _score, ...person }) => {
+      const message = draftToStranger(opening, lead, person);
+      return {
+        ...person,
+        linkedin: search(`${person.name} ${opening.employer}`),
+        message,
+        messagedAt: asked.get(normalizeName(person.name)) ?? null,
+        findings: checkClaims(message, proof, skills, [
+          ...jobWords(opening),
+          person.hook,
+        ]),
+      };
+    }),
+  };
+}
+
+export async function findReferrers(
+  job: Job,
+  tools: {
+    read: Read;
+    toolbox: Toolbox | null;
+    ask: Chat;
+    notMe?: string;
+    siteOf?: (employer: string) => Promise<string>;
+  },
+  onStep: (now: string) => void = () => undefined,
+): Promise<{ people: Found[]; notes: string[] }> {
+  const notes: string[] = [];
+  const people: Found[] = [];
+  const github: { people: Found[]; site: string } = { people: [], site: "" };
+  const reason = (error: unknown) =>
+    error instanceof Error ? error.message : "It could not be read.";
+  onStep("Reading the employer's public GitHub");
+  try {
+    const note = await peopleOnGitHub(job, tools.read, tools.notMe, github);
+    if (note) notes.push(note);
+  } catch (error) {
+    notes.push(`GitHub was not read to the end. ${reason(error)}`);
+  }
