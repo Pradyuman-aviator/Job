@@ -79,3 +79,15 @@ export function ApplicationsPage() {
       })}
     </>
   );
+}
+
+/* Inbox */
+
+const KIND: Record<InboxItem["kind"], string> = {
+  assessment: "Assessment",
+  interview: "Interview",
+  offer: "Offer",
+  rejection: "Rejection",
+  receipt: "Receipt",
+  other: "Other",
+};
