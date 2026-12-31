@@ -58,3 +58,31 @@ export function pageLines(pieces: Piece[], links: PageLink[] = []): string[] {
       text += part.str;
       end = part.x + part.width;
     }
+    text = plain(text).replace(/\s+/g, " ").trim();
+    const url = links.find(
+      ({ url, rect: [left, bottom, right, top] }) =>
+        /^https?:/i.test(url) &&
+        y + height * 0.3 >= bottom &&
+        y + height * 0.3 <= top &&
+        left < end &&
+        right > parts[0].x,
+    )?.url;
+    const link = url ? ` <${url}>` : "";
+    if (BULLET.test(text)) {
+      out.push(`• ${text.replace(BULLET, "")}${link}`);
+      bullet = { x: parts[0].x, y, height };
+    } else if (
+      bullet &&
+      parts[0].x > bullet.x + bullet.height * 0.3 &&
+      bullet.y - y > 0 &&
+      bullet.y - y < bullet.height * 2.2
+    ) {
+      const before = out.pop() ?? "";
+      const known = before.match(/ <[^<>\s]+>$/)?.[0] ?? "";
+      const start = known ? before.slice(0, -known.length) : before;
+      out.push(`${start} ${text}${known || link}`);
+      bullet = { x: bullet.x, y, height: bullet.height };
+    } else {
+      out.push(text + link);
+      bullet = null;
+    }
