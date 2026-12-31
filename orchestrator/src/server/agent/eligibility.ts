@@ -146,3 +146,15 @@ function gradBatch(text: string, facts: Facts): EligibilityCheck {
       resolveBy: "you",
       needsAnswer: "grad_month",
     });
+  const mine = Number(facts.gradMonth.slice(0, 4));
+  const ok =
+    batch.years.includes(mine) ||
+    (batch.open === "after" && mine >= batch.years[0]) ||
+    (batch.open === "before" && mine <= (batch.years.at(-1) as number));
+  return check(
+    "gradBatch",
+    label,
+    ok ? "satisfied" : "excluded",
+    `${wanted} You graduate in ${mine}.`,
+    { excerpt: batch.excerpt },
+  );
