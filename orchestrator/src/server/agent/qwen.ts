@@ -33,3 +33,19 @@ export type Toolbox = {
 export type Step = { tool: string; input: string; ok: boolean };
 export type Chat = (body: Json) => Promise<Message>;
 
+export const chat: Chat = async (body) => {
+  let response: Response;
+  try {
+    response = await fetch(`${ollamaUrl()}/api/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: modelName(),
+        stream: false,
+        think: false,
+        keep_alive: "10m",
+        options: { temperature: 0, num_ctx: 12_288 },
+        ...body,
+      }),
+      signal: AbortSignal.timeout(180_000),
+    });
