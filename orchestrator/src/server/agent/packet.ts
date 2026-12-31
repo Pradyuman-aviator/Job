@@ -102,6 +102,40 @@ export function draftIntro(
   ].join("\n\n");
 }
 
+/** How well a proof item answers this job. */
+function ranker(result: EvaluatedOpening) {
+  const need = new Set(result.fit.skills.map((item) => item.skill));
+  return (item: ProofItem) =>
+    item.skills.filter((skill) => need.has(skill)).length * 2 +
+    item.domains.filter((domain) => result.fit.domains.includes(domain))
+      .length *
+      3 +
+    (item.sourceUrl && item.linkStatus !== "broken" ? 1 : 0);
+}
+
+/** Your strongest confirmed proof for one job. */
+export function leadProof(id: string): ProofItem[] {
+  const result = evaluateOne(id);
+  if (!result) return [];
+  const rank = ranker(result);
+  return listProof()
+    .filter((item) => item.status === "confirmed")
+    .map((item) => ({ item, score: rank(item) }))
+    .filter(({ score }) => score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ item }) => item);
+}
+
+/** Words that name the job. A number in them is not a claim about you. */
+export const jobWords = (opening: Opening): string[] =>
+  [
+    opening.url,
+    opening.title,
+    opening.employer,
+    opening.requisitionId?.slice(0, 12) ?? "",
+  ].filter(Boolean);
+
 export async function buildPacket(id: string): Promise<Packet | null> {
   const opening = getOpening(id);
   const result = evaluateOne(id);
