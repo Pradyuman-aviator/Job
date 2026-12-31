@@ -27,6 +27,13 @@ const ANSWER = {
   required: ["answer", "jobs", "links"],
 };
 
+/** Takes addresses that no tool returned out of the written reply as well. */
+const withoutGuessedLinks = (words: string, seen: string) =>
+  words.replace(/https?:\/\/[^\s)\]>"'`]+/g, (found) => {
+    const link = found.replace(/[.,;:!?*]+$/, "");
+    return linkWasSeen(seen, link) ? found : "(link not found on the page)";
+  });
+
 /** Drops every job and link that no tool returned, and says how many. */
 export function checkAnswer(raw: QwenAnswer, seen: string): QwenAnswer {
   const jobs: QwenJob[] = [];
