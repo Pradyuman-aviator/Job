@@ -74,3 +74,10 @@ export async function getJson<T>(url: string, timeoutMs = 25_000): Promise<T> {
     headers: HEADERS,
     signal: AbortSignal.timeout(timeoutMs),
   });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(
+      response.status === 404
+        ? "Board not found (404)"
+        : `Board answered with ${response.status}`,
+    );
