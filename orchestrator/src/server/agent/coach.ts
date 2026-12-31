@@ -114,3 +114,12 @@ export function readCoach(): CoachState {
         since,
       )?.n ?? 0,
     ),
+    gaps: [...gaps]
+      .map(([skill, jobs]) => ({ skill, jobs }))
+      .sort((a, b) => b.jobs - a.jobs)
+      .slice(0, 6),
+    pay: payRanges(
+      loadOpenings()
+        .map((item) => item.opening)
+        .filter((item) => ids.has(item.id)),
+    ),
