@@ -61,3 +61,63 @@ CREATE TABLE IF NOT EXISTS agent_submissions (
   state TEXT NOT NULL, at TEXT NOT NULL, receipt TEXT, note TEXT NOT NULL,
   snapshot TEXT NOT NULL, UNIQUE (tenant_id, opening_id)
 );
+CREATE TABLE IF NOT EXISTS agent_inbox (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, kind TEXT NOT NULL,
+  subject TEXT NOT NULL, body TEXT NOT NULL, received_at TEXT NOT NULL,
+  due_at TEXT, due_text TEXT, due_zone TEXT, opening_id TEXT,
+  candidates TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+  external_id TEXT, UNIQUE (tenant_id, external_id)
+);
+CREATE TABLE IF NOT EXISTS agent_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL,
+  at TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_events ON agent_events (tenant_id, kind, at);
+CREATE TABLE IF NOT EXISTS agent_kv (
+  tenant_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, key)
+);`;
+
+let ready = false;
+
+export type Row = Record<string, string | number | null>;
+
+export function sql() {
+  const client = db.$client;
+  if (!ready) {
+    client.exec(TABLES);
+    ready = true;
+  }
+  return client;
+}
+
+export function all(query: string, ...args: unknown[]): Row[] {
+  return sql()
+    .prepare(query)
+    .all(...args) as Row[];
+}
+export function get(query: string, ...args: unknown[]): Row | undefined {
+  return sql()
+    .prepare(query)
+    .get(...args) as Row | undefined;
+}
+export function run(query: string, ...args: unknown[]) {
+  return sql()
+    .prepare(query)
+    .run(...args);
+}
+export function inTransaction<T>(work: () => T): T {
+  return sql().transaction(work)();
+}
+
+export const tenant = () => getActiveTenantId();
+export const newId = () => randomUUID();
+export const nowIso = () => new Date().toISOString();
+
+export function insert(table: string, row: Row): void {
+  const names = Object.keys(row);
+  run(
+    `INSERT INTO ${table} (${names.join(",")}) VALUES (${names.map(() => "?").join(",")})`,
+    ...names.map((name) => row[name]),
+  );
+}
