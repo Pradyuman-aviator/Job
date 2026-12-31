@@ -131,7 +131,10 @@ describe("eligibility", () => {
   });
   it("flags “related field” for a Civil student without deciding it", () => {
     const checks = checkEligibility(
-      post("SDE Intern", "Pursuing a degree in Computer Science, Information Technology or a related field."),
+      post(
+        "SDE Intern",
+        "Pursuing a degree in Computer Science, Information Technology or a related field.",
+      ),
       facts,
       DEFAULT_RULES,
     );
