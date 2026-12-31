@@ -140,3 +140,15 @@ export const prettify = (token: string) =>
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+type JsonLd = {
+  "@type"?: string | string[];
+  "@graph"?: JsonLd[];
+  title?: string;
+  description?: string;
+  datePosted?: string;
+  validThrough?: string;
+  identifier?: { value?: string | number } | string;
+  hiringOrganization?: { name?: string } | string;
+  jobLocationType?: string;
+  jobLocation?: JsonLdPlace | JsonLdPlace[];
+};
