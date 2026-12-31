@@ -273,6 +273,9 @@ describe("the filled form", () => {
       {},
       ask,
     );
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).not.toContain("me@example.com");
+    // Nothing is saved about the tool, so nothing can contradict it.
     expect(result).toEqual({
       fields: 1,
       qwen: true,
