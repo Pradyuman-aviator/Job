@@ -285,3 +285,19 @@ function findRepost(
       titleKey(employer, String(row.title)) === wanted &&
       flat(String(row.location)) === flat(raw.location),
   );
+  return match ? String(match.id) : null;
+}
+
+export async function eachLimited<T>(
+  items: T[],
+  limit: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const item = items[next];
+        next += 1;
+        await work(item);
+      }
