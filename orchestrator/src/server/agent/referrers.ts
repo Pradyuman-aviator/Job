@@ -557,3 +557,12 @@ export function pickBest(people: Found[], most = MOST): Found[] {
 
 /* The message and the links you open yourself */
 
+const search = (words: string) =>
+  `https://www.linkedin.com/search/results/people/?${new URLSearchParams({ keywords: words })}`;
+/** Opens in your own browser. This app never reads LinkedIn. */
+export function alumniLink(employer: string, college: string): string {
+  const school = college.match(/linkedin\.com\/school\/([\w%-]+)/i)?.[1];
+  return school
+    ? `https://www.linkedin.com/school/${school}/people/?${new URLSearchParams({ keywords: employer })}`
+    : search(`${employer} ${college}`);
+}
