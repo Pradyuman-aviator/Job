@@ -430,6 +430,7 @@
 .ja textarea,
 .ja select {
   font: inherit;
+  font-weight: 450;
   width: 100%;
   min-height: 2.6rem;
   padding: 0.45rem 0.7rem;
