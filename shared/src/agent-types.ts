@@ -263,6 +263,8 @@ export type Referrals = {
   jobs: ReferralRow[];
 };
 export type ReferrerSearch = {
+  employer: string;
+  title: string;
   running: boolean;
   now: string | null;
   at: string | null;
