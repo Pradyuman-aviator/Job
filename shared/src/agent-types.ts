@@ -138,3 +138,63 @@ export type EvaluatedOpening = {
     requisitionId: string | null;
   }>;
 };
+
+export type AnswerUnit =
+  | "text"
+  | "month"
+  | "date"
+  | "yes_no"
+  | "inr_per_month"
+  | "inr_per_year"
+  | "days"
+  | "number"
+  | "list";
+
+export type IntentDefinition = {
+  id: string;
+  label: string;
+  help: string;
+  unit: AnswerUnit;
+  /** Days before the answer should be confirmed again. */
+  freshDays: number | null;
+  /** Always shown for approval on each form, even when saved. */
+  sensitive: boolean;
+};
+
+export type SavedAnswer = {
+  intent: string;
+  context: string;
+  value: string;
+  unit: AnswerUnit;
+  approvedAt: string;
+  expiresAt: string | null;
+  stale: boolean;
+};
+
+export type PendingQuestion = {
+  intent: string;
+  context: string;
+  label: string;
+  help: string;
+  unit: AnswerUnit;
+  wordings: string[];
+  affects: Array<{ id: string; title: string; employer: string }>;
+  staleValue: string | null;
+};
+
+export type ProofStatus = "unconfirmed" | "confirmed" | "blocked";
+export type LinkStatus = "unchecked" | "ok" | "broken";
+
+export type ProofItem = {
+  id: string;
+  group: string;
+  text: string;
+  sourceUrl: string | null;
+  linkStatus: LinkStatus;
+  linkCheckedAt: string | null;
+  status: ProofStatus;
+  skills: string[];
+  domains: string[];
+  origin: string;
+};
+
