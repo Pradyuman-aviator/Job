@@ -49,6 +49,11 @@ export const OnboardingGate: React.FC = () => {
     return <Navigate to="/offline" replace />;
   }
 
+  // With an account there is nothing left to set up here.
+  if (location.pathname === "/onboarding" && setupRequired === false) {
+    return <Navigate to="/" replace />;
+  }
+
   if (
     location.pathname === "/onboarding" ||
     location.pathname === "/sign-in" ||
