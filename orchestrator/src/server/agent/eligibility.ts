@@ -250,3 +250,66 @@ function cgpa(text: string, facts: Facts): EligibilityCheck | null {
       `Asks for ${percent.match[1]}%. A CGPA is not converted to a percentage without your college's rule.`,
       { excerpt: percent.excerpt, resolveBy: "you", needsAnswer: "percentage" },
     );
+  const hit = points as Found;
+  const need = Number(hit.match[1]);
+  const scale = hit.match[2] ? Number(hit.match[2]) : need > 4 ? 10 : null;
+  if (scale === null)
+    return check(
+      "cgpa",
+      label,
+      "conflict",
+      `Asks for ${need} but not on which scale.`,
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "employer",
+      },
+    );
+  if (facts.cgpa === null || facts.cgpaScale === null)
+    return check(
+      "cgpa",
+      label,
+      "missing",
+      `Asks for ${need} out of ${scale}.`,
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "you",
+        needsAnswer: "cgpa",
+      },
+    );
+  if (facts.cgpaScale !== scale)
+    return check(
+      "cgpa",
+      label,
+      "conflict",
+      `Asks on a ${scale}-point scale. Yours is out of ${facts.cgpaScale}.`,
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "employer",
+      },
+    );
+  return check(
+    "cgpa",
+    label,
+    facts.cgpa >= need ? "satisfied" : "excluded",
+    `Asks for ${need} out of ${scale}. You have ${facts.cgpa}.`,
+    { excerpt: hit.excerpt },
+  );
+}
+
+function backlogs(text: string, facts: Facts): EligibilityCheck | null {
+  const hit = find(
+    text,
+    /\b(?:no|without|zero)\s+(?:active |current |standing |pending )?(?:backlogs?|arrears?)\b/i,
+  );
+  if (!hit) return null;
+  if (facts.backlogs === null)
+    return check(
+      "backlogs",
+      "Backlogs",
+      "missing",
+      "Asks for no active backlogs.",
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "you",
+        needsAnswer: "backlogs",
+      },
