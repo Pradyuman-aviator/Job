@@ -205,3 +205,66 @@ export function readJobPosting(html: string) {
           ? String(job.identifier?.value ?? "") || null
           : (job.identifier ?? null),
     };
+  }
+  return null;
+}
+const toIso = (value?: string) => {
+  const date = new Date(value ?? "");
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
+
+export type ManualInput = {
+  url: string;
+  title?: string;
+  employer?: string;
+  location?: string;
+  description?: string;
+};
+export type ManualResult =
+  | { status: "added" | "known"; id: string }
+  | {
+      status: "needs_text";
+      reason: string;
+      title: string;
+      employer: string;
+      location: string;
+    };
+
+export async function addLink(input: ManualInput): Promise<ManualResult> {
+  const address = readJobAddress(input.url);
+  const known = get(
+    "SELECT opening_id id FROM agent_aliases WHERE tenant_id=? AND url=? UNION SELECT id FROM agent_openings WHERE tenant_id=? AND (key=? OR url=?)",
+    tenant(),
+    address.url,
+    tenant(),
+    address.key,
+    address.url,
+  );
+  if (known) return { status: "known", id: String(known.id) };
+
+  let read: Omit<
+    Partial<NonNullable<ReturnType<typeof readJobPosting>>>,
+    never
+  > = {};
+  let reason = "This page does not share its job details with apps.";
+  let applyUrl = address.url;
+  let kind: SourceKind = "manual";
+  try {
+    if (address.board && address.jobId) {
+      const feed = feedFor(address.board.kind);
+      const raw = (await feed.list(address.board.token)).find(
+        (item) => item.jobId === address.jobId,
+      );
+      if (raw) {
+        kind = address.board.kind;
+        applyUrl = raw.applyUrl;
+        read = {
+          ...raw,
+          employer: raw.employer ?? prettify(address.board.token),
+          description:
+            raw.description ??
+            (await feed.detail?.(address.board.token, address.jobId))
+              ?.description ??
+            "",
+          requisitionId: raw.jobId,
+        };
