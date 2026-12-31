@@ -81,3 +81,21 @@ export const SKILLS: Record<string, RegExp> = {
     /\b(?:application|cloud|network|information|cyber) ?security\b|\bpenetration test\w*/i,
   GIS: /\bgis\b|\bgeospatial\b|\bqgis\b/i,
 };
+
+/** Fields your verified work points at, and the roles they open up. */
+export const DOMAINS: Record<
+  string,
+  { proof: RegExp; posting: RegExp; roles: string[] }
+> = {
+  "Developer tools and testing": {
+    proof:
+      /\bpytest|test[- ]impact|\bAST\b|github action|\bcli\b|flaky|developer tool/i,
+    posting:
+      /\bdeveloper (?:tools?|experience|productivity|platform)\b|\btest (?:infrastructure|automation|platform)\b|\bcode (?:quality|analysis|review)\b|\bsdk\b/i,
+    roles: [
+      "developer experience engineer",
+      "SDET",
+      "test infrastructure",
+      "developer advocate",
+    ],
+  },
