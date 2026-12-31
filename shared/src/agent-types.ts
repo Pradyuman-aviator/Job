@@ -85,3 +85,36 @@ export type RoleFit = {
   skills: SkillMatch[];
   domains: string[];
 };
+
+export type OpeningState = "open" | "unconfirmed" | "closed";
+export type Decision = "pursue" | "later" | "skip";
+
+export type Opening = {
+  id: string;
+  key: string;
+  sourceId: string | null;
+  sourceKind: SourceKind;
+  sourceLabel: string;
+  employer: string;
+  requisitionId: string | null;
+  title: string;
+  location: string;
+  url: string;
+  applyUrl: string;
+  description: string;
+  postedAt: string | null;
+  firstSeenAt: string;
+  changedAt: string | null;
+  verifiedAt: string | null;
+  closedAt: string | null;
+  deadlineAt: string | null;
+  state: OpeningState;
+  route: "watched" | "unfamiliar" | "manual";
+  decision: Decision | null;
+  decidedAt: string | null;
+  laterUntil: string | null;
+  changeNote: string | null;
+  firstShownOn: string | null;
+  repostOf: string | null;
+  questions: FormQuestion[] | null;
+};
