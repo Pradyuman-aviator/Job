@@ -216,7 +216,9 @@ describe("role fit", () => {
   it("does not confuse similar names", () => {
     expect(skillsIn("JavaScript and React")).toEqual(["JavaScript", "React"]);
     expect(skillsIn("You will go far with us")).not.toContain("Go");
-    expect(skillsIn("Backend in Go, Rust")).toEqual(expect.arrayContaining(["Go", "Rust"]));
+    expect(skillsIn("Backend in Go, Rust")).toEqual(
+      expect.arrayContaining(["Go", "Rust"]),
+    );
   });
   it("counts only confirmed proof", () => {
     const text = `Python and Kubernetes. ${"We build tools for developers. ".repeat(15)}`;
