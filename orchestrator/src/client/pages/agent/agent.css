@@ -874,3 +874,13 @@
     padding: 0.8rem 0.4rem;
   }
 }
+/* Very narrow phones: the words need the room more than the bird does. */
+@media (max-width: 26rem) {
+  .ja-item.marked {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ja-item.marked > :last-child {
+    grid-column: 2;
+    text-align: left;
+  }
+}
