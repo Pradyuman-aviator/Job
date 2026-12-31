@@ -182,3 +182,64 @@ describe("the filled form", () => {
     required,
     type: "text",
   });
+  const job = { title: "Intern", employer: "Acme", location: "Pune" };
+  const answers = [
+    saved("email", "me@example.com"),
+    saved("phone", "9876543210"),
+  ];
+
+  it("finds wrong and empty fields without any model", async () => {
+    const result = await checkForm(
+      [
+        field("Email", "me@exmaple.com"),
+        field("Phone", "+91 98765 43210"),
+        field("City", "", true),
+      ],
+      answers,
+      job,
+      {},
+      null,
+    );
+    expect(result.qwen).toBe(false);
+    expect(result.issues.map((item) => item.label)).toEqual(["Email", "City"]);
+  });
+
+  it("adds what Qwen notices and ignores fields that do not exist", async () => {
+    const ask: Chat = async () => ({
+      role: "assistant",
+      content: JSON.stringify({
+        problems: [
+          { field: 1, problem: "Names Globex, not Acme" },
+          { field: 9, problem: "Nothing" },
+        ],
+      }),
+    });
+    const result = await checkForm(
+      [field("Why us?", "I admire Globex")],
+      answers,
+      job,
+      {},
+      ask,
+    );
+    expect(result).toEqual({
+      fields: 1,
+      qwen: true,
+      issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
+    });
+  });
+
+  it("still reports the rule checks when Qwen is off", async () => {
+    const ask: Chat = async () => {
+      throw new Error("not running");
+    };
+    const result = await checkForm(
+      [field("Email", "other@example.com")],
+      answers,
+      job,
+      {},
+      ask,
+    );
+    expect(result.qwen).toBe(false);
+    expect(result.issues).toHaveLength(1);
+  });
+});
