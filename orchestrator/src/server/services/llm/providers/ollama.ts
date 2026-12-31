@@ -1,3 +1,4 @@
+import type { LlmMessage } from "../types";
 import { buildHeaders, joinUrl } from "../utils/http";
 import {
   buildChatCompletionsBody,
