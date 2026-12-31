@@ -62,6 +62,7 @@ export function chooseQueue(
 export function pendingQuestions(
   list: EvaluatedOpening[],
   answers = listAnswers(),
+  hasProof = listProof().some((item) => item.status === "confirmed"),
 ): PendingQuestion[] {
   const found = new Map<string, PendingQuestion>();
   const add = (
@@ -102,7 +103,11 @@ export function pendingQuestions(
     if (saved.stale) add(saved.intent, saved.context, null, null);
   for (const item of list) {
     if (item.verdict === "excluded" || item.fit.family === "off") continue;
-    if (item.fit.band === "weak" && item.opening.decision !== "pursue")
+    if (
+      hasProof &&
+      item.fit.band === "weak" &&
+      item.opening.decision !== "pursue"
+    )
       continue;
     for (const check of item.checks)
       if (check.needsAnswer) add(check.needsAnswer, "", check.excerpt, item);
