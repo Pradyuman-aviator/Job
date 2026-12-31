@@ -81,3 +81,73 @@ export const SKILLS: Record<string, RegExp> = {
     /\b(?:application|cloud|network|information|cyber) ?security\b|\bpenetration test\w*/i,
   GIS: /\bgis\b|\bgeospatial\b|\bqgis\b/i,
 };
+
+/** Fields your verified work points at, and the roles they open up. */
+export const DOMAINS: Record<
+  string,
+  { proof: RegExp; posting: RegExp; roles: string[] }
+> = {
+  "Developer tools and testing": {
+    proof:
+      /\bpytest|test[- ]impact|\bAST\b|github action|\bcli\b|flaky|developer tool/i,
+    posting:
+      /\bdeveloper (?:tools?|experience|productivity|platform)\b|\btest (?:infrastructure|automation|platform)\b|\bcode (?:quality|analysis|review)\b|\bsdk\b/i,
+    roles: [
+      "developer experience engineer",
+      "SDET",
+      "test infrastructure",
+      "developer advocate",
+    ],
+  },
+  "Kubernetes and cloud native": {
+    proof: /\bkubernetes|headlamp|kubeflow|k8s/i,
+    posting:
+      /\bkubernetes\b|\bcloud[- ]native\b|\bcncf\b|\bplatform engineering\b/i,
+    roles: [
+      "platform engineer",
+      "cloud native",
+      "site reliability",
+      "solutions engineer Kubernetes",
+    ],
+  },
+  "Speech and audio AI": {
+    proof: /\bstutter|wavlm|speech|audio|asr\b/i,
+    posting:
+      /\bspeech\b|\bvoice (?:ai|agent|model)s?\b|\baudio\b|\btts\b|\basr\b/i,
+    roles: [
+      "speech engineer",
+      "voice AI",
+      "audio ML intern",
+      "conversational AI",
+    ],
+  },
+  "Health and genomics software": {
+    proof: /\bcbioportal|genom|cancer|clinic/i,
+    posting:
+      /\bgenomic\w*|\bbioinformatics\b|\bclinical data\b|\bhealth ?(?:care|tech)\b|\blife sciences\b/i,
+    roles: [
+      "bioinformatics software",
+      "research software engineer",
+      "clinical data engineer",
+    ],
+  },
+  "Simulation and robotics": {
+    proof: /\bmujoco|robot|physics engine|simulat/i,
+    posting: /\brobot\w*\b|\bsimulat\w+\b|\bphysics\b|\bautonom\w+\b/i,
+    roles: [
+      "simulation engineer",
+      "robotics software intern",
+      "computational engineer",
+    ],
+  },
+  "Built environment software": {
+    proof: /\bcivil engineering|structural|vibration|gis\b/i,
+    posting:
+      /\bconstruction (?:tech|software)\b|\bbim\b|\bgeospatial\b|\bstructural (?:analysis|engineering)\b|\binfrastructure projects?\b/i,
+    roles: [
+      "BIM developer",
+      "geospatial software",
+      "construction technology",
+      "engineering software developer",
+    ],
+  },
