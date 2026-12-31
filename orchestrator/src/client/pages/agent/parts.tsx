@@ -245,3 +245,20 @@ export function Decide({ item }: { item: EvaluatedOpening }) {
     (_result, next) =>
       next === "later" ? "Saved. It comes back in 3 days." : null,
   );
+  return (
+    <>
+      {DECISIONS.map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          className={value === "pursue" ? "main" : undefined}
+          aria-pressed={decision ? decision === value : undefined}
+          aria-label={`${label}: ${title}`}
+          disabled={act.isPending}
+          onClick={() => act.mutate(decision === value ? null : value)}
+        >
+          {label}
+        </button>
+      ))}
+    </>
+  );
