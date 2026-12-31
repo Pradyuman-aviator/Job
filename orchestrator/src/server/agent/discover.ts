@@ -205,3 +205,10 @@ export function readJobPosting(html: string) {
           ? String(job.identifier?.value ?? "") || null
           : (job.identifier ?? null),
     };
+  }
+  return null;
+}
+const toIso = (value?: string) => {
+  const date = new Date(value ?? "");
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
