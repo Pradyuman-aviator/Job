@@ -405,3 +405,17 @@ agentRouter.get(
     ok(res, listInbox());
   }),
 );
+agentRouter.post(
+  "/inbox",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        subject: text(500),
+        body: text(50_000),
+        receivedAt: z
+          .string()
+          .datetime({ offset: true })
+          .default(() => nowIso()),
+      }),
+      req,
+    );
