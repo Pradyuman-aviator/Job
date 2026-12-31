@@ -6,6 +6,7 @@ import type {
 } from "@shared/agent-types";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { setTheme, useTheme } from "@/client/lib/theme";
 import { send, useAct, useAgent } from "./api";
 
 export const plural = (count: number, one: string, many = `${one}s`) =>
@@ -66,21 +67,88 @@ export const BAND: Record<FitBand, string> = {
   unread: "Not enough text",
 };
 
-const LINKS: Array<[string, string]> = [
-  ["/", "Today"],
-  ["/openings", "Openings"],
-  ["/questions", "Questions"],
-  ["/applications", "Applications"],
-  ["/inbox", "Inbox"],
-  ["/proof", "Proof"],
-  ["/people", "People"],
-  ["/coach", "Coach"],
-  ["/sources", "Sources and rules"],
+/** Drawn size of each scene, so the page does not jump while it loads. */
+const SCENES = {
+  today: [593, 589],
+  look: [619, 414],
+  ask: [591, 469],
+  stamp: [555, 538],
+  letter: [560, 382],
+  proof: [606, 490],
+  line: [630, 403],
+  coach: [464, 534],
+  signs: [397, 583],
+} as const;
+export type Scene = keyof typeof SCENES;
+
+/** The sparrow at work. It wriggles for a few seconds, then holds still. */
+export function Doodle({ scene }: { scene: Scene }) {
+  const base = `/doodles/${useTheme()}/${scene}`;
+  const [width, height] = SCENES[scene];
+  return (
+    <picture className="ja-doodle">
+      <source
+        media="(prefers-reduced-motion: reduce)"
+        srcSet={`${base}-still.webp`}
+      />
+      <img src={`${base}.webp`} width={width} height={height} alt="" />
+    </picture>
+  );
+}
+
+export function Icon({ name }: { name: string }) {
+  return (
+    <img
+      className="ja-icon"
+      src={`/doodles/${useTheme()}/icon/${name}.webp`}
+      width={96}
+      height={96}
+      alt=""
+    />
+  );
+}
+
+const PATCHES = ["yellow", "sky", "green", "pink"];
+
+/** The employer's first letter. The same employer always gets the same colour. */
+export function Mark({ name }: { name: string }) {
+  let sum = 0;
+  for (const letter of name) sum += letter.charCodeAt(0);
+  return (
+    <span className={`ja-mark edge-${PATCHES[sum % 4]}`} aria-hidden="true">
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+const LINKS: Array<[string, string, string]> = [
+  ["/", "Today", "today"],
+  ["/openings", "Openings", "openings"],
+  ["/questions", "Questions", "questions"],
+  ["/applications", "Applications", "applications"],
+  ["/inbox", "Inbox", "inbox"],
+  ["/proof", "Proof", "proof"],
+  ["/people", "People", "people"],
+  ["/coach", "Coach", "coach"],
+  ["/sources", "Sources and rules", "sources"],
+];
+const MORE: typeof LINKS = [
+  ["/design-resume", "Resume studio", "resume"],
+  ["/jobs/ready", "Tracker", "calendar"],
+  ["/settings", "Settings", "settings"],
 ];
 
-export function Shell({ children }: { children: ReactNode }) {
+/** The menu beside every page. `old` pages bring their own header and layout. */
+export function Shell({
+  children,
+  old = false,
+}: {
+  children: ReactNode;
+  old?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const theme = useTheme();
   const today = useAgent<TodayBrief>("/today");
   const count: Record<string, number | undefined> = {
     "/": today.data?.queue.length,
@@ -88,11 +156,21 @@ export function Shell({ children }: { children: ReactNode }) {
     "/inbox": today.data?.urgent.length,
   };
   useEffect(() => {
+    if (old) return;
     document.title = `${LINKS.find(([to]) => to === pathname)?.[1] ?? "Opening"}, Job`;
-  }, [pathname]);
+  }, [pathname, old]);
+  const row = ([to, label, icon]: (typeof LINKS)[number]) => (
+    <li key={to}>
+      <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
+        <Icon name={icon} />
+        {label}
+        {count[to] ? <span className="tag num">{count[to]}</span> : null}
+      </NavLink>
+    </li>
+  );
   return (
-    <div className="ja">
-      <nav className="ja-nav" aria-label="Job" data-open={open}>
+    <div className="ja-frame">
+      <nav className="ja ja-nav" aria-label="Job" data-open={open}>
         <div>
           <Link className="ja-brand" to="/">
             Job
@@ -107,47 +185,53 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
         {/* Choosing a page closes the phone menu. */}
-        <ul>
-          {LINKS.map(([to, label]) => (
-            <li key={to}>
-              <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
-                {label}
-                {count[to] ? (
-                  <span className="tag num">{count[to]}</span>
-                ) : null}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        <ul>{LINKS.map(row)}</ul>
         <ul className="rest">
+          {MORE.map(row)}
           <li>
-            <Link to="/design-resume">Resume studio</Link>
-          </li>
-          <li>
-            <Link to="/jobs/ready">JobOps tracker</Link>
-          </li>
-          <li>
-            <Link to="/settings">Settings</Link>
+            <button
+              type="button"
+              className="ja-nav-button"
+              onClick={() => setTheme(theme === "day" ? "night" : "day")}
+            >
+              <Icon name={theme === "day" ? "moon" : "sun"} />
+              {theme === "day" ? "Dark mode" : "Light mode"}
+            </button>
           </li>
         </ul>
       </nav>
-      <main className="ja-main">{children}</main>
+      {old ? (
+        <div className="ja-old">{children}</div>
+      ) : (
+        <main className="ja ja-main">{children}</main>
+      )}
     </div>
   );
 }
 
 export function Head({
   title,
+  art,
+  mark,
   children,
   action,
 }: {
   title: string;
+  art?: Scene;
+  /** An employer to show beside the title. */
+  mark?: string;
   children?: ReactNode;
   action?: ReactNode;
 }) {
   return (
     <header className="ja-head">
       <div>
+        {mark ? (
+          <div className="ja-title" style={{ marginBottom: "0.8rem" }}>
+            <Mark name={mark} />
+            <p>{mark}</p>
+          </div>
+        ) : null}
         <h1>{title}</h1>
         {children ? <p>{children}</p> : null}
       </div>
