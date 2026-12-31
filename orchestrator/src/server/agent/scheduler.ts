@@ -52,3 +52,8 @@ export function startAgentScheduler(): void {
           readKv<string | null>("last_discovery", null),
           DISCOVER_EVERY,
         ),
+      );
+  };
+  setTimeout(tick, 4_000).unref();
+  setInterval(tick, 10 * 60_000).unref();
+}
