@@ -243,3 +243,14 @@ export type SubmissionState =
   | "confirmed"
   | "uncertain";
 
+export type Submission = {
+  id: string;
+  openingId: string;
+  employer: string;
+  title: string;
+  location: string;
+  state: SubmissionState;
+  at: string;
+  receipt: string | null;
+  note: string;
+};
