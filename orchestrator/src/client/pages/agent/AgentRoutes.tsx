@@ -1,6 +1,8 @@
+import { hasAuthenticatedSession } from "@client/api";
 import { useContext } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { type Location, Navigate, Route, Routes } from "react-router-dom";
 import { AppModeContext } from "@/client/components/layout";
+import { buildSignInPath } from "@/client/lib/auth-navigation";
 import "./agent.css";
 import { OpeningPage } from "./OpeningPage";
 import { OpeningsPage } from "./OpeningsPage";
@@ -16,13 +18,25 @@ import { Shell } from "./parts";
 import { QuestionsPage } from "./QuestionsPage";
 import { TodayPage } from "./TodayPage";
 
-export function AgentRoutes() {
+/**
+ * `location` is the address this screen was opened for. While a page fades out
+ * the browser is already at the next address; reading that one here would send
+ * the person straight back to Today.
+ */
+export function AgentRoutes({ location }: { location: Location }) {
   const { appMode, isPending } = useContext(AppModeContext);
   if (isPending) return null;
   if (appMode === "hosted") return <Navigate to="/jobs/ready" replace />;
+  if (!hasAuthenticatedSession())
+    return (
+      <Navigate
+        to={buildSignInPath(`${location.pathname}${location.search}`)}
+        replace
+      />
+    );
   return (
     <Shell>
-      <Routes>
+      <Routes location={location}>
         <Route path="/" element={<TodayPage />} />
         <Route path="/openings" element={<OpeningsPage />} />
         <Route path="/openings/:id" element={<OpeningPage />} />
