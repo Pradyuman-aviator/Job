@@ -262,7 +262,12 @@ describe("the filled form", () => {
       };
     };
     const result = await checkForm(
-      [field("Why us?", "I admire Globex")],
+      [
+        field("Email", "me@example.com"),
+        field("Why us?", "I admire Globex"),
+        field("Favourite tool", "dbt"),
+        field("A hard bug", "Late data during my internship at Fabrikam"),
+      ],
       answers,
       job,
       {},
