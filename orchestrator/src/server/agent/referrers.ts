@@ -347,3 +347,15 @@ export function roleBeside(
     const next = other === name ? -1 : near.indexOf(other, name.length);
     if (next > 0) near = near.slice(0, next);
   }
+  const elsewhere = near
+    .slice(name.length, name.length + 90)
+    .match(
+      /(?<!(?:previously|formerly|ex|worked|was)[^.]{0,40})\b(?:at|@)\s+([A-Z][\w&.-]+)/,
+    )?.[1];
+  if (
+    elsewhere &&
+    !normalizeName(employer).startsWith(normalizeName(elsewhere).split(" ")[0])
+  )
+    return null;
+  return role && wasSeen(near, role) ? role : "";
+}
