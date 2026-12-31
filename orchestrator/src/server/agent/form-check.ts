@@ -256,7 +256,7 @@ export function checkByRules(
         label,
         problem: `Shows “${value}”. Your saved answer is “${saved.value}”`,
       });
-    else if (saved.stale)
+    else if (saved?.stale)
       issues.push({ label, problem: "Your saved answer is old. Confirm it" });
   }
   return issues;
