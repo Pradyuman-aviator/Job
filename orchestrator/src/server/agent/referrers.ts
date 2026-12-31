@@ -286,3 +286,18 @@ export async function peopleOnGitHub(
 
 /* Team pages and blogs, through WebCrawler */
 
+type WebPage = {
+  url: string;
+  title: string;
+  text: string;
+  links: Array<{ text: string; url: string }>;
+};
+async function readPage(
+  toolbox: Toolbox,
+  url: string,
+): Promise<WebPage | null> {
+  const result = await toolbox.call("scrape", {
+    url,
+    links: true,
+    max_chars: 14_000,
+  });
