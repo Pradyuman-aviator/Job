@@ -90,3 +90,13 @@ export function startQuestion(question: string): QwenRun {
       const result = await answerQuestion(question, toolbox, (steps) => {
         mine.steps = steps;
       });
+      mine.steps = result.steps;
+      mine.answer = result.answer;
+      mine.state = "done";
+    } catch (error) {
+      mine.error =
+        error instanceof Error ? error.message : "Qwen could not finish.";
+      mine.state = "failed";
+    } finally {
+      await toolbox?.close().catch(() => undefined);
+    }
