@@ -619,7 +619,7 @@ export const WatchlistPage: React.FC = () => {
           <Accordion
             type="single"
             collapsible
-            className="overflow-hidden rounded-lg border bg-card"
+            className="overflow-hidden rounded-lg border bg-card empty:hidden"
           >
             {items.map((item) => (
               <WatchlistSourceResultsCard
