@@ -416,3 +416,19 @@ export function CoachPage() {
       goals: Object.fromEntries(
         Object.entries(goals).map(([key, value]) => [key, Number(value)]),
       ),
+    });
+  };
+  const minutes = coach.results.reviewMinutes;
+  return (
+    <>
+      <Head
+        title="Coach"
+        action={
+          <button
+            type="button"
+            className="plain"
+            onClick={() => toggle.mutate(false)}
+          >
+            Turn off
+          </button>
+        }
