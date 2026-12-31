@@ -321,3 +321,33 @@ function backlogs(text: string, facts: Facts): EligibilityCheck | null {
     `Asks for none. You reported ${facts.backlogs}.`,
     { excerpt: hit.excerpt },
   );
+}
+
+/** Lowest number of years asked of the applicant. */
+export function readYears(
+  text: string,
+): { years: number; excerpt: string } | null {
+  const pattern =
+    /\b(?:minimum(?: of)?|at least|over|around)?\s*(\d{1,2})(?:\.\d)?\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b(?!\s*(?:old|ago|contract|bond|degree|program))([^.\n]{0,80})/gi;
+  let best: { years: number; excerpt: string } | null = null;
+  for (const match of text.matchAll(pattern)) {
+    const around =
+      text.slice(Math.max(0, match.index - 70), match.index) + match[0];
+    if (
+      !/experience|exp\b|working|hands[- ]on|building|professional|industry|software|engineering|development/i.test(
+        around,
+      )
+    )
+      continue;
+    if (
+      /\b(our|we have|we've|company|founded|for over|past|last|graduat\w+ within|within)\b/i.test(
+        around.slice(0, 90),
+      )
+    )
+      continue;
+    const years = Number(match[1]);
+    if (years > 20) continue;
+    // Several lines usually list separate skills. The strictest one governs.
+    if (!best || years > best.years)
+      best = { years, excerpt: excerptAt(text, match.index, match[0].length) };
+  }
