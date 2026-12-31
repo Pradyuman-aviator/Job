@@ -896,6 +896,22 @@ export async function findReferrers(
       "The web, team pages and blogs were not read, because WebCrawler is off.",
     );
   else {
+    if (tools.web) {
+      try {
+        const found = await peopleOnWeb(
+          job,
+          tools.toolbox,
+          tools.ask,
+          onStep,
+          tools.wait,
+        );
+        people.push(...found.people);
+        if (found.note) notes.push(found.note);
+      } catch (error) {
+        notes.push(`The web search did not finish. ${reason(error)}`);
+      }
+    } else
+      notes.push("The web was not searched, because the search engine is off.");
     try {
       site ||= (await tools.siteOf?.(job.employer).catch(() => "")) ?? "";
       if (!site)
