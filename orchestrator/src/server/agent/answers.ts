@@ -1,0 +1,64 @@
+/**
+ * The answer bank. Two questions share an answer only when they mean the
+ * same thing in the same unit. A stipend is never turned into a CTC.
+ */
+import type {
+  FormQuestion,
+  IntentDefinition,
+  SavedAnswer,
+  SheetRow,
+} from "@shared/agent-types";
+import type { Facts } from "./eligibility";
+import { all, nowIso, run, tenant } from "./store";
+
+const def = (
+  id: string,
+  label: string,
+  help: string,
+  unit: IntentDefinition["unit"],
+  freshDays: number | null = null,
+  sensitive = false,
+): IntentDefinition => ({ id, label, help, unit, freshDays, sensitive });
+
+export const INTENTS: IntentDefinition[] = [
+  def(
+    "grad_month",
+    "When do you graduate?",
+    "Month and year on your degree. Used to check batch rules.",
+    "month",
+  ),
+  def("degree", "Which degree are you doing?", "For example B.Tech.", "text"),
+  def(
+    "branch",
+    "What is your branch?",
+    "Your exact branch, for example Civil Engineering.",
+    "text",
+  ),
+  def(
+    "cities",
+    "Which cities can you work in?",
+    "Separate with commas. Write “any” if location does not matter.",
+    "list",
+    120,
+  ),
+  def(
+    "relocate",
+    "Would you relocate for a job?",
+    "Applies to cities outside your list.",
+    "yes_no",
+    120,
+  ),
+  def(
+    "available_from",
+    "When can you start?",
+    "The first date you are free. Exams and college permission count.",
+    "date",
+    60,
+  ),
+  def(
+    "full_time",
+    "Can you work full time during the internship?",
+    "Say no if classes would overlap.",
+    "yes_no",
+    60,
+  ),
