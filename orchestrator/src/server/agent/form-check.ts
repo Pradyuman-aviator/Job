@@ -283,7 +283,7 @@ export async function checkForm(
   matches: Matches,
   ask: Chat | null = chat,
 ): Promise<FormCheck> {
-  const issues = checkByRules(
+  const { issues, doubts } = checkByRules(
     fields,
     answers,
     job.employer,
