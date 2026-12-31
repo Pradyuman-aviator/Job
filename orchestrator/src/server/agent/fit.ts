@@ -121,3 +121,13 @@ export const DOMAINS: Record<
       "conversational AI",
     ],
   },
+  "Health and genomics software": {
+    proof: /\bcbioportal|genom|cancer|clinic/i,
+    posting:
+      /\bgenomic\w*|\bbioinformatics\b|\bclinical data\b|\bhealth ?(?:care|tech)\b|\blife sciences\b/i,
+    roles: [
+      "bioinformatics software",
+      "research software engineer",
+      "clinical data engineer",
+    ],
+  },
