@@ -93,7 +93,9 @@ describe("job identity", () => {
 
 describe("eligibility", () => {
   it("does not read an internship year as a graduation year", () => {
-    expect(readBatches("SDE Intern, Summer 2027. Apply now.").years).toEqual([]);
+    expect(readBatches("SDE Intern, Summer 2027. Apply now.").years).toEqual(
+      [],
+    );
     const text =
       "Summer 2027 internship. Candidates must be graduating between December 2027 and September 2029.";
     expect(readBatches(text).years).toEqual([2027, 2028, 2029]);
