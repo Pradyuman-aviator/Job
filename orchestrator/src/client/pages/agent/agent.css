@@ -594,4 +594,19 @@
   .ja-empty img {
     max-width: 14rem;
   }
+  .ja-entry-art {
+    padding: 1.2rem;
+  }
+  .ja-entry-art img {
+    width: min(70%, 15rem);
+  }
+  .ja-entry-art p:last-child {
+    font-size: 1.1rem;
+  }
+  .ja-entry-form {
+    border-left: 0;
+    border-top: 1.5px solid var(--rule);
+    padding: 1.6rem 1.2rem 3rem;
+    align-content: start;
+  }
 }
