@@ -165,6 +165,16 @@
   display: grid;
   gap: 1.9rem;
 }
+/* Deadlines and the plan come before the jobs, the rest after, also when read on a phone. */
+.ja-today {
+  grid-template-rows: auto 1fr;
+}
+.ja-today > .ja-side {
+  grid-column: 2;
+}
+.ja-today > .ja-stack {
+  grid-area: 1 / 1 / span 2;
+}
 .ja-stack {
   display: grid;
   gap: 1.1rem;
