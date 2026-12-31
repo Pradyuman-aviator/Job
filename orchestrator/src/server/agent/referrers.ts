@@ -309,3 +309,24 @@ async function readPage(
     text: page.text ?? "",
     links: page.links ?? [],
   };
+}
+
+const TEAM =
+  /\b(?:team|our-team|people|leadership|founders|about|about-us)\/?$/i;
+const BLOG = /\b(?:blog|engineering|tech-?blog)\b/i;
+
+const ROLES: Array<[number, RegExp]> = [
+  [
+    9,
+    /\b(?:recruit\w*|talent|people (?:ops|operations|partner)|hiring|human resources|hr)\b/i,
+  ],
+  [0, /\b(?:investor|advis[eo]r|board member|customer|guest|partner)\b/i],
+  [
+    4,
+    /\b(?:engineer\w*|develop\w*|sde|data|machine learning|ml|ai|research\w*|architect|cto|technology)\b/i,
+  ],
+  [3, /\b(?:co-?founder|founder|ceo)\b/i],
+];
+const roleScore = (role: string) =>
+  ROLES.find(([, words]) => words.test(role))?.[0] ?? 1;
+
