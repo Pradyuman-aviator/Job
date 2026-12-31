@@ -505,3 +505,20 @@ agentRouter.get(
   "/rules",
   asyncRoute(async (_req, res) => ok(res, getRules())),
 );
+agentRouter.post(
+  "/rules/preview",
+  asyncRoute(async (req, res) =>
+    ok(res, compareRules({ ...getRules(), ...parse(rulesSchema, req) })),
+  ),
+);
+agentRouter.put(
+  "/rules",
+  asyncRoute(async (req, res) => {
+    const next = { ...getRules(), ...parse(rulesSchema, req) };
+    const change = compareRules(next);
+    writeKv("rules", next);
+    if (change.added.length + change.removed.length > 0)
+      logEvent("correction", null, JSON.stringify(next));
+    ok(res, change);
+  }),
+);
