@@ -1,0 +1,70 @@
+// One command to run the app: installs, builds and migrates only when needed.
+import { spawn, spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const app = join(root, "orchestrator");
+const port = process.env.PORT || "3001";
+const url = `http://localhost:${port}`;
+const major = Number(process.versions.node.split(".")[0]);
+if (major !== 22) {
+  console.error(`This app needs Node 22. You have ${process.version}.`);
+  process.exit(1);
+}
+
+const run = (what, command, args, options = {}) => {
+  console.log(what);
+  const { status } = spawnSync(command, args, {
+    cwd: app,
+    stdio: ["ignore", "ignore", "inherit"],
+    env: process.env,
+    ...options,
+  });
+  if (status !== 0) {
+    console.error(`Stopped: "${what}" failed.`);
+    process.exit(1);
+  }
+};
+const openBrowser = () => {
+  if (process.env.NO_BROWSER) return;
+  if (process.platform === "win32")
+    spawnSync("cmd", ["/c", "start", "", url], { stdio: "ignore" });
+  else
+    spawnSync(process.platform === "darwin" ? "open" : "xdg-open", [url], {
+      stdio: "ignore",
+    });
+};
+const isUp = () =>
+  fetch(`${url}/health`)
+    .then((response) => response.ok)
+    .catch(() => false);
+
+if (await isUp()) {
+  console.log(`Already running at ${url}`);
+  openBrowser();
+  process.exit(0);
+}
+
+process.env.DATA_DIR ||= join(root, "data");
+process.env.NODE_ENV = "production";
+process.env.PORT = port;
+mkdirSync(process.env.DATA_DIR, { recursive: true });
+
+if (!existsSync(join(root, "node_modules")))
+  run(
+    "Installing packages. The first time takes a few minutes.",
+    "npm",
+    ["ci"],
+    {
+      cwd: root,
+      shell: true,
+      env: { ...process.env, NODE_ENV: "development" },
+    },
