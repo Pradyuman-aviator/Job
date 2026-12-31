@@ -468,3 +468,15 @@ agentRouter.post(
     ok(res, { id, added }, 201);
   }),
 );
+agentRouter.post(
+  "/sources/discover",
+  asyncRoute(async (_req, res) => ok(res, await discoverEmployers())),
+);
+agentRouter.post(
+  "/sources/:id/scan",
+  asyncRoute(async (req, res) => {
+    const source = getSource(param(req));
+    if (!source) throw notFound();
+    ok(res, { added: await attempt(() => scanSource(source)) });
+  }),
+);
