@@ -147,3 +147,101 @@ export function ProofPage() {
   );
 }
 
+const LABEL = {
+  unconfirmed: "Not confirmed",
+  confirmed: "Confirmed",
+  blocked: "Blocked",
+};
+
+function Item({ item }: { item: ProofItem }) {
+  const [editing, setEditing] = useState(false);
+  const change = useAct((body: Record<string, unknown>) =>
+    send("PATCH", `/proof/${item.id}`, body),
+  );
+  const remove = useAct(() => send("DELETE", `/proof/${item.id}`), "Deleted");
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    change.mutate(
+      {
+        text: String(data.get("text")),
+        sourceUrl: String(data.get("url")).trim() || null,
+        status: "confirmed",
+      },
+      { onSuccess: () => setEditing(false) },
+    );
+  };
+  if (editing)
+    return (
+      <li>
+        <form className="ja-form" onSubmit={submit}>
+          <label>
+            What you did
+            <textarea name="text" required defaultValue={item.text} />
+          </label>
+          <label>
+            Link to it
+            <input name="url" type="url" defaultValue={item.sourceUrl ?? ""} />
+          </label>
+          <div className="ja-actions">
+            <button type="submit" className="main">
+              Save and confirm
+            </button>
+            <button type="button" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </li>
+    );
+  return (
+    <li className="ja-stack" style={{ gap: "0.5rem" }}>
+      <p>{item.text}</p>
+      {item.sourceUrl ? (
+        <p className="small">
+          <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+            {item.sourceUrl.replace(/^https?:\/\//, "").slice(0, 70)}
+          </a>
+          {item.linkStatus === "broken" ? (
+            <span className="hot"> This link is dead for other people.</span>
+          ) : null}
+        </p>
+      ) : null}
+      <div className="ja-actions">
+        <span
+          className={`ja-state ${item.status === "confirmed" ? "ok" : item.status === "blocked" ? "failed" : "missing"}`}
+        >
+          {LABEL[item.status]}
+        </span>
+        {item.status !== "confirmed" ? (
+          <button
+            type="button"
+            onClick={() => change.mutate({ status: "confirmed" })}
+          >
+            This is true
+          </button>
+        ) : null}
+        <button type="button" onClick={() => setEditing(true)}>
+          Edit
+        </button>
+        {item.status !== "blocked" ? (
+          <button
+            type="button"
+            className="plain"
+            onClick={() => change.mutate({ status: "blocked" })}
+          >
+            Do not use
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="plain"
+            onClick={() => remove.mutate()}
+          >
+            Delete
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
