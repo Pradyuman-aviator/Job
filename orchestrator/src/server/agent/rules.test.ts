@@ -230,6 +230,35 @@ describe("eligibility", () => {
   });
 });
 
+describe("jobs that charge you", () => {
+  const fee = (text: string) =>
+    find(
+      checkEligibility(post("Data Intern", text), facts, DEFAULT_RULES),
+      "fee",
+    );
+
+  it("rules them out and quotes the posting", () => {
+    const found = fee(
+      "Learn React.\nA training fee of ₹6,000 is payable by candidates.",
+    );
+    expect(found?.state).toBe("excluded");
+    expect(found?.excerpt).toContain("₹6,000");
+    expect(fee("Fee: A basic minimum server fee is applicable")?.state).toBe(
+      "excluded",
+    );
+  });
+
+  it("leaves employers alone who say they never charge", () => {
+    for (const text of [
+      "No application, registration or training fee is required.",
+      "Our recruiters will never charge a candidate a registration fee, hiring fee, or any other fee.",
+      "We reimburse course fees up to a limit.",
+      "Track rent, security deposits and lock-in periods.",
+    ])
+      expect(fee(text)).toBeUndefined();
+  });
+});
+
 describe("employer names", () => {
   it("drops board and company-form words", () => {
     expect(cleanEmployer("Rubrik Job Board")).toBe("Rubrik");
