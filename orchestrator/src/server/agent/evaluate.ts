@@ -114,17 +114,10 @@ export function evaluate(
         context.facts,
         context.rules.maxYears,
       ),
-      fit: scoreFit(
-        opening.title,
-        opening.description,
-        context.proof,
-        context.listed,
-      ),
-    };
-    if (cache.size > 20_000) cache.clear();
-    cache.set(key, known);
-  }
-  const { checks, fit } = known;
+  );
+  const fit = remember(fitted, `${posting}|${context.proofStamp}`, () =>
+    scoreFit(opening.title, opening.description, context.proof, context.listed),
+  );
   const verdict = verdictOf(checks);
   const connections = context.people.get(normalizeName(opening.employer)) ?? 0;
   const why: string[] = [];
