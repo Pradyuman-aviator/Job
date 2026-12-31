@@ -213,3 +213,21 @@ export function importResume(text: string, origin: string) {
   if (parsed.listed.length > 0) writeKv("listed_skills", parsed.listed);
   return { added, listed: parsed.listed.length };
 }
+
+function saveNew(item: ParsedProof, origin: string, position: number): string {
+  const id = newId();
+  const all = `${item.group}\n${item.text}`;
+  insert("agent_proof", {
+    id,
+    tenant_id: tenant(),
+    grp: item.group,
+    text: item.text,
+    source_url: item.url,
+    link_status: "unchecked",
+    link_checked_at: null,
+    status: "unconfirmed",
+    skills: JSON.stringify(skillsIn(all)),
+    domains: JSON.stringify(domainsIn(all)),
+    origin,
+    position,
+  });
