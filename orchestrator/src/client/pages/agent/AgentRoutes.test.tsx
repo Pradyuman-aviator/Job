@@ -1,11 +1,15 @@
-import { hasAuthenticatedSession } from "@client/api";
-import { render, screen } from "@testing-library/react";
+import { getAuthBootstrapStatus, hasAuthenticatedSession } from "@client/api";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppModeContext } from "@/client/components/layout";
 import { AgentRoutes } from "./AgentRoutes";
 
-vi.mock("@client/api", () => ({ hasAuthenticatedSession: vi.fn() }));
+vi.mock("@client/api", () => ({
+  hasAuthenticatedSession: vi.fn(),
+  getAuthBootstrapStatus: vi.fn(),
+}));
 vi.mock("./parts", () => ({
   Shell: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -38,10 +42,12 @@ const show = (screenPath: string, browserPath: string) =>
     <AppModeContext.Provider
       value={{ appMode: "self_hosted", isPending: false } as never}
     >
-      <MemoryRouter initialEntries={[browserPath]}>
-        <Address />
-        <AgentRoutes location={at(screenPath)} />
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[browserPath]}>
+          <Address />
+          <AgentRoutes location={at(screenPath)} />
+        </MemoryRouter>
+      </QueryClientProvider>
     </AppModeContext.Provider>,
   );
 
@@ -54,11 +60,27 @@ describe("AgentRoutes", () => {
     expect(screen.getByText("today")).toBeInTheDocument();
   });
 
-  it("asks for sign-in before loading anything and remembers the page", () => {
+  it("sends a first visit to account setup", async () => {
     vi.mocked(hasAuthenticatedSession).mockReturnValue(false);
+    vi.mocked(getAuthBootstrapStatus).mockResolvedValue({
+      setupRequired: true,
+    } as never);
+    show("/", "/");
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("/onboarding"),
+    );
+  });
+
+  it("asks for sign-in before loading anything and remembers the page", async () => {
+    vi.mocked(hasAuthenticatedSession).mockReturnValue(false);
+    vi.mocked(getAuthBootstrapStatus).mockResolvedValue({
+      setupRequired: false,
+    } as never);
     show("/openings", "/openings");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "/sign-in?next=%2Fopenings",
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "/sign-in?next=%2Fopenings",
+      ),
     );
     expect(screen.queryByText("openings")).not.toBeInTheDocument();
   });
