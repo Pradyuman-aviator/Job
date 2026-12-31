@@ -89,6 +89,7 @@ function getRequirementAnalyticsStatus(
 }
 
 export const OnboardingPage: React.FC = () => {
+  const navigate = useNavigate();
   const [bootstrapState, setBootstrapState] = useState<
     "checking" | "account" | "launch" | "error"
   >("checking");
