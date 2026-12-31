@@ -92,3 +92,10 @@ ${INTENTS.map((item) => `${item.id}: ${item.label} ${item.help}`).join("\n")}`,
       known[label] = safe ? intent : NONE;
       if (safe) matched += 1;
     });
+    writeKv(KEY, known);
+  }
+  return matched;
+}
+
+export const questionKey = (label: string) =>
+  label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim();
