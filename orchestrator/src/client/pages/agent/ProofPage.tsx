@@ -28,17 +28,16 @@ function Import() {
     );
   };
   return (
-    <details open={open}>
-      <summary>Add your resume</summary>
-      <div className="ja-form">
-        <label>
-          Resume file (.tex, .txt or .md)
-          <input
-            type="file"
-            accept=".tex,.txt,.md"
-            onChange={(event) => void pick(event)}
-          />
-        </label>
+    <div className="ja-form">
+      <FilePick
+        title="Choose your resume"
+        hint="or drop it here. PDF, .tex, .txt or .md. It stays on this computer."
+        accept=".pdf,.tex,.txt,.md"
+        busy={addFile.isPending ? `Reading ${addFile.variables.name}` : null}
+        onFile={(file) => addFile.mutate(file)}
+      />
+      <details className="small">
+        <summary>Paste the text instead</summary>
         <form className="ja-form" onSubmit={submit}>
           <label>
             Or paste the text of your PDF
