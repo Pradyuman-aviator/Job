@@ -88,3 +88,11 @@ export function sql() {
     client.exec(TABLES);
     ready = true;
   }
+  return client;
+}
+
+export function all(query: string, ...args: unknown[]): Row[] {
+  return sql()
+    .prepare(query)
+    .all(...args) as Row[];
+}
