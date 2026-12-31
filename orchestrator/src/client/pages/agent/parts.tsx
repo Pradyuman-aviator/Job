@@ -138,7 +138,14 @@ const MORE: typeof LINKS = [
   ["/settings", "Settings", "settings"],
 ];
 
-export function Shell({ children }: { children: ReactNode }) {
+/** The menu beside every page. `old` pages bring their own header and layout. */
+export function Shell({
+  children,
+  old = false,
+}: {
+  children: ReactNode;
+  old?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const today = useAgent<TodayBrief>("/today");
