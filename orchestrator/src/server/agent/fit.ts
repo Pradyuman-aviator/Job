@@ -260,9 +260,7 @@ export function scoreFit(
     listed: listed.includes(skill),
   }));
   const mine = new Set(usable.flatMap((item) => item.domains));
-  const domains = Object.entries(DOMAINS)
-    .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
-    .map(([name]) => name);
+  const domains = asks.domains.filter((name) => mine.has(name));
 
   let got = 0;
   let total = 0;
