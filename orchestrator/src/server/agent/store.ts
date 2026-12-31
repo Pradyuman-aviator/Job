@@ -178,3 +178,6 @@ export const DEFAULT_RULES: AgentRules = {
   dailyLimit: 10,
   coachOn: true,
 };
+export function getRules(): AgentRules {
+  return { ...DEFAULT_RULES, ...readKv<Partial<AgentRules>>("rules", {}) };
+}
