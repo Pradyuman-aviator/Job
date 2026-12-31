@@ -219,6 +219,29 @@ function requirements(
   }));
 }
 
+type Asks = {
+  needs: ReturnType<typeof requirements>;
+  domains: string[];
+};
+const asked = new Map<string, Asks>();
+
+/** What a posting asks for. Its words do not change when your proof does. */
+function asksFor(title: string, description: string): Asks {
+  const text = `${title}\n${description}`;
+  let asks = asked.get(text);
+  if (!asks) {
+    asks = {
+      needs: requirements(description),
+      domains: Object.entries(DOMAINS)
+        .filter(([, domain]) => domain.posting.test(text))
+        .map(([name]) => name),
+    };
+    if (asked.size > 20_000) asked.clear();
+    asked.set(text, asks);
+  }
+  return asks;
+}
+
 export function scoreFit(
   title: string,
   description: string,
