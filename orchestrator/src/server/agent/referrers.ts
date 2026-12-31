@@ -1,7 +1,7 @@
 /**
- * People you do not know who may refer you. Only public pages are read:
- * GitHub's open API, and the employer's own team page and blog. Every person
- * needs a page that ties them to the employer. The app drafts; you send.
+ * People you do not know who may refer you, from public pages only: a web
+ * search, GitHub's open API, and the employer's own team page and blog. Every
+ * person needs a page that ties them to the employer. The app drafts; you send.
  */
 import type {
   Opening,
