@@ -143,3 +143,29 @@ export function evaluate(
   const open = checks.filter(
     (item) => item.state === "missing" || item.state === "conflict",
   );
+  priority -=
+    open.filter((item) => item.state === "conflict").length * 5 + open.length;
+  const mine = [
+    ...new Set(open.map((item) => item.needsAnswer).filter(Boolean)),
+  ];
+  const conflict = open.find((item) => item.state === "conflict");
+  const { description: _text, ...shown } = opening;
+  return {
+    opening: shown,
+    checks,
+    verdict,
+    fit,
+    priority: Math.round(priority),
+    why,
+    blockers: open.map((item) => item.detail),
+    nextAction:
+      verdict === "excluded"
+        ? "Excluded by a rule"
+        : mine.length > 0
+          ? `Answer ${mine.length} ${mine.length === 1 ? "question" : "questions"}`
+          : conflict
+            ? `Ask the recruiter about: ${conflict.label.toLowerCase()}`
+            : "Prepare the application",
+    minutes: 2,
+    connections,
+  };
