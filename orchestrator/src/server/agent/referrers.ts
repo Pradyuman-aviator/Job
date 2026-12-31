@@ -20,8 +20,8 @@ import { addContact, listContacts, markMessaged, STRANGER } from "./people";
 import { getParts } from "./pipeline";
 import { listedSkills, listProof } from "./proof";
 import { type Chat, chat, openToolbox, type Toolbox, wasSeen } from "./qwen";
-import { getOpening } from "./scan";
-import { nowIso, readKv, writeKv } from "./store";
+import { getOpening, toOpening } from "./scan";
+import { all, newId, nowIso, readKv, tenant, writeKv } from "./store";
 import { normalizeName } from "./text";
 
 const MOST = 5;
