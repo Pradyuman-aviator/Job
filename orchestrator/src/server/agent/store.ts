@@ -49,3 +49,10 @@ CREATE TABLE IF NOT EXISTS agent_proof (
   domains TEXT NOT NULL, origin TEXT NOT NULL, position INTEGER NOT NULL,
   UNIQUE (tenant_id, grp, text)
 );
+CREATE TABLE IF NOT EXISTS agent_contacts (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL,
+  company TEXT NOT NULL, company_key TEXT NOT NULL, role TEXT NOT NULL,
+  relation TEXT NOT NULL, url TEXT, source TEXT NOT NULL,
+  last_contact_at TEXT, follow_up_on TEXT,
+  UNIQUE (tenant_id, name, company)
+);
