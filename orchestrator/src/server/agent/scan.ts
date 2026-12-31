@@ -39,3 +39,36 @@ export type SourceRow = {
   added_via: string;
   last_count: number | null;
 };
+
+export function toOpening(row: Row): Opening {
+  return {
+    id: String(row.id),
+    key: String(row.key),
+    sourceId: row.source_id as string | null,
+    sourceKind: row.source_kind as SourceKind,
+    sourceLabel: String(row.source_label),
+    employer: String(row.employer),
+    requisitionId: row.requisition_id as string | null,
+    title: String(row.title),
+    location: String(row.location),
+    url: String(row.url),
+    applyUrl: String(row.apply_url),
+    description: String(row.description),
+    postedAt: row.posted_at as string | null,
+    firstSeenAt: String(row.first_seen_at),
+    changedAt: row.changed_at as string | null,
+    verifiedAt: row.verified_at as string | null,
+    closedAt: row.closed_at as string | null,
+    deadlineAt: row.deadline_at as string | null,
+    state: row.state as Opening["state"],
+    route: row.route as Opening["route"],
+    decision: row.decision as Opening["decision"],
+    decidedAt: row.decided_at as string | null,
+    laterUntil: row.later_until as string | null,
+    changeNote: row.change_note as string | null,
+    firstShownOn: row.first_shown_on as string | null,
+    repostOf: row.repost_of as string | null,
+    questions: row.questions
+      ? (JSON.parse(String(row.questions)) as FormQuestion[])
+      : null,
+  };
