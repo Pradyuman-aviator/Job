@@ -390,7 +390,7 @@ export function readYears(
     )
       continue;
     if (
-      /\b(we have|we've|founded|for over|past|last|within)\b/i.test(
+      /\b(we have|we've|founded|for over|past|last|within|alumni|scientists|team (?:has|with|brings)|combined|less than|no more than|up to)\b/i.test(
         around.slice(0, 90),
       )
     )
