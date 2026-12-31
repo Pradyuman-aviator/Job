@@ -177,6 +177,9 @@ describe("eligibility", () => {
     expect(readLevel("Senior Software Engineer")).toBe("senior");
     expect(readLevel("Software Engineer Intern")).toBe("early");
     expect(readLevel("Software Engineer II")).toBe("senior");
+    expect(readLevel("Software Development Test Engineer - II")).toBe("senior");
+    expect(readLevel("Applied Scientist III - Search")).toBe("senior");
+    expect(readLevel("Technical Support Engineer I/II")).not.toBe("senior");
     expect(readLevel("SDE-1")).toBe("early");
     expect(readLevel("Software Engineer")).toBe("open");
   });
