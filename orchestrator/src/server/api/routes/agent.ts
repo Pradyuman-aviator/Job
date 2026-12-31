@@ -522,3 +522,24 @@ agentRouter.put(
     ok(res, change);
   }),
 );
+
+agentRouter.get(
+  "/coach",
+  asyncRoute(async (_req, res) => ok(res, readCoach())),
+);
+agentRouter.put(
+  "/coach/plan",
+  asyncRoute(async (req, res) => {
+    const goal = z.number().int().min(0).max(50);
+    const input = parse(
+      z.object({
+        plan: z.object({
+          what: text(200),
+          when: text(100),
+          where: text(100),
+          ifThen: text(300),
+        }),
+        goals: z.object({ applications: goal, messages: goal, practice: goal }),
+      }),
+      req,
+    );
