@@ -236,3 +236,20 @@ agentRouter.post(
   asyncRoute(async (req, res) =>
     ok(res, { jobId: await sendToJobOps(opening(param(req)).id) }),
   ),
+);
+agentRouter.post(
+  "/openings/:id/fill",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    const sent = getSubmission(found.id);
+    if (sent && sent.state !== "preparing")
+      throw badRequest(`This application is already marked ${sent.state}.`);
+    ok(
+      res,
+      await attempt(() =>
+        openAndFill(
+          found.applyUrl,
+          listAnswers(),
+          found.employer,
+          found.location,
+        ),
