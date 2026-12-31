@@ -41,3 +41,8 @@ export function useAct<Input = void, Result = unknown>(
       const message = typeof done === "function" ? done(result, input) : done;
       if (message) toast.success(message);
     },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "That did not work");
+    },
+  });
+}
