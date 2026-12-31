@@ -67,19 +67,9 @@ export const OnboardingGate: React.FC = () => {
     return null;
   }
 
-  if (setupRequired) {
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  // The agent works without a model or a JobOps resume, and Settings is where
-  // those are added.
-  if (
-    isAgentPath(location.pathname) ||
-    /^\/(?:settings|tracking-inbox)(?:\/|$)/.test(location.pathname)
-  )
-    return null;
-
-  return <OnboardingRedirect pathname={location.pathname} />;
+  // Only the account is required. Every page works without the JobOps setup
+  // steps, so nobody is sent to them for opening a link in the menu.
+  return setupRequired ? <Navigate to="/onboarding" replace /> : null;
 };
 
 const OnboardingRedirect: React.FC<{ pathname: string }> = ({ pathname }) => {
