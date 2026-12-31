@@ -267,7 +267,7 @@ export function Empty({
   children,
   action,
 }: {
-  art: "look" | "stamp" | "letter" | "line";
+  art: Scene;
   title: string;
   children: ReactNode;
   action?: ReactNode;
