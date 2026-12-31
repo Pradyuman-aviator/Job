@@ -125,3 +125,21 @@ describe.sequential("Job Agent", () => {
         health: "suspicious",
         openings: 5,
       });
+      expect(await list()).toHaveLength(5);
+    } finally {
+      globalThis.fetch = native;
+    }
+  });
+
+  it("keeps the same title in two cities apart and links them (Juspay)", async () => {
+    await scan.recordScan(source, [
+      raw("DEV-BE02"),
+      raw("DEV-BE04", { location: "Mumbai, India" }),
+    ]);
+    const items = await list();
+    expect(items).toHaveLength(2);
+    expect(items[0].siblings).toHaveLength(1);
+    const today = (await call<TodayBrief>("GET", "/today")).data;
+    expect(today.queue).toHaveLength(1);
+    expect(today.queue[0].siblings).toHaveLength(1);
+  });
