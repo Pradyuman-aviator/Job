@@ -34,7 +34,7 @@ Open **Referrals** and type a company, or choose **Find people to ask** on a job
 - **GitHub's public API**, without an account: the employer's own organisation, its recent commits and its public members. A commit alone is not enough, because anyone can send code to a public project. The person's profile or public membership must name the employer.
 - **The employer's team page and blog**, through WebCrawler. The search and the page reading both need WebCrawler, set up below. The local model copies names from the page, and the app drops any name that is not really there.
 
-It does not read LinkedIn. It gives you search links that open in your own browser, including one for your college's alumni at that employer. Email addresses and phone numbers are not collected.
+It never opens LinkedIn. It uses only the title and lines that a search engine shows for a public profile or post. Links open in your own browser, including one for your college's alumni at that employer. Email addresses and phone numbers are not collected.
 
 GitHub allows 60 free reads an hour and one search uses about 20, so three searches an hour is the limit. Somebody may have changed jobs since, so check before you write.
 
