@@ -808,6 +808,9 @@ function QwenPanel() {
           The app reads feeds, applies clear rules and types your answers by
           itself. Qwen ({model}) runs on this laptop and gets only what the
           rules cannot settle. It never hides a job and never submits.
+          {reader !== model
+            ? ` ${reader}, a version trained for this, reads the postings.`
+            : null}
         </p>
         {PARTS.map(([key, label]) => (
           <label key={key} className="check">
