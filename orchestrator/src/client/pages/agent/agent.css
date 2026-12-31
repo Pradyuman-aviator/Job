@@ -531,11 +531,10 @@
 .ja-list > li {
   padding: 1rem 1.3rem;
 }
-.ja-list > li {
-  padding: 0.8rem 1.15rem;
-}
-.ja-list > li + li {
-  border-top: 1px solid var(--line);
+.ja-list > li + li,
+.ja-plan > li + li {
+  background: var(--rule) center top / 1200px 0.8rem repeat-x;
+  padding-top: 1.45rem;
 }
 .ja-item {
   display: grid;
