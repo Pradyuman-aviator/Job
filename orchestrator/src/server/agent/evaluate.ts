@@ -58,7 +58,30 @@ export function readContext(rules = getRules()): Context {
       ]),
     )
     .digest("hex");
-  return { facts, rules, proof, listed, stamp, now: Date.now(), people };
+  const readings: Context["readings"] = new Map();
+  const useReadings =
+    readKv<Partial<QwenParts>>("qwen_parts", {}).read !== false;
+  for (const row of useReadings
+    ? all(
+        "SELECT opening_id, material, at, reading FROM agent_readings WHERE tenant_id=?",
+        tenant(),
+      )
+    : [])
+    readings.set(String(row.opening_id), {
+      material: String(row.material),
+      at: String(row.at),
+      reading: JSON.parse(String(row.reading)) as Reading,
+    });
+  return {
+    facts,
+    rules,
+    proof,
+    listed,
+    stamp,
+    now: Date.now(),
+    people,
+    readings,
+  };
 }
 
 export function evaluate(
