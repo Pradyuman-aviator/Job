@@ -1683,32 +1683,6 @@ async function extractWithTextChatCompletions(args: {
       signal: AbortSignal.timeout(LOCAL_CHAT_COMPLETIONS_TIMEOUT_MS()),
     },
   );
-  const response = await fetch(url, {
-    method: "POST",
-    headers: buildHeaders({
-      apiKey: args.apiKey,
-      provider: args.provider,
-    }),
-    body: JSON.stringify({
-      model: args.model,
-      stream: false,
-      messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT,
-        },
-        {
-          role: "user",
-          content: buildDocumentTextPrompt(
-            args.documentText,
-            args.fileName,
-            args.mediaType,
-          ),
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(LOCAL_CHAT_COMPLETIONS_TIMEOUT_MS()),
-  });
 
   if (!response.ok) {
     const detail = parseErrorMessage(await getResponseDetail(response));
