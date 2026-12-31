@@ -569,6 +569,20 @@ body:has(.ja) {
 .ja details > summary {
   cursor: pointer;
   font-weight: 600;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 1rem 0.5rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+.ja details > summary:hover,
+.ja details[open] > summary {
+  background: #e1eae6;
+}
+.ja details[open] > summary {
+  margin-bottom: 0.9rem;
+}
+.ja details.small > summary {
   padding: 0.35rem 0;
 }
 
