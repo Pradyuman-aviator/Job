@@ -28,3 +28,10 @@ export type Facts = {
   noc: string | null;
   bond: string | null;
 };
+
+export type Posting = {
+  title: string;
+  location: string;
+  description: string;
+};
+
