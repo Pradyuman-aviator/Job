@@ -150,3 +150,11 @@ describe("finding people to ask", () => {
     expect(notes.join(" ")).toContain("limited number");
     expect(notes.join(" ")).toContain("WebCrawler is off");
   });
+
+  it("keeps whom it found when the limit is reached midway", async () => {
+    const { people, notes } = await findReferrers(job, {
+      read: async <T>(path: string) => {
+        if (path === "/users/Visitor")
+          throw new Error("GitHub allows a limited number of reads.");
+        return read<T>(path);
+      },
