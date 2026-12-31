@@ -157,7 +157,13 @@ export function evaluate(
     fit,
     priority: Math.round(priority),
     why,
-    blockers: open.map((item) => item.detail),
+    // Most postings name no batch or branch. That stays on the full page.
+    blockers: open
+      .filter(
+        (item) =>
+          item.excerpt || !["gradBatch", "degree", "dates"].includes(item.key),
+      )
+      .map((item) => item.detail),
     nextAction:
       verdict === "excluded"
         ? "Excluded by a rule"

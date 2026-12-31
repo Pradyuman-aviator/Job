@@ -19,6 +19,7 @@ export const dayInIndia = (at = new Date()) =>
 
 const PER_EMPLOYER = 2;
 const ADJACENT_A_DAY = 2;
+const PREVIEW = 5;
 
 export function chooseQueue(
   pool: EvaluatedOpening[],
@@ -150,11 +151,12 @@ export function buildToday(context: Context = readContext()): TodayBrief {
   const fresh = chooseQueue(
     pool,
     shownToday,
-    context.rules.dailyLimit,
+    hasProof ? context.rules.dailyLimit : PREVIEW,
     hasProof,
   );
+  // Without proof this is only a preview, so it must not use jobs up.
   inTransaction(() => {
-    for (const item of fresh) {
+    for (const item of hasProof ? fresh : []) {
       patch("agent_openings", item.opening.id, { first_shown_on: day });
       item.opening.firstShownOn = day;
     }

@@ -22,7 +22,7 @@ import { isPrivateAddress } from "./net";
 import { parseCsv } from "./people";
 import { parseResume } from "./proof";
 import { DEFAULT_RULES } from "./store";
-import { htmlToText } from "./text";
+import { cleanEmployer, htmlToText } from "./text";
 
 // These tests are pure. Never open the real database.
 vi.mock("@server/db/index", () => ({ db: {} }));
@@ -168,6 +168,7 @@ describe("eligibility", () => {
         ?.years,
     ).toBe(2);
     expect(readYears("0-2 years of professional experience")?.years).toBe(0);
+    expect(readYears("3–5+ years of expertise in Python")?.years).toBe(3);
     expect(
       readYears("We have been building software for over 10 years"),
     ).toBeNull();
@@ -176,6 +177,9 @@ describe("eligibility", () => {
     expect(readLevel("Senior Software Engineer")).toBe("senior");
     expect(readLevel("Software Engineer Intern")).toBe("early");
     expect(readLevel("Software Engineer II")).toBe("senior");
+    expect(readLevel("Software Development Test Engineer - II")).toBe("senior");
+    expect(readLevel("Applied Scientist III - Search")).toBe("senior");
+    expect(readLevel("Technical Support Engineer I/II")).not.toBe("senior");
     expect(readLevel("SDE-1")).toBe("early");
     expect(readLevel("Software Engineer")).toBe("open");
   });
@@ -201,6 +205,16 @@ describe("eligibility", () => {
       state: "missing",
       needsAnswer: "percentage",
     });
+  });
+});
+
+describe("employer names", () => {
+  it("drops board and company-form words", () => {
+    expect(cleanEmployer("Rubrik Job Board")).toBe("Rubrik");
+    expect(cleanEmployer("HackerRank Careers")).toBe("HackerRank");
+    expect(cleanEmployer("Gusto, Inc.")).toBe("Gusto");
+    expect(cleanEmployer("Razorpay Software Private Limited")).toBe("Razorpay");
+    expect(cleanEmployer("New Relic")).toBe("New Relic");
   });
 });
 
