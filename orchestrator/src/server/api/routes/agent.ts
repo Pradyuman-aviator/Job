@@ -1,0 +1,64 @@
+import { badRequest, notFound } from "@infra/errors";
+import { asyncRoute, ok } from "@infra/http";
+import {
+  deleteAnswer,
+  INTENTS,
+  listAnswers,
+  saveAnswer,
+} from "@server/agent/answers";
+import { checkClaims } from "@server/agent/claims";
+import { readCoach, saveWeekPlan } from "@server/agent/coach";
+import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
+import { compareRules, evaluateAll, evaluateOne } from "@server/agent/evaluate";
+import { feedFor } from "@server/agent/feeds";
+import { openAndFill } from "@server/agent/fill";
+import { readJobAddress } from "@server/agent/identity";
+import {
+  addEmail,
+  listInbox,
+  pullFromJobOps,
+  updateInbox,
+} from "@server/agent/inbox";
+import { buildPacket, sendToJobOps } from "@server/agent/packet";
+import {
+  addContact,
+  deleteContact,
+  importConnections,
+  listContacts,
+  markMessaged,
+} from "@server/agent/people";
+import {
+  addProof,
+  checkLinks,
+  deleteProof,
+  importResume,
+  listedSkills,
+  listProof,
+  updateProof,
+} from "@server/agent/proof";
+import {
+  addSource,
+  getOpening,
+  getSource,
+  listSources,
+  scanSource,
+  scanStatus,
+} from "@server/agent/scan";
+import { runScan } from "@server/agent/scheduler";
+import {
+  getRules,
+  logEvent,
+  nowIso,
+  patch,
+  writeKv,
+} from "@server/agent/store";
+import {
+  getSubmission,
+  listSubmissions,
+  setSubmission,
+} from "@server/agent/submissions";
+import { buildToday, dayInIndia, pendingQuestions } from "@server/agent/today";
+import { getJobOpsAppConfig } from "@server/config/app-mode";
+import { type Request, Router } from "express";
+import { z } from "zod";
+
