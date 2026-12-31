@@ -53,5 +53,10 @@ export const ollamaStrategy = createProviderStrategy({
       body: buildChatCompletionsBody({ mode, model, messages, jsonSchema }),
     };
   },
-  extractText: extractChatCompletionsText,
+  extractText: (response) => {
+    const native = getNestedValue(response, ["message", "content"]);
+    return typeof native === "string"
+      ? native
+      : extractChatCompletionsText(response);
+  },
 });
