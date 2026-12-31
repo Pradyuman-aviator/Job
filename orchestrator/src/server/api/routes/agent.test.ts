@@ -240,3 +240,13 @@ describe.sequential("Job Agent", () => {
       (await send({ state: "preparing", checkedNotReceived: true })).status,
     ).toBe(400);
   });
+
+  it("puts an assessment due in three hours first, with no model set up", async () => {
+    await scan.recordScan(source, [
+      raw("DEV-BE02"),
+      raw("DEV-BE04", { location: "Mumbai, India" }),
+    ]);
+    for (const item of await list())
+      await call("POST", `/openings/${item.opening.id}/decision`, {
+        decision: "pursue",
+      });
