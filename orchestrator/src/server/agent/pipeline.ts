@@ -57,3 +57,10 @@ export const qwenWork = (): QwenWork =>
     running: false,
     now: null,
   };
+
+/** Jobs that could suit you. Qwen never spends time on the rest. */
+const possible = (list: EvaluatedOpening[]) =>
+  list
+    .filter((item) => item.verdict !== "excluded" && item.fit.family !== "off")
+    .sort((a, b) => b.priority - a.priority);
+
