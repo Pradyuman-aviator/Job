@@ -815,7 +815,7 @@
     min-height: 2.75rem;
   }
   .ja-main {
-    padding-top: 1.3rem;
+    padding-top: 0.8rem;
   }
   .ja-block {
     grid-template-columns: repeat(2, minmax(0, 1fr));
