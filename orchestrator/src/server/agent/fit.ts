@@ -198,3 +198,16 @@ export function skillsIn(text: string): string[] {
     .filter(([, pattern]) => pattern.test(text))
     .map(([name]) => name);
 }
+export function domainsIn(text: string): string[] {
+  return Object.entries(DOMAINS)
+    .filter(([, domain]) => domain.proof.test(text))
+    .map(([name]) => name);
+}
+
+/** Splits required skills from ones listed as a bonus. */
+function requirements(
+  description: string,
+): Array<{ skill: string; required: boolean }> {
+  const bonus = description.search(
+    /\b(?:nice[- ]to[- ]have|good[- ]to[- ]have|bonus|preferred (?:qualifications|skills)|plus points|brownie points|it'?s a plus)\b/i,
+  );
