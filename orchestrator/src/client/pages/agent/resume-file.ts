@@ -21,3 +21,25 @@ const LIGATURES: Record<string, string> = {
   ﬃ: "ffi",
   ﬄ: "ffl",
 };
+const plain = (text: string) =>
+  text.replace(/[ﬀ-ﬄ]/g, (mark) => LIGATURES[mark] ?? mark);
+
+/**
+ * Rebuilds the lines of a page from its loose pieces of text. A bullet that
+ * wraps becomes one line again, and a link is kept as <url> at the end.
+ */
+export function pageLines(pieces: Piece[], links: PageLink[] = []): string[] {
+  const lines: Line[] = [];
+  for (const piece of pieces) {
+    if (!piece.str.trim()) continue;
+    const last = lines.at(-1);
+    const line =
+      last &&
+      Math.abs(last.y - piece.y) < Math.max(last.height, piece.height) * 0.45
+        ? last
+        : undefined;
+    if (line) {
+      line.pieces.push(piece);
+      line.height = Math.max(line.height, piece.height);
+    } else lines.push({ y: piece.y, height: piece.height, pieces: [piece] });
+  }
