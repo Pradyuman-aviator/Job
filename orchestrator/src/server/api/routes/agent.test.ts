@@ -158,3 +158,13 @@ describe.sequential("Job Agent", () => {
     expect(same.map((item) => item.opening.id).sort()).toEqual(
       first.map((item) => item.opening.id).sort(),
     );
+    await call("POST", `/openings/${first[0].opening.id}/decision`, {
+      decision: "skip",
+    });
+    expect((await call<TodayBrief>("GET", "/today")).data.queue).toHaveLength(
+      9,
+    );
+    const { sql } = await import("@server/agent/store");
+    sql().exec(
+      "UPDATE agent_openings SET first_shown_on='2026-01-01' WHERE first_shown_on IS NOT NULL",
+    );
