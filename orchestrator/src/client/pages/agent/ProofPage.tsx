@@ -53,3 +53,15 @@ function Import({ open }: { open: boolean }) {
       </div>
     </details>
   );
+}
+
+export function ProofPage() {
+  const query = useAgent<Data>("/proof");
+  const links = useAct(
+    () =>
+      send<{ checked: number; broken: number }>("POST", "/proof/check-links"),
+    (result) =>
+      result.broken > 0
+        ? `${plural(result.broken, "dead link")} found`
+        : `${plural(result.checked, "link")} checked, none dead`,
+  );
