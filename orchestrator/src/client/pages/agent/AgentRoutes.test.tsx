@@ -44,3 +44,12 @@ const show = (screenPath: string, browserPath: string) =>
       </MemoryRouter>
     </AppModeContext.Provider>,
   );
+
+describe("AgentRoutes", () => {
+  beforeEach(() => vi.mocked(hasAuthenticatedSession).mockReturnValue(true));
+
+  it("does not pull the person back while the page is fading out", () => {
+    show("/", "/settings");
+    expect(screen.getByRole("status")).toHaveTextContent("/settings");
+    expect(screen.getByText("today")).toBeInTheDocument();
+  });
