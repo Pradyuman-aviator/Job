@@ -19,6 +19,18 @@
 }
 .ja h1,
 .ja h2,
+.ja h3,
+.ja-brand {
+  font-weight: 750;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.ja h1 {
+  font-size: 2.6rem;
+}
+.ja h2 {
+  font-size: 1.45rem;
+}
 .ja h3 {
   font-family: var(--head);
   font-weight: 600;
