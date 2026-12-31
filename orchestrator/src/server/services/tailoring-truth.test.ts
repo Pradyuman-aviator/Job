@@ -1,0 +1,155 @@
+import type { ResumeProfile } from "@shared/types";
+import { describe, expect, it } from "vitest";
+import { keepToResume } from "./tailoring-truth";
+
+const job = (company: string, position: string, summary: string) => ({
+  id: company,
+  company,
+  position,
+  summary,
+  location: "",
+  date: "",
+  visible: true,
+});
+const skill = (name: string, keywords: string[]) => ({
+  id: name,
+  name,
+  keywords,
+  description: "",
+  level: 0,
+  visible: true,
+});
+
+const profile: ResumeProfile = {
+  basics: { name: "Asha Rao", summary: "Engineer who likes data." },
+  sections: {
+    experience: {
+      items: [
+        job(
+          "Northwind",
+          "Software Engineer",
+          "<p>Built recommendation systems in Python. Go services for 40 teams.</p>",
+        ),
+        job("Contoso", "Data Intern", "<p>Cleaned survey data with SQL.</p>"),
+      ],
+    },
+    skills: {
+      items: [skill("Code", ["Python", "ReactJS", "Machine Learning"])],
+    },
+  },
+};
+const POSTING =
+  "Cyber Security Analyst. Needs firewalls, penetration testing, network protocols, Rust and OSINT.";
+const run = (
+  part: Partial<Parameters<typeof keepToResume>[0]>,
+  person = profile,
+) =>
+  keepToResume(
+    { headline: "", summary: "", skills: [], ...part },
+    person,
+    POSTING,
+  );
+
+describe("keepToResume", () => {
+  it("never puts the job's title on the resume", () => {
+    expect(run({ headline: "Cyber Security Analyst" }).headline).toBe(
+      "Software Engineer",
+    );
+    expect(run({ headline: "data intern" }).headline).toBe("Data Intern");
+  });
+
+  it("does not promote anyone", () => {
+    expect(run({ headline: "Senior Software Engineer" }).headline).toBe(
+      "Software Engineer",
+    );
+  });
+
+  it("drops skills the resume does not have", () => {
+    expect(
+      run({
+        skills: [
+          {
+            name: "Network Security",
+            keywords: ["Firewall", "Python", "OSINT", "Sleepless Nights"],
+          },
+          { name: "Languages", keywords: ["Rust", "SQL", "Go"] },
+        ],
+      }).skills,
+    ).toEqual([
+      { name: "Code", keywords: ["Python"] },
+      { name: "Languages", keywords: ["SQL", "Go"] },
+    ]);
+  });
+
+  it("accepts another spelling of the same skill", () => {
+    expect(
+      run({ skills: [{ name: "Code", keywords: ["React", "ML"] }] }).skills,
+    ).toEqual([{ name: "Code", keywords: ["React", "ML"] }]);
+  });
+
+  it("does not read everyday words as skills", () => {
+    const person: ResumeProfile = {
+      sections: {
+        experience: {
+          items: [job("Fabrikam", "Clerk", "Helped teams go to market.")],
+        },
+      },
+    };
+    expect(
+      run({ skills: [{ name: "Skills", keywords: ["Go"] }] }, person).skills,
+    ).toEqual([]);
+  });
+
+  it("keeps the person's own skills when nothing the model wrote is true", () => {
+    expect(
+      run({ skills: [{ name: "Security", keywords: ["VPN", "IDS"] }] }).skills,
+    ).toEqual([
+      { name: "Code", keywords: ["Python", "ReactJS", "Machine Learning"] },
+    ]);
+  });
+
+  it("keeps true sentences and removes the others", () => {
+    expect(
+      run({
+        summary:
+          "Software engineer who built recommendation systems at Northwind. Proven track record in Python. Knows network protocols and penetration testing. Supported 400 teams. Five years of Python.",
+      }).summary,
+    ).toBe("Software engineer who built recommendation systems at Northwind.");
+  });
+
+  it("does not credit one employer with work done at another", () => {
+    expect(
+      run({
+        summary:
+          "Built recommendation systems at Contoso. Cleaned survey data at Contoso.",
+      }).summary,
+    ).toBe("Cleaned survey data at Contoso.");
+  });
+
+  it("falls back to the person's own summary", () => {
+    expect(
+      run({ summary: "Expert in firewalls. Worked at Google." }).summary,
+    ).toBe("Engineer who likes data.");
+  });
+
+  it("does not count hidden entries as proof", () => {
+    const person: ResumeProfile = {
+      sections: {
+        experience: {
+          items: [
+            { ...job("Fabrikam", "Rust Developer", "Rust"), visible: false },
+          ],
+        },
+      },
+    };
+    expect(
+      run(
+        {
+          headline: "Rust Developer",
+          skills: [{ name: "Skills", keywords: ["Rust"] }],
+        },
+        person,
+      ),
+    ).toEqual({ headline: "", summary: "", skills: [] });
+  });
+});
