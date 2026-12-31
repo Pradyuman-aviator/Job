@@ -139,3 +139,11 @@ export function markMessaged(id: string): void {
     id,
     tenant(),
   );
+  if (!row) return;
+  const first = !row.last_contact_at;
+  patch("agent_contacts", id, {
+    last_contact_at: nowIso(),
+    follow_up_on: first
+      ? new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10)
+      : null,
+  });
