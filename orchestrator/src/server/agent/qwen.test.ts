@@ -50,3 +50,10 @@ describe("Qwen and the web crawler", () => {
       say("Done"),
       final(),
     );
+    const result = await answerQuestion("Acme jobs", toolbox, undefined, ask);
+    expect(toolbox.call).toHaveBeenCalledWith("find_jobs", {
+      url: "https://acme.example.com",
+    });
+    expect(result.answer.jobs).toEqual([job]);
+    expect(JSON.stringify(sent[1].messages)).toContain('"role":"tool"');
+  });
