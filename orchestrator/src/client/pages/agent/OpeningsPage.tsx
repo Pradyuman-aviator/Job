@@ -3,7 +3,16 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { send, useAct, useAgent } from "./api";
-import { BAND, day, Empty, Head, Loading, Mark, plural } from "./parts";
+import {
+  BAND,
+  day,
+  Empty,
+  Head,
+  Loading,
+  Mark,
+  payLine,
+  plural,
+} from "./parts";
 
 const VIEWS: Array<[string, string]> = [
   ["possible", "Could suit you"],
@@ -260,11 +269,34 @@ export function OpeningsPage() {
   const [params, setParams] = useSearchParams();
   const view = params.get("view") ?? "possible";
   const q = params.get("q") ?? "";
-  const query = useAgent<{ total: number; items: EvaluatedOpening[] }>(
-    `/openings?view=${encodeURIComponent(view)}&q=${encodeURIComponent(q)}`,
+  const pay = params.get("pay") ?? "";
+  const min = params.get("min") ?? "";
+  const unstated = params.get("unstated") ?? "";
+  // Yearly pay is typed in lakhs, the way job posts write it.
+  const least = (Number(min) || 0) * (pay === "ctc" ? 100_000 : 1);
+  const query = useAgent<{
+    total: number;
+    items: EvaluatedOpening[];
+    unstated: number;
+  }>(
+    `/openings?${new URLSearchParams({
+      view,
+      q,
+      ...(pay ? { pay, min: String(least), unstated } : {}),
+    })}`,
   );
   const update = (next: Record<string, string>) =>
-    setParams({ view, q, ...next }, { replace: true });
+    setParams(
+      Object.fromEntries(
+        Object.entries({ view, q, pay, min, unstated, ...next }).filter(
+          ([, value]) => value,
+        ),
+      ),
+      { replace: true },
+    );
+  const noPay = `${plural(query.data?.unstated ?? 0, "opening")} ${
+    query.data?.unstated === 1 ? "states" : "state"
+  } no ${pay === "ctc" ? "yearly pay" : "monthly stipend"} in rupees`;
   return (
     <>
       <Head title="Openings" art="look">
