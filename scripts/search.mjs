@@ -144,3 +144,11 @@ server: {bind_address: "127.0.0.1", port: ${port}, secret_key: "${randomBytes(24
 search: {formats: [html, json]}
 `,
     );
+    const log = openSync(join(dataDir, "search.log"), "w");
+    child = spawn(pythonIn(home), ["-m", "searx.webapp"], {
+      cwd: join(home, `searxng-${COMMIT}`),
+      env: {
+        ...process.env,
+        SEARXNG_SETTINGS_PATH: settings,
+        PYTHONUTF8: "1",
+      },
