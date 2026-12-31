@@ -49,3 +49,13 @@ const run = (command, args, env) =>
       stdio: ["ignore", "ignore", "inherit"],
       windowsHide: true,
     });
+    child.on("error", fail);
+    child.on("exit", (code) =>
+      code === 0 ? done() : fail(new Error(`a step ended with ${code}`)),
+    );
+  });
+const find = (folder, name) =>
+  readdirSync(folder, { recursive: true })
+    .map((entry) => join(folder, String(entry)))
+    .find((path) => path.endsWith(name));
+
