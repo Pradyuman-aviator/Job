@@ -632,9 +632,10 @@ function MessageBox({
   const [findings, setFindings] = useState(draft.findings);
   const [checked, setChecked] = useState(draft.text);
   const check = useAct(
-    (draft: string) =>
-      send<NonNullable<Packet["intro"]>["findings"]>("POST", "/proof/claims", {
-        text: draft,
+    (words: string) =>
+      send<ClaimFinding[]>("POST", "/proof/claims", {
+        text: words,
+        openingId: id,
       }),
     () => null,
   );
