@@ -507,3 +507,68 @@ function location(
       `${post.location} works for you.`,
       { excerpt: post.location },
     );
+  return check(
+    "location",
+    label,
+    "preference",
+    `${post.location} is outside your preferred cities.`,
+    {
+      excerpt: post.location,
+    },
+  );
+}
+
+const CITY_ALIASES: string[][] = [
+  ["bengaluru", "bangalore"],
+  ["gurugram", "gurgaon"],
+  ["mumbai", "navi mumbai"],
+  ["delhi", "new delhi", "ncr", "noida", "gurugram", "gurgaon"],
+];
+export function sameCity(location: string, city: string): boolean {
+  const place = location.toLowerCase();
+  const name = city.trim().toLowerCase();
+  if (!name) return false;
+  if (place.includes(name)) return true;
+  return CITY_ALIASES.some((group) =>
+    group[0] === name || (group.length === 2 && group.includes(name))
+      ? group.some((alias) => place.includes(alias))
+      : false,
+  );
+}
+
+const rupees = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+
+/** Monthly stipend and yearly CTC are read separately and never converted. */
+export function readPay(text: string): {
+  stipend: { low: number; high: number; excerpt: string } | null;
+  ctc: { low: number; high: number; excerpt: string; fixed: boolean } | null;
+} {
+  const amount = (raw: string, unit: string | undefined) => {
+    const value = Number(raw.replace(/,/g, ""));
+    if (/^(l|lpa|lakhs?|lacs?)$/i.test(unit ?? "")) return value * 100_000;
+    if (/^k$/i.test(unit ?? "")) return value * 1_000;
+    return value;
+  };
+  const money = String.raw`(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k|l|lpa|lakhs?|lacs?)?(?:\s*(?:-|–|to)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k|l|lpa|lakhs?|lacs?)?)?`;
+  const monthly =
+    find(
+      text,
+      new RegExp(
+        `${money}\\s*(?:\\/|per|a|p\\.?)\\s*(?:month|mo\\b|m\\b|pm\\b)`,
+        "i",
+      ),
+    ) ??
+    find(
+      text,
+      new RegExp(
+        `stipend[^.\\n₹]{0,40}${money}(?!\\s*(?:lpa|per annum|\\/\\s*year))`,
+        "i",
+      ),
+    );
+  const yearly =
+    find(
+      text,
+      new RegExp(
+        `${money}\\s*(?:lpa|per annum|p\\.?a\\.?\\b|(?:\\/|per|a)\\s*(?:year|yr|annum))`,
+        "i",
+      ),
