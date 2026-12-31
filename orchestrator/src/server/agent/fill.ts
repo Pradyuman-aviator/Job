@@ -73,6 +73,8 @@ export async function fillPage(
       };
     });
     if (!info.label) continue;
+    // Lever gives custom questions a field name such as cards[…][field0].
+    if (/^cards\[/.test(info.label)) info.label = "A question on the form";
     const skip = (reason: string) =>
       report.left.push({ label: info.label, reason });
     if (info.type === "file") {
