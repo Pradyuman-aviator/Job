@@ -38,3 +38,17 @@ export async function runScan(withDiscovery: boolean): Promise<void> {
   } finally {
     busy = false;
   }
+}
+
+const olderThan = (at: string | null, limit: number) =>
+  !at || Date.now() - Date.parse(at) > limit;
+
+export function startAgentScheduler(): void {
+  const tick = () => {
+    // Compares clock times, so hours asleep count as time passed.
+    if (olderThan(scanStatus().finishedAt, SCAN_EVERY))
+      void runScan(
+        olderThan(
+          readKv<string | null>("last_discovery", null),
+          DISCOVER_EVERY,
+        ),
