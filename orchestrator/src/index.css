@@ -247,6 +247,9 @@
     font-family: var(--font-sans);
     @apply bg-background text-foreground antialiased;
     letter-spacing: var(--tracking-normal);
+    font-variation-settings:
+      "INFM" 0,
+      "BNCE" 0;
   }
 }
 
