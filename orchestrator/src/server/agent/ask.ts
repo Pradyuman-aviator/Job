@@ -21,3 +21,19 @@ const ANSWER = {
         properties: { title: text, employer: text, location: text, url: text },
         required: ["title", "employer", "location", "url"],
       },
+    },
+    links: { type: "array", items: text },
+  },
+  required: ["answer", "jobs", "links"],
+};
+
+/** Drops every job and link that no tool returned, and says how many. */
+export function checkAnswer(raw: QwenAnswer, seen: string): QwenAnswer {
+  const jobs: QwenJob[] = [];
+  for (const job of raw.jobs ?? []) {
+    if (!linkWasSeen(seen, job.url) || !wasSeen(seen, job.title)) continue;
+    jobs.push({
+      ...job,
+      employer: wasSeen(seen, job.employer) ? job.employer : "",
+      location: wasSeen(seen, job.location) ? job.location : "",
+    });
