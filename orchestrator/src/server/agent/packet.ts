@@ -86,6 +86,12 @@ export const claimLines = (lead: ProofItem[]): string[] =>
       const claim = lower(shortClaim(item.text));
       return `For ${where}, I ${claim}.`;
     });
+
+export function draftIntro(
+  opening: Opening,
+  lead: ProofItem[],
+  to: string | null,
+): string {
   return [
     `Hi${to ? ` ${to.split(" ")[0]}` : ""},`,
     `I am applying for ${opening.title} at ${opening.employer}${opening.requisitionId && opening.sourceId ? ` (job ${opening.requisitionId.slice(0, 12)})` : ""}.`,
