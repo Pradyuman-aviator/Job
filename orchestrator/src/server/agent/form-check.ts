@@ -191,3 +191,8 @@ ${typed.map((field, i) => `${i + 1}. ${field.label}: ${field.value.slice(0, 600)
       if (label && !issues.some((item) => item.label === label))
         issues.push({ label, problem: problem.slice(0, 240) });
     }
+  } catch {
+    // The rule checks above still stand, and the page says Qwen was absent.
+  }
+  return result;
+}
