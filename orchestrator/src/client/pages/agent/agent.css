@@ -621,7 +621,7 @@
 .ja-plan li {
   counter-increment: step;
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.7rem minmax(0, 1fr) auto;
   gap: 0 0.4rem;
   padding: 0.6rem 0;
   border-top: 1px solid var(--line);
