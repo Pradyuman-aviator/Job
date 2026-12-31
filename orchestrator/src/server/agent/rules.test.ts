@@ -99,7 +99,11 @@ describe("eligibility", () => {
     const text =
       "Summer 2027 internship. Candidates must be graduating between December 2027 and September 2029.";
     expect(readBatches(text).years).toEqual([2027, 2028, 2029]);
-    const checks = checkEligibility(post("SDE Intern 2027", text), facts, DEFAULT_RULES);
+    const checks = checkEligibility(
+      post("SDE Intern 2027", text),
+      facts,
+      DEFAULT_RULES,
+    );
     expect(find(checks, "gradBatch")?.state).toBe("satisfied");
   });
   it("excludes a stated batch that does not match and quotes it", () => {
