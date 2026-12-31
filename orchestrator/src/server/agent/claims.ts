@@ -85,3 +85,13 @@ export function checkClaims(
       return bad("No confirmed proof matches this sentence.");
     return [supported(sentence, match.item)];
   });
+}
+
+function supported(sentence: string, item: ProofItem): ClaimFinding {
+  return item.linkStatus === "broken"
+    ? {
+        sentence,
+        ok: true,
+        reason: "Supported, but its link is dead. Send it without the link.",
+        proofId: item.id,
+      }
