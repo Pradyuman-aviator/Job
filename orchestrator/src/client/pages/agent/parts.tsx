@@ -302,7 +302,7 @@ export function Facts({ item }: { item: EvaluatedOpening }) {
             {until(opening.deadlineAt)}
           </span>,
         ]
-      : ["Last checked", ago(opening.verifiedAt)],
+      : ["clock", "Last checked", ago(opening.verifiedAt)],
   ];
   return (
     <dl className="ja-block">
