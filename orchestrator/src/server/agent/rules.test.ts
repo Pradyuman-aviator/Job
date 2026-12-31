@@ -51,3 +51,11 @@ const post = (title: string, description: string, location = "Bengaluru, India")
 const find = (checks: ReturnType<typeof checkEligibility>, key: string) =>
   checks.find((item) => item.key === key);
 
+describe("job identity", () => {
+  it("keeps the parameters that name a job and drops tracking", () => {
+    const one = canonicalUrl("https://juspay.io/careers/apply?utm_source=x&jobId=DEV-BE02&ref=li");
+    const two = canonicalUrl("https://juspay.io/careers/apply?jobId=DEV-BE04");
+    expect(one).toBe("https://juspay.io/careers/apply?jobId=DEV-BE02");
+    expect(readJobAddress(one).key).not.toBe(readJobAddress(two).key);
+    expect(readJobAddress(one).jobId).toBe("DEV-BE02");
+  });
