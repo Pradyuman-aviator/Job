@@ -697,3 +697,23 @@ export function startReferrers(id: string): ReferrerSearch {
     throw new Error(
       "Choose Pursue first. People are looked up only for those.",
     );
+  if (running)
+    throw new Error("Another search for people is running. Wait for it.");
+  const mine = { id, now: "Starting" };
+  running = mine;
+  void (async () => {
+    let toolbox: Toolbox | null = null;
+    let result: { people: Found[]; notes: string[] };
+    try {
+      if (getParts().search) toolbox = await openToolbox();
+      const github =
+        listAnswers().find((item) => item.intent === "github")?.value ?? "";
+      result = await findReferrers(
+        opening,
+        {
+          read: readGitHub,
+          toolbox,
+          ask: chat,
+          siteOf,
+          notMe: github.match(/github\.com\/([\w-]+)/i)?.[1],
+        },
