@@ -5,6 +5,7 @@ import {
   mkdirSync,
   openSync,
   readdirSync,
+  readFileSync,
   statSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -56,6 +57,16 @@ if (await isUp()) {
 process.env.DATA_DIR ||= join(root, "data");
 process.env.NODE_ENV = "production";
 process.env.PORT = port;
+// The local model is the default everywhere. Your own choice in .env or in
+// Settings always wins.
+const saved = [join(root, ".env"), join(app, ".env")]
+  .filter(existsSync)
+  .map((path) => readFileSync(path, "utf8"))
+  .join("\n");
+if (!process.env.LLM_PROVIDER && !/^\s*LLM_PROVIDER\s*=\s*\S/m.test(saved)) {
+  process.env.LLM_PROVIDER = "ollama";
+  process.env.MODEL ||= process.env.AGENT_MODEL || "qwen3.5:4b";
+}
 mkdirSync(process.env.DATA_DIR, { recursive: true });
 
 if (!existsSync(join(root, "node_modules")))
