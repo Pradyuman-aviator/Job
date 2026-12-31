@@ -130,3 +130,17 @@ export function startSearch(root, dataDir) {
       (response) => response.ok,
       () => false,
     );
+    if (up) return;
+    const home = join(root, "tools", `search-${COMMIT.slice(0, 8)}`);
+    mkdirSync(home, { recursive: true });
+    if (!existsSync(join(home, "ready"))) await install(home);
+    if (stopped) return;
+    const settings = join(home, "settings.yml");
+    writeFileSync(
+      settings,
+      `use_default_settings: true
+general: {instance_name: "Job web search", debug: false}
+server: {bind_address: "127.0.0.1", port: ${port}, secret_key: "${randomBytes(24).toString("hex")}", limiter: false}
+search: {formats: [html, json]}
+`,
+    );
