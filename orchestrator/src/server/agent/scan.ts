@@ -218,3 +218,35 @@ export async function recordScan(
           updated_token: token,
           repost_of: findRepost(raw.employer ?? source.label, raw, key),
         });
+        added += 1;
+        continue;
+      }
+      const reopened = old.state === "closed";
+      // Text that was missing before is a first read, not an employer edit.
+      const firstRead = !old.description && Boolean(description);
+      const edited = old.material !== material && !firstRead;
+      if (edited || reopened) changed += 1;
+      patch("agent_openings", String(old.id), {
+        title: raw.title,
+        location: raw.location,
+        url: raw.url,
+        apply_url: raw.applyUrl,
+        description,
+        deadline_at: deadlineAt,
+        posted_at: raw.postedAt ?? old.posted_at,
+        verified_at: now,
+        closed_at: null,
+        state: "open",
+        missed: 0,
+        material,
+        updated_token: token,
+        ...(detail?.questions
+          ? { questions: JSON.stringify(detail.questions) }
+          : {}),
+        ...(edited || reopened
+          ? {
+              changed_at: now,
+              change_note: reopened
+                ? "Opened again after closing"
+                : describeChange(old, { ...raw, deadlineAt }, description),
+            }
