@@ -316,6 +316,22 @@
 .edge-pink {
   border-image-source: var(--edge-pink);
 }
+/* Pop-up messages are a slip of the same paper. */
+[data-sonner-toaster] [data-sonner-toast] {
+  --normal-bg: var(--sheet);
+  --success-bg: var(--sheet);
+  --error-bg: var(--sheet);
+  --normal-text: var(--ink);
+  --success-text: var(--ok);
+  --error-text: var(--hot);
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  border-image: var(--edge-card) 48 / 20px / 10px stretch;
+  box-shadow: none;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  border-image-source: var(--edge-red);
+}
 /* Yellow is a crayon fill. As text on white paper it needs a darker pencil. */
 :root:not(.dark) .text-primary {
   color: #7a5200;
