@@ -39,9 +39,9 @@ function Setup({ brief }: { brief: TodayBrief }) {
       to: "/proof",
     },
     {
-      done: brief.setup.answers >= 7,
-      title: "Answer 7 questions",
-      detail: "Graduation month, branch, cities and pay. Nothing is guessed.",
+      done: left === 0,
+      title: `Answer ${plural(left, "question")} about you`,
+      detail: "Every job is checked against these. Nothing is guessed.",
       to: "/questions",
     },
   ];
