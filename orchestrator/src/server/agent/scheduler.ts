@@ -17,7 +17,7 @@ export function seedEmployers(): void {
     addSource(
       kind as "greenhouse" | "lever" | "ashby",
       token,
-      prettify(token),
+      name ?? prettify(token),
       "seed",
     );
   addSource("jobicy", "apac", "Jobicy, remote APAC", "Jobicy");
