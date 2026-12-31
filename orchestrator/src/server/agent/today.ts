@@ -8,6 +8,7 @@ import type {
 import { INTENT, listAnswers, readQuestion, SETUP_INTENTS } from "./answers";
 import { type Context, evaluateAll, readContext } from "./evaluate";
 import { listInbox } from "./inbox";
+import { listMatches } from "./matching";
 import { listProof } from "./proof";
 import { listSources, scanStatus } from "./scan";
 import { inTransaction, nowIso, patch } from "./store";
@@ -64,6 +65,7 @@ export function pendingQuestions(
   list: EvaluatedOpening[],
   answers = listAnswers(),
   hasProof = listProof().some((item) => item.status === "confirmed"),
+  matches = listMatches(),
 ): PendingQuestion[] {
   const found = new Map<string, PendingQuestion>();
   const add = (
@@ -118,6 +120,7 @@ export function pendingQuestions(
           question.label,
           item.opening.employer,
           item.opening.location,
+          matches,
         );
         if (read.intent) add(read.intent, read.context, question.label, item);
       }
