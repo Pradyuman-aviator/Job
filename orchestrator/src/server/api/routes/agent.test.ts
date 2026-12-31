@@ -191,3 +191,32 @@ describe.sequential("Job Agent", () => {
     const undo = await call<{ removed: unknown[] }>("PUT", "/rules", {
       maxYears: 1,
     });
+    expect(undo.data.removed).toHaveLength(1);
+  });
+
+  it("asks a question once and applies the answer to every job", async () => {
+    await scan.recordScan(source, [
+      raw("Q-1", { description: `${LONG} Open to 2028 graduates.` }),
+      raw("Q-2", {
+        title: "Platform Engineer Intern",
+        description: `${LONG} For the 2027 batch.`,
+      }),
+    ]);
+    const before = await call<{
+      pending: Array<{ intent: string; affects: unknown[] }>;
+    }>("GET", "/questions");
+    expect(
+      before.data.pending.find((item) => item.intent === "grad_month")?.affects,
+    ).toHaveLength(2);
+    expect(
+      (await call("PUT", "/answers", { intent: "grad_month", value: "soon" }))
+        .status,
+    ).toBe(400);
+    await call("PUT", "/answers", { intent: "grad_month", value: "2028-05" });
+    expect((await list()).map((item) => item.opening.requisitionId)).toEqual([
+      "Q-1",
+    ]);
+    expect(
+      (await list("excluded")).map((item) => item.opening.requisitionId),
+    ).toEqual(["Q-2"]);
+  });
