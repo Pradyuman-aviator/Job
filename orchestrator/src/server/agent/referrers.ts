@@ -766,8 +766,7 @@ function targetOf(id: string): Target {
 export const referralWords = (id: string): string[] => targetOf(id).words;
 
 export function readReferrers(id: string): ReferrerSearch {
-  const opening = getOpening(id);
-  if (!opening) throw new Error("This job is not on this laptop");
+  const target = targetOf(id);
   const saved = readKv<Saved | null>(keyOf(id), null);
   const college = getCollege();
   const lead = leadProof(id);
