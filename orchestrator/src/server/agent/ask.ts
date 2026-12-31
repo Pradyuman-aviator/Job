@@ -100,3 +100,6 @@ export function startQuestion(question: string): QwenRun {
     } finally {
       await toolbox?.close().catch(() => undefined);
     }
+  })();
+  return mine;
+}
