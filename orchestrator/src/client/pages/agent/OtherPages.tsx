@@ -609,3 +609,13 @@ export function CoachPage() {
       </div>
     </>
   );
+}
+
+/* Sources and rules */
+
+const HEALTH: Record<AgentSource["health"], string> = {
+  never: "Not checked yet",
+  ok: "Working",
+  failed: "Could not check",
+  suspicious: "Suddenly empty",
+};
