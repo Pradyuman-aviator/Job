@@ -306,3 +306,10 @@ agentRouter.post(
       z.object({ text: text(200_000), name: z.string().max(200).optional() }),
       req,
     );
+    ok(res, importResume(input.text, input.name || "Pasted resume"));
+  }),
+);
+agentRouter.post(
+  "/proof/check-links",
+  asyncRoute(async (_req, res) => ok(res, await checkLinks())),
+);
