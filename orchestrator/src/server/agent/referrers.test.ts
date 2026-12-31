@@ -128,6 +128,57 @@ describe("finding people to ask", () => {
     expect(JSON.stringify(people)).not.toContain("meena@");
   });
 
+  it("searches the whole web and joins what it finds", async () => {
+    const asked: string[] = [];
+    const { people, notes } = await findReferrers(job, {
+      read,
+      ask,
+      web: true,
+      wait: 0,
+      toolbox: {
+        ...toolbox,
+        call: async (name, input) => {
+          if (name !== "search_web") return toolbox.call(name, input);
+          asked.push(String(input.query));
+          return {
+            ok: true,
+            text: JSON.stringify({
+              results: [
+                {
+                  title: "Tara Sen - Recruiter at Acme | LinkedIn",
+                  url: "https://in.linkedin.com/in/tara-sen",
+                  snippet: "",
+                },
+                {
+                  title: "Old Timer - Recruiter | Ex-Acme",
+                  url: "https://in.linkedin.com/in/old-timer",
+                  snippet: "",
+                },
+              ],
+            }),
+          };
+        },
+      },
+    });
+    expect(asked).toHaveLength(4);
+    expect(people[0]).toMatchObject({ name: "Tara Sen" });
+    expect(people.map((item) => item.name)).not.toContain("Old Timer");
+    expect(people.map((item) => item.name)).toContain("Ravi Example");
+    expect(notes).toEqual([]);
+  });
+
+  it("says so when the search engine does not answer", async () => {
+    const { people, notes } = await findReferrers(job, {
+      read,
+      ask,
+      toolbox,
+      web: true,
+      wait: 0,
+    });
+    expect(notes.join(" ")).toContain("web search did not answer");
+    expect(people.length).toBeGreaterThan(0);
+  });
+
   it("does not list you", async () => {
     const { people } = await findReferrers(job, {
       read,
