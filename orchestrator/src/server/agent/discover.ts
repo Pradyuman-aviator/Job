@@ -170,3 +170,17 @@ export function readJobPosting(html: string) {
     } catch {
       continue;
     }
+    const nodes = (Array.isArray(parsed) ? parsed : [parsed]) as JsonLd[];
+    const job = nodes
+      .flatMap((node) => [node, ...(node["@graph"] ?? [])])
+      .find((node) => [node["@type"]].flat().includes("JobPosting"));
+    if (!job) continue;
+    const places = [job.jobLocation ?? []].flat().map(({ address }) => {
+      const country = address?.addressCountry;
+      return [
+        address?.addressLocality,
+        address?.addressRegion,
+        (typeof country === "string" ? country : country?.name)?.replace(
+          /^IN$/,
+          "India",
+        ),
