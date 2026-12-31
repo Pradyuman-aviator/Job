@@ -277,3 +277,14 @@ const PATTERNS: Array<[string, RegExp]> = [
   ["heard_from", /how did you (?:hear|find|learn)/i],
 ];
 
+const CONSENT =
+  /\b(?:consent|agree|acknowledge|declare|certify|confirm that|privacy (?:policy|notice)|terms|background (?:check|verification)|i understand)\b/i;
+export const PRIVATE =
+  /\b(?:gender|sex\b|race|ethnic\w*|disabilit\w*|veteran|caste|category|religion|marital|date of birth|\bdob\b|\bage\b|sexual orientation|pronouns|aadhaar|passport|\bpan\b|bank)/i;
+
+export type ReadQuestion = {
+  intent: string | null;
+  context: string;
+  consent: boolean;
+  personal: boolean;
+};
