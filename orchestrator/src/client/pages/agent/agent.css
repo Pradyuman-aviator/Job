@@ -123,3 +123,66 @@
   color: var(--soft);
   font-size: 0.93rem;
 }
+.ja .ja-menu {
+  display: none;
+}
+
+.ja-main {
+  padding: 2.2rem clamp(1rem, 3vw, 3rem) 5rem;
+  min-width: 0;
+}
+.ja-main > * {
+  max-width: 74rem;
+}
+.ja-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 1.8rem;
+}
+.ja-head p {
+  margin-top: 0.35rem;
+  color: var(--soft);
+}
+.ja-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  gap: 2.4rem;
+  align-items: start;
+}
+.ja-side {
+  display: grid;
+  gap: 1.9rem;
+}
+.ja-stack {
+  display: grid;
+  gap: 1.1rem;
+}
+.ja-stack > *,
+.ja-side > * {
+  min-width: 0;
+}
+.ja section + section {
+  margin-top: 2.4rem;
+}
+.ja-side section + section {
+  margin-top: 0;
+}
+.ja section > h2 {
+  margin-bottom: 0.7rem;
+}
+
+/* Title block: job facts laid out like the corner of a drawing sheet. */
+.ja-sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+}
+.ja-title {
+  padding: 1rem 1.15rem 0.9rem;
+}
+.ja-title h2,
+.ja-title h1 {
+  margin: 0;
+}
