@@ -115,3 +115,11 @@ function parseTex(tex: string): ParsedResume {
         text: texToText(args[0]),
         url: firstLink(args[0]) ?? groupUrl,
       });
+    } else {
+      for (const line of args[0].split(/\\\\(?:\[[^\]]*\])?/)) {
+        const text = texToText(line);
+        if (!text) continue;
+        if (/skill/i.test(section))
+          for (const skill of skillsIn(text)) listed.add(skill);
+        else items.push({ group: section, text, url: firstLink(line) });
+      }
