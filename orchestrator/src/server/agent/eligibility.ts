@@ -68,3 +68,21 @@ function find(text: string, pattern: RegExp): Found | null {
     excerpt: excerptAt(text, match.index, match[0].length),
     match,
   };
+}
+
+const check = (
+  key: CheckKey,
+  label: string,
+  state: CheckState,
+  detail: string,
+  extra: Partial<EligibilityCheck> = {},
+): EligibilityCheck => ({
+  key,
+  label,
+  state,
+  detail,
+  excerpt: null,
+  resolveBy: "nobody",
+  needsAnswer: null,
+  ...extra,
+});
