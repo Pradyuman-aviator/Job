@@ -204,3 +204,28 @@ export function TitleBlock({ item }: { item: EvaluatedOpening }) {
   const pay = checks.find(
     (check) => check.key === "stipend" || check.key === "ctc",
   );
+  const facts: Array<[string, ReactNode]> = [
+    ["Employer", opening.employer],
+    ["Place", opening.location || "Not stated"],
+    ["Pay", pay ? pay.detail.split(/\.\s|\.$/)[0] : "Not stated"],
+    ["Role fit", BAND[item.fit.band]],
+    ["Posted", day(opening.postedAt)],
+    opening.deadlineAt
+      ? [
+          "Closes",
+          <span key="due" className="hot">
+            {until(opening.deadlineAt)}
+          </span>,
+        ]
+      : ["Last checked", ago(opening.verifiedAt)],
+  ];
+  return (
+    <dl className="ja-block">
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
