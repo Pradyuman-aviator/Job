@@ -50,15 +50,6 @@ export function useOrchestratorUiState({
     }
   }, [isDesktop, isDetailDrawerOpen]);
 
-  useEffect(() => {
-    if (demoInfo?.demoMode) return;
-    if (!hasKeyboard) return;
-    const hasSeen = localStorage.getItem("has-seen-keyboard-shortcuts");
-    if (!hasSeen) {
-      setIsHelpDialogOpen(true);
-    }
-  }, [demoInfo?.demoMode, hasKeyboard]);
-
   const openDetailDrawerForMobile = useCallback(() => {
     if (!isDesktop) {
       setIsDetailDrawerOpen(true);
