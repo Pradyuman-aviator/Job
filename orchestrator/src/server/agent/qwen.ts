@@ -83,3 +83,12 @@ export async function openCrawler(
   await client.connect(
     new StdioClientTransport({ command, args, cwd, stderr: "ignore" }),
   );
+  const { tools } = await client.listTools();
+  return {
+    tools: tools as Tool[],
+    async call(name, input) {
+      const result = await client.callTool(
+        { name, arguments: input },
+        undefined,
+        { timeout: 90_000 },
+      );
