@@ -110,7 +110,7 @@ async function readUnclear(state: QwenWork): Promise<void> {
   const model = await readerName();
   const done = new Set(
     all(
-      "SELECT r.opening_id id FROM agent_readings r JOIN agent_openings o ON o.id=r.opening_id AND o.material=r.material WHERE r.tenant_id=?",
+      "SELECT r.opening_id id FROM agent_readings r JOIN agent_openings o ON o.id=r.opening_id AND o.material=r.material WHERE r.tenant_id=? AND r.at>=?",
       tenant(),
     ).map((row) => String(row.id)),
   );
