@@ -549,3 +549,11 @@ export function pickBest(people: Found[], most = MOST): Found[] {
         (source, i, list) =>
           list.findIndex((other) => other.url === source.url) === i,
       ),
+      score: first.score + Math.min(second.score, 2),
+    });
+  }
+  return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, most);
+}
+
+/* The message and the links you open yourself */
+
