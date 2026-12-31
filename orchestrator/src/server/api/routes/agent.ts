@@ -132,6 +132,29 @@ agentRouter.post(
 );
 
 agentRouter.get(
+  "/qwen",
+  asyncRoute(async (_req, res) =>
+    ok(res, { parts: getParts(), work: qwenWork(), model: modelName() }),
+  ),
+);
+agentRouter.put(
+  "/qwen",
+  asyncRoute(async (req, res) => {
+    const on = z.boolean();
+    saveParts(
+      parse(z.object({ search: on, read: on, match: on, check: on }), req),
+    );
+    ok(res, getParts());
+  }),
+);
+agentRouter.post(
+  "/qwen/run",
+  asyncRoute(async (_req, res) => {
+    void runQwenWork();
+    ok(res, qwenWork(), 202);
+  }),
+);
+agentRouter.get(
   "/ask",
   asyncRoute(async (_req, res) => ok(res, lastQuestion())),
 );
