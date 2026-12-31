@@ -316,7 +316,13 @@ export function readQuestion(
       .trim();
   } else if (["expected_ctc", "expected_stipend"].includes(intent ?? ""))
     context = employer;
-  return { intent, context, consent: false, personal: false };
+  return {
+    intent,
+    context,
+    consent: false,
+    personal: false,
+    guessed: !sure && Boolean(intent),
+  };
 }
 
 export function listAnswers(): SavedAnswer[] {
