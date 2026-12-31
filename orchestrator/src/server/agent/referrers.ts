@@ -790,7 +790,10 @@ export function readReferrers(id: string): ReferrerSearch {
       const message = draftToStranger(target, target.lead, person);
       return {
         ...person,
-        linkedin: search(`${person.name} ${opening.employer}`),
+        linkedin:
+          person.sources.find((source) =>
+            /linkedin\.com\/in\//.test(source.url),
+          )?.url ?? search(`${person.name} ${target.employer}`),
         message,
         messagedAt: asked.get(normalizeName(person.name)) ?? null,
         findings: checkClaims(message, proof, skills, [
