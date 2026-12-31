@@ -269,7 +269,13 @@ agentRouter.get(
   ),
 );
 agentRouter.post(
-  "/openings/:id/referrers",
+  "/referrals/:id",
+  asyncRoute(async (req, res) =>
+    ok(res, await attempt(() => startReferrers(param(req))), 202),
+  ),
+);
+agentRouter.delete(
+  "/referrals/:id",
   asyncRoute(async (req, res) => {
     const { id } = opening(param(req));
     ok(res, await attempt(() => startReferrers(id)), 202);
