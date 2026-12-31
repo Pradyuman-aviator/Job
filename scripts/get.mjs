@@ -23,3 +23,6 @@ export async function getArchive(url, folder, { sha256, only = [] } = {}) {
     cwd: folder,
     stdio: ["ignore", "ignore", "inherit"],
   });
+  rmSync(join(folder, name));
+  if (status !== 0) throw new Error("it could not be unpacked");
+}
