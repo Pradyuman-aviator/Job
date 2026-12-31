@@ -9,3 +9,16 @@ const LONG =
   "You will build Python services on Kubernetes with our platform team in Bengaluru. ".repeat(
     6,
   );
+const raw = (jobId: string, change: Partial<RawOpening> = {}): RawOpening => ({
+  jobId,
+  employer: "Juspay",
+  title: "Backend Engineer Intern",
+  location: "Bengaluru, India",
+  url: `https://example.com/jobs?jobId=${jobId}`,
+  applyUrl: `https://example.com/apply?jobId=${jobId}`,
+  description: LONG,
+  postedAt: new Date().toISOString(),
+  deadlineAt: null,
+  updatedToken: null,
+  ...change,
+});
