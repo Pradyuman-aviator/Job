@@ -274,3 +274,26 @@ describe.sequential("Job Agent", () => {
     await call("POST", "/proof/import", {
       text: "Projects\nKarma tool\n- Built a Python test tool that runs on Kubernetes clusters\nSkills\nPython, Docker",
     });
+    const packet = async () =>
+      (
+        await call<import("@shared/agent-types").Packet>(
+          "GET",
+          `/openings/${id}/packet`,
+        )
+      ).data;
+    expect((await packet()).leadProof).toHaveLength(0);
+    const { items } = (
+      await call<{ items: Array<{ id: string; status: string }> }>(
+        "GET",
+        "/proof",
+      )
+    ).data;
+    expect(items[0].status).toBe("unconfirmed");
+    await call("PATCH", `/proof/${items[0].id}`, { status: "confirmed" });
+    const ready = await packet();
+    expect(ready.leadProof).toHaveLength(1);
+    expect(ready.intro?.findings.every((finding) => finding.ok)).toBe(true);
+    expect(
+      ready.evidence.find((item) => item.need === "Kubernetes")?.proof?.id,
+    ).toBe(items[0].id);
+  });
