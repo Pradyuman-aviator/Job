@@ -287,6 +287,8 @@ export type ReadQuestion = {
   context: string;
   consent: boolean;
   personal: boolean;
+  /** Matched by Qwen, not by a fixed pattern. */
+  guessed?: boolean;
 };
 
 export function readQuestion(
