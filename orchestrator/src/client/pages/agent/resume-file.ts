@@ -102,3 +102,23 @@ async function readPdf(file: File): Promise<string> {
       throw new Error(
         "This PDF could not be opened. It may be damaged or have a password.",
       );
+    });
+    if (pdf.numPages > MAX_PAGES)
+      throw new Error(`Choose a resume of ${MAX_PAGES} pages or fewer.`);
+    const lines: string[] = [];
+    for (let number = 1; number <= pdf.numPages; number += 1) {
+      const page = await pdf.getPage(number);
+      const { items } = await page.getTextContent();
+      const notes = await page.getAnnotations();
+      lines.push(
+        ...pageLines(
+          items.flatMap((item) =>
+            "str" in item
+              ? [
+                  {
+                    str: item.str,
+                    x: item.transform[4],
+                    y: item.transform[5],
+                    width: item.width,
+                    height: item.height || Math.abs(item.transform[3]),
+                  },
