@@ -1,8 +1,8 @@
 /** Finds employers you did not name, and reads single links you paste. */
 import type { SourceKind } from "@shared/agent-types";
-import { readLevel, readPlace, readYears } from "./eligibility";
+import { readLevel, readPlace } from "./eligibility";
 import { feedFor, type RawOpening } from "./feeds";
-import { readFamily } from "./fit";
+import { suitsBeginner } from "./fit";
 import { readJobAddress } from "./identity";
 import { getJson, publicFetch } from "./net";
 import type { Toolbox } from "./qwen";
@@ -84,10 +84,8 @@ async function fromYc(): Promise<Board[]> {
 
 const isPromising = (raw: RawOpening) =>
   isRelevant(raw) &&
-  readFamily(raw.title).family !== "off" &&
-  readLevel(raw.title) !== "senior" &&
-  (readPlace(raw.location) === "india" || readLevel(raw.title) === "early") &&
-  (readYears(raw.description ?? "")?.years ?? 0) <= 2;
+  suitsBeginner(raw.title, raw.description ?? "") &&
+  (readPlace(raw.location) === "india" || readLevel(raw.title) === "early");
 
 export async function discoverEmployers(
   limit = 90,
