@@ -76,6 +76,19 @@ describe("Qwen and the web crawler", () => {
     expect(checked.dropped).toBe(3);
   });
 
+  it("takes invented links out of the written reply", () => {
+    const { answer } = checkAnswer(
+      {
+        answer: `Real: ${job.url}. Guessed: https://jobs.example.com/acme/backend-intern.`,
+        jobs: [],
+        links: [],
+      },
+      PAGE,
+    );
+    expect(answer).toContain(`Real: ${job.url}.`);
+    expect(answer).not.toContain("backend-intern");
+  });
+
   it("stops a model that keeps calling tools", async () => {
     const toolbox = box();
     let count = 0;
