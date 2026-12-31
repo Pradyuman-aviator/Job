@@ -166,3 +166,15 @@ export function listInbox(): InboxItem[] {
     done: Boolean(row.done),
   }));
 }
+
+export function updateInbox(
+  id: string,
+  change: { openingId?: string; done?: boolean },
+): void {
+  patch("agent_inbox", id, {
+    ...(change.openingId
+      ? { opening_id: change.openingId, candidates: "[]" }
+      : {}),
+    ...(change.done === undefined ? {} : { done: change.done ? 1 : 0 }),
+  });
+}
