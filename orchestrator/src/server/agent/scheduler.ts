@@ -7,3 +7,16 @@ import { addSource, scanAll, scanStatus } from "./scan";
 import employers from "./seed-employers.json";
 import { readKv, writeKv } from "./store";
 
+const HOUR = 3_600_000;
+const SCAN_EVERY = 6 * HOUR;
+const DISCOVER_EVERY = 72 * HOUR;
+
+export function seedEmployers(): void {
+  if (readKv("seeded", false)) return;
+  for (const [kind, token] of employers)
+    addSource(
+      kind as "greenhouse" | "lever" | "ashby",
+      token,
+      prettify(token),
+      "seed",
+    );
