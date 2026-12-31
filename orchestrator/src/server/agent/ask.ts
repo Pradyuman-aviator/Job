@@ -60,3 +60,12 @@ export async function answerQuestion(
     onStep,
     ask,
   });
+  return {
+    answer: checkAnswer(result.answer, result.seen),
+    steps: result.steps,
+  };
+}
+
+let current: QwenRun | null = null;
+export const lastQuestion = () => current;
+
