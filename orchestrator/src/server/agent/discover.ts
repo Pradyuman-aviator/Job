@@ -5,6 +5,7 @@ import { feedFor, type RawOpening } from "./feeds";
 import { readFamily } from "./fit";
 import { readJobAddress } from "./identity";
 import { getJson, publicFetch } from "./net";
+import type { Toolbox } from "./qwen";
 import {
   addSource,
   eachLimited,
@@ -54,20 +55,31 @@ async function fromHackerNews(): Promise<Board[]> {
   return found;
 }
 
+type YcCompany = {
+  name: string;
+  slug: string;
+  website?: string;
+  isHiring?: boolean;
+  all_locations?: string;
+};
 /** Hiring Y Combinator companies with an Indian presence. */
+export async function listYcIndia(): Promise<YcCompany[]> {
+  const companies = await getJson<YcCompany[]>(
+    "https://yc-oss.github.io/api/companies/all.json",
+    40_000,
+  );
+  return companies.filter(
+    (item) => item.isHiring && /india/i.test(item.all_locations ?? ""),
+  );
+}
 async function fromYc(): Promise<Board[]> {
-  const companies = await getJson<
-    Array<{ slug: string; isHiring?: boolean; all_locations?: string }>
-  >("https://yc-oss.github.io/api/companies/all.json", 40_000);
-  return companies
-    .filter((item) => item.isHiring && /india/i.test(item.all_locations ?? ""))
-    .flatMap((item) =>
-      (["ashby", "greenhouse", "lever"] as const).map((kind) => ({
-        kind,
-        token: item.slug,
-        via: "Y Combinator, India",
-      })),
-    );
+  return (await listYcIndia()).flatMap((item) =>
+    (["ashby", "greenhouse", "lever"] as const).map((kind) => ({
+      kind,
+      token: item.slug,
+      via: "Y Combinator, India",
+    })),
+  );
 }
 
 const isPromising = (raw: RawOpening) =>
@@ -230,7 +242,22 @@ export type ManualResult =
       location: string;
     };
 
-export async function addLink(input: ManualInput): Promise<ManualResult> {
+/** The page text comes from the crawler as it is. No model rewrites it. */
+async function readWithCrawler(
+  crawler: Toolbox,
+  url: string,
+): Promise<{ description?: string }> {
+  const result = await crawler.call("scrape", { url }).catch(() => null);
+  return result?.ok && result.text.length > 300
+    ? { description: result.text.slice(0, 20_000) }
+    : {};
+}
+
+export async function addLink(
+  input: ManualInput,
+  sourceLabel = "Added by you",
+  crawler: Toolbox | null = null,
+): Promise<ManualResult> {
   const address = readJobAddress(input.url);
   const known = get(
     "SELECT opening_id id FROM agent_aliases WHERE tenant_id=? AND url=? UNION SELECT id FROM agent_openings WHERE tenant_id=? AND (key=? OR url=?)",
@@ -277,6 +304,8 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
   } catch (error) {
     reason = error instanceof Error ? error.message : reason;
   }
+  if (!read.description && crawler)
+    read = { ...read, ...(await readWithCrawler(crawler, address.url)) };
   const title = input.title || read.title || "";
   const employer = input.employer || read.employer || "";
   const location = input.location || read.location || "";
@@ -292,7 +321,7 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
     key: address.key,
     source_id: null,
     source_kind: kind,
-    source_label: "Added by you",
+    source_label: sourceLabel,
     employer,
     requisition_id: read.requisitionId ?? address.jobId,
     title,
@@ -305,7 +334,7 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
     verified_at: read.description ? nowIso() : null,
     deadline_at: deadlineAt,
     state: read.description ? "open" : "unconfirmed",
-    route: "manual",
+    route: crawler ? "unfamiliar" : "manual",
     material: materialOf({ title, location, description, deadlineAt }),
   });
   return { status: "added", id };
