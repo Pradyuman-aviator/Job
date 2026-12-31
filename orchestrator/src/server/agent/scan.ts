@@ -179,3 +179,42 @@ export async function recordScan(
           tenant(),
           key,
         );
+      const detail = full.get(key);
+      const description =
+        raw.description ??
+        detail?.description ??
+        String(old?.description ?? "");
+      const deadlineAt = raw.deadlineAt ?? detail?.deadlineAt ?? null;
+      const material = materialOf({ ...raw, description, deadlineAt });
+      const token = failed.has(key) ? null : raw.updatedToken;
+      if (!old) {
+        insert("agent_openings", {
+          id: newId(),
+          tenant_id: tenant(),
+          key,
+          source_id: source.id,
+          source_kind: source.kind,
+          source_label: source.label,
+          employer: raw.employer ?? source.label,
+          requisition_id: raw.jobId,
+          title: raw.title,
+          location: raw.location,
+          url: raw.url,
+          apply_url: raw.applyUrl,
+          description,
+          posted_at: raw.postedAt,
+          first_seen_at: now,
+          verified_at: now,
+          deadline_at: deadlineAt,
+          state: "open",
+          route:
+            source.added_via === "seed" || source.added_via === "you"
+              ? "watched"
+              : "unfamiliar",
+          material,
+          questions: detail?.questions
+            ? JSON.stringify(detail.questions)
+            : null,
+          updated_token: token,
+          repost_of: findRepost(raw.employer ?? source.label, raw, key),
+        });
