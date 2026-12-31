@@ -97,3 +97,13 @@
   display: grid;
   gap: 0.1rem;
 }
+.ja-nav li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 2.35rem;
+  padding: 0.3rem 0.7rem;
+  margin-left: -0.7rem;
+  text-decoration: none;
+  border-radius: 3px;
+}
