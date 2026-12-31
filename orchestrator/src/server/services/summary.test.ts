@@ -389,6 +389,7 @@ describe("generateTailoring", () => {
       },
     });
 
+    // The resume says nothing about "Principal" or Node.js.
     expect(result).toEqual({
       success: true,
       data: {
