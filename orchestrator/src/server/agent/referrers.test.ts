@@ -251,7 +251,26 @@ describe("finding people to ask", () => {
     expect(roleBeside(text, "Sam Roy", "Recruiter", "Acme")).toBe("");
   });
 
-  it("joins one person from two pages and stops at five", () => {
+  it("shows colleagues before the fifth recruiter", () => {
+    const person = (name: string, about: string, score: number): Found => ({
+      name,
+      about,
+      why: "",
+      hook: "",
+      sources: [{ label: name, url: name }],
+      score,
+    });
+    const names = pickBest([
+      ...["A", "B", "C", "D", "E", "F"].map((x) =>
+        person(`Hire ${x}`, "Recruiter at Acme", 9),
+      ),
+      person("Dev One", "Engineer at Acme", 4),
+    ]).map((item) => item.name);
+    expect(names).toHaveLength(7);
+    expect(names.indexOf("Dev One")).toBe(4);
+  });
+
+  it("joins one person from two pages and stops at ten", () => {
     const found = (name: string, url: string, score: number): Found => ({
       name,
       about: "",
