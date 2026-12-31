@@ -481,6 +481,49 @@ describe("reading outside text", () => {
     ]);
     expect(resume.listed.sort()).toEqual(["Docker", "Java", "Python"]);
   });
+  it("reads the lines of a PDF resume with their links", () => {
+    const resume = parseResume(
+      [
+        "Asha Example",
+        "asha@example.com, github.com/example <https://github.com/example>",
+        "Education",
+        "Example Institute, Pune, 2024 – 2028",
+        "Experience",
+        "Portal, Jun 2026 <https://example.com/portal>",
+        "Contributor, Remote",
+        "• Fixed 2 bugs in /api/studies. [PR] <https://example.com/pr>",
+        "• Wrote 14 tests for the parser",
+        "Projects",
+        "Crawler | Python, Redis, 2025",
+        "• Read 10,000 pages an hour",
+        "Technical Skills",
+        "Languages: Java, Python",
+      ].join("\n"),
+    );
+    expect(resume.items).toEqual([
+      {
+        group: "Education",
+        text: "Example Institute, Pune, 2024 – 2028",
+        url: null,
+      },
+      {
+        group: "Portal, Jun 2026 | Contributor, Remote",
+        text: "Fixed 2 bugs in /api/studies.",
+        url: "https://example.com/pr",
+      },
+      {
+        group: "Portal, Jun 2026 | Contributor, Remote",
+        text: "Wrote 14 tests for the parser",
+        url: "https://example.com/portal",
+      },
+      {
+        group: "Crawler | Python, Redis, 2025",
+        text: "Read 10,000 pages an hour",
+        url: null,
+      },
+    ]);
+    expect(resume.listed.sort()).toEqual(["Java", "Python"]);
+  });
   it("reads job data embedded in a page", () => {
     const job = readJobPosting(
       `<script type="application/ld+json">{"@type":"JobPosting","title":"SDE Intern","hiringOrganization":{"name":"Acme"},"jobLocation":{"address":{"addressLocality":"Pune","addressCountry":"IN"}},"description":"<p>Hi</p>"}</script>`,
