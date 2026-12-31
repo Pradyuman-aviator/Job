@@ -14,3 +14,16 @@ export type Reading = {
   place: { quote: string; india: boolean } | null;
 };
 
+const text = { type: "string" };
+const number = { type: ["integer", "null"] };
+export const READING_SCHEMA = {
+  type: "object",
+  properties: {
+    batch_quote: text,
+    batch_from: number,
+    batch_to: number,
+    degree_quote: text,
+    degree_rule: {
+      type: "string",
+      enum: ["any_branch", "computer_science_only", "not_stated"],
+    },
