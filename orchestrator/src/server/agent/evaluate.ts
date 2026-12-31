@@ -102,3 +102,24 @@ export function evaluate(
         ? "It is an internship"
         : "Early-career title",
     );
+  }
+  const posted = Date.parse(opening.postedAt ?? opening.firstSeenAt);
+  const age = Math.max(0, Math.floor((context.now - posted) / DAY));
+  if (opening.postedAt && age <= 7)
+    why.push(age <= 1 ? "Posted in the last day" : `Posted ${age} days ago`);
+  priority +=
+    age <= 3
+      ? 12
+      : age <= 7
+        ? 8
+        : age <= 21
+          ? 3
+          : age > 90
+            ? -12
+            : age > 45
+              ? -6
+              : 0;
+  if (opening.deadlineAt) {
+    const left = Math.ceil(
+      (Date.parse(opening.deadlineAt) - context.now) / DAY,
+    );
