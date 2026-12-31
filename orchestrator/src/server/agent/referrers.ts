@@ -997,7 +997,7 @@ export function noteReferrerMessaged(id: string, name: string): void {
   if (!person) throw new Error("This person is not in the list");
   addContact({
     name,
-    company: opening.employer,
+    company: target.employer,
     role: person.about,
     relation: STRANGER,
     url: person.sources[0].url,
