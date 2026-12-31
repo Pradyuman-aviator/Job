@@ -135,3 +135,66 @@ export function evaluate(
         ? "You know 1 person there"
         : `You know ${connections} people there`,
     );
+  }
+  if (opening.repostOf) why.push("Posted again after closing");
+  if (verdict === "eligible") priority += 10;
+  if (fit.family === "adjacent") why.push(fit.familyReason);
+
+  const open = checks.filter(
+    (item) => item.state === "missing" || item.state === "conflict",
+  );
+  priority -=
+    open.filter((item) => item.state === "conflict").length * 5 + open.length;
+  const mine = [
+    ...new Set(open.map((item) => item.needsAnswer).filter(Boolean)),
+  ];
+  const conflict = open.find((item) => item.state === "conflict");
+  const { description: _text, ...shown } = opening;
+  return {
+    opening: shown,
+    checks,
+    verdict,
+    fit,
+    priority: Math.round(priority),
+    why,
+    blockers: open.map((item) => item.detail),
+    nextAction:
+      verdict === "excluded"
+        ? "Excluded by a rule"
+        : mine.length > 0
+          ? `Answer ${mine.length} ${mine.length === 1 ? "question" : "questions"}`
+          : conflict
+            ? `Ask the recruiter about: ${conflict.label.toLowerCase()}`
+            : "Prepare the application",
+    minutes: 2,
+    connections,
+  };
+}
+
+export function loadOpenings(
+  where = "state<>'closed'",
+  ...values: string[]
+): Array<{ opening: Opening; material: string }> {
+  return all(
+    `SELECT * FROM agent_openings WHERE tenant_id=? AND (${where})`,
+    tenant(),
+    ...values,
+  ).map((row) => ({ opening: toOpening(row), material: String(row.material) }));
+}
+
+/** Same employer and title in another city is a separate vacancy, linked. */
+export function evaluateAll(
+  context = readContext(),
+  where?: string,
+  ...values: string[]
+): EvaluatedOpening[] {
+  const list = loadOpenings(where, ...values).map(({ opening, material }) =>
+    evaluate(opening, material, context),
+  );
+  const groups = new Map<string, typeof list>();
+  for (const item of list) {
+    const key = titleKey(item.opening.employer, item.opening.title);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
