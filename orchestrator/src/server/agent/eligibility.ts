@@ -518,3 +518,93 @@ function location(
   );
 }
 
+const CITY_ALIASES: string[][] = [
+  ["bengaluru", "bangalore"],
+  ["gurugram", "gurgaon"],
+  ["mumbai", "navi mumbai"],
+  ["delhi", "new delhi", "ncr", "noida", "gurugram", "gurgaon"],
+];
+export function sameCity(location: string, city: string): boolean {
+  const place = location.toLowerCase();
+  const name = city.trim().toLowerCase();
+  if (!name) return false;
+  if (place.includes(name)) return true;
+  return CITY_ALIASES.some((group) =>
+    group[0] === name || (group.length === 2 && group.includes(name))
+      ? group.some((alias) => place.includes(alias))
+      : false,
+  );
+}
+
+const rupees = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+
+/** Monthly stipend and yearly CTC are read separately and never converted. */
+export function readPay(text: string): {
+  stipend: { low: number; high: number; excerpt: string } | null;
+  ctc: { low: number; high: number; excerpt: string; fixed: boolean } | null;
+} {
+  const amount = (raw: string, unit: string | undefined) => {
+    const value = Number(raw.replace(/,/g, ""));
+    if (/^(l|lpa|lakhs?|lacs?)$/i.test(unit ?? "")) return value * 100_000;
+    if (/^k$/i.test(unit ?? "")) return value * 1_000;
+    return value;
+  };
+  const money = String.raw`(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k|l|lpa|lakhs?|lacs?)?(?:\s*(?:-|–|to)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k|l|lpa|lakhs?|lacs?)?)?`;
+  const monthly =
+    find(
+      text,
+      new RegExp(
+        `${money}\\s*(?:\\/|per|a|p\\.?)\\s*(?:month|mo\\b|m\\b|pm\\b)`,
+        "i",
+      ),
+    ) ??
+    find(
+      text,
+      new RegExp(
+        `stipend[^.\\n₹]{0,40}${money}(?!\\s*(?:lpa|per annum|\\/\\s*year))`,
+        "i",
+      ),
+    );
+  const yearly =
+    find(
+      text,
+      new RegExp(
+        `${money}\\s*(?:lpa|per annum|p\\.?a\\.?\\b|(?:\\/|per|a)\\s*(?:year|yr|annum))`,
+        "i",
+      ),
+    ) ??
+    find(
+      text,
+      /()()\b(\d+(?:\.\d+)?)\s*(?:(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:lpa|lakhs? per annum)\b/i,
+    ) ??
+    find(
+      text,
+      new RegExp(
+        `\\b(?:ctc|compensation|salary)\\b[^.\\n₹]{0,40}${money}`,
+        "i",
+      ),
+    );
+  const range = (hit: Found | null) => {
+    if (!hit) return null;
+    const [, a, au, b, bu] = hit.match;
+    if (!a && b) {
+      const low = Number(b) * 100_000;
+      return {
+        low,
+        high: bu ? Number(bu) * 100_000 : low,
+        excerpt: hit.excerpt,
+      };
+    }
+    const unit = au ?? bu;
+    const lpa = /lpa|lakh/i.test(hit.text) && !unit ? "lpa" : unit;
+    const low = amount(a, lpa);
+    return { low, high: b ? amount(b, bu ?? lpa) : low, excerpt: hit.excerpt };
+  };
+  const stipend = range(monthly);
+  const ctc = range(yearly);
+  return {
+    stipend,
+    ctc: ctc ? { ...ctc, fixed: /\bfixed|base\b/i.test(ctc.excerpt) } : null,
+  };
+}
+
