@@ -59,3 +59,20 @@ export function excerptAt(text: string, index: number, length: number): string {
     if (text[end] === "." && /\s|$/.test(text[end + 1] ?? " ")) break;
     end += 1;
   }
+  return text
+    .slice(start, end)
+    .replace(/^[\s\-•*]+/, "")
+    .trim();
+}
+
+export function normalizeName(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(
+      /\b(pvt|private|ltd|limited|inc|llc|corp|corporation|technologies|technology|labs?|india|software|solutions)\b/g,
+      " ",
+    )
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
