@@ -1,0 +1,61 @@
+// @vitest-environment node
+import type { ProofItem } from "@shared/agent-types";
+import { describe, expect, it, vi } from "vitest";
+import { buildSheet, readQuestion } from "./answers";
+import { checkClaims } from "./claims";
+import { readDeadline } from "./deadlines";
+import { readJobPosting } from "./discover";
+import {
+  checkEligibility,
+  type Facts,
+  readBatches,
+  readLevel,
+  readPay,
+  readPlace,
+  readYears,
+  verdictOf,
+} from "./eligibility";
+import { readFamily, scoreFit, skillsIn } from "./fit";
+import { canonicalUrl, readJobAddress } from "./identity";
+import { matchOpenings, readKind } from "./inbox";
+import { isPrivateAddress } from "./net";
+import { parseCsv } from "./people";
+import { parseResume } from "./proof";
+import { DEFAULT_RULES } from "./store";
+import { htmlToText } from "./text";
+
+// These tests are pure. Never open the real database.
+vi.mock("@server/db/index", () => ({ db: {} }));
+
+const facts: Facts = {
+  gradMonth: "2028-05",
+  degree: "B.Tech",
+  branch: "Civil Engineering",
+  cgpa: 8.1,
+  cgpaScale: 10,
+  backlogs: 0,
+  availableFrom: "2027-05-20",
+  fullTime: "yes",
+  cities: ["Bengaluru"],
+  relocate: "yes",
+  stipendMin: 20000,
+  ctcMin: null,
+  noc: null,
+  bond: "no",
+};
+const post = (title: string, description: string, location = "Bengaluru, India") => ({
+  title,
+  description,
+  location,
+});
+const find = (checks: ReturnType<typeof checkEligibility>, key: string) =>
+  checks.find((item) => item.key === key);
+
+describe("job identity", () => {
+  it("keeps the parameters that name a job and drops tracking", () => {
+    const one = canonicalUrl("https://juspay.io/careers/apply?utm_source=x&jobId=DEV-BE02&ref=li");
+    const two = canonicalUrl("https://juspay.io/careers/apply?jobId=DEV-BE04");
+    expect(one).toBe("https://juspay.io/careers/apply?jobId=DEV-BE02");
+    expect(readJobAddress(one).key).not.toBe(readJobAddress(two).key);
+    expect(readJobAddress(one).jobId).toBe("DEV-BE02");
+  });
