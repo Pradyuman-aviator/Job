@@ -27,3 +27,11 @@ const USUAL: FormQuestion[] = [
   "Earliest start date",
 ].map((label) => ({ label, required: true, type: "input_text" }));
 
+async function readQuestions(
+  opening: Opening,
+): Promise<{ questions: FormQuestion[]; source: string }> {
+  if (opening.questions?.length)
+    return {
+      questions: opening.questions,
+      source: "Read from the employer's form",
+    };
