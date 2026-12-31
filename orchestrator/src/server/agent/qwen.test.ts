@@ -31,3 +31,14 @@ const job = {
   location: "Pune, India",
   url: "https://jobs.example.com/acme/1",
 };
+const final = (extra: object = {}) =>
+  say(JSON.stringify({ answer: "One.", jobs: [job], links: [], ...extra }));
+
+describe("Qwen and the web crawler", () => {
+  it("does not open the web when the model does not ask for it", async () => {
+    const toolbox = box();
+    const { ask } = script(say("Hello"), final({ jobs: [] }));
+    const result = await answerQuestion("Hi", toolbox, undefined, ask);
+    expect(toolbox.call).not.toHaveBeenCalled();
+    expect(result.steps).toEqual([]);
+  });
