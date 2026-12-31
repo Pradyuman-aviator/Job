@@ -108,3 +108,13 @@ run("Checking the database.", process.execPath, [
   "src/server/db/migrate.ts",
 ]);
 
+const log = join(process.env.DATA_DIR, "server.log");
+console.log("Starting.");
+const server = spawn(
+  process.execPath,
+  ["--import", "tsx", "src/server/index.ts"],
+  {
+    cwd: app,
+    env: process.env,
+    stdio: ["ignore", openSync(log, "w"), openSync(log, "a")],
+  },
