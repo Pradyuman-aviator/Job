@@ -284,7 +284,7 @@ export function Empty({
   );
 }
 
-export function TitleBlock({ item }: { item: EvaluatedOpening }) {
+export function Facts({ item }: { item: EvaluatedOpening }) {
   const { opening, checks } = item;
   const pay = checks.find(
     (check) => check.key === "stipend" || check.key === "ctc",
