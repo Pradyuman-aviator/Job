@@ -19,6 +19,7 @@ export const dayInIndia = (at = new Date()) =>
 
 const PER_EMPLOYER = 2;
 const ADJACENT_A_DAY = 2;
+const PREVIEW = 5;
 
 export function chooseQueue(
   pool: EvaluatedOpening[],
