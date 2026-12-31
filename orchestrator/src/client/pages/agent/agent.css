@@ -343,3 +343,10 @@
 .ja-row > label {
   flex: 1 1 13rem;
 }
+.ja-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+}
+
