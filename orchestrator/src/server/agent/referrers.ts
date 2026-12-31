@@ -225,3 +225,10 @@ export async function peopleOnGitHub(
       if (count > (work.get(login)?.commits ?? 0))
         work.set(login, { commits: count, repo, shared });
   }
+  const guess = (login: string) => {
+    const mine = work.get(login);
+    return (
+      (members.has(login) ? 3 : 0) +
+      Math.min(mine?.commits ?? 0, 8) / 2 +
+      (mine?.shared.length ? 2 : 0)
+    );
