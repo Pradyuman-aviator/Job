@@ -243,7 +243,27 @@ agentRouter.get(
   ),
 );
 agentRouter.get(
-  "/openings/:id/referrers",
+  "/referrals",
+  asyncRoute(async (_req, res) => ok(res, await listReferrals())),
+);
+agentRouter.post(
+  "/referrals",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        employer: text(100),
+        title: z.string().trim().max(100).default(""),
+      }),
+      req,
+    );
+    const id = addCompany(input.employer, input.title);
+    await attempt(() => startReferrers(id));
+    ok(res, { id }, 202);
+  }),
+);
+// The id is a job's, or that of a company you typed.
+agentRouter.get(
+  "/referrals/:id",
   asyncRoute(async (req, res) =>
     ok(res, readReferrers(opening(param(req)).id)),
   ),
