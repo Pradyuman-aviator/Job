@@ -20,7 +20,7 @@ import {
   pullFromJobOps,
   updateInbox,
 } from "@server/agent/inbox";
-import { buildPacket, sendToJobOps } from "@server/agent/packet";
+import { buildPacket, jobWords, sendToJobOps } from "@server/agent/packet";
 import {
   addContact,
   deleteContact,
