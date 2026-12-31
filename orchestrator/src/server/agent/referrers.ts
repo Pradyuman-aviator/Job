@@ -135,3 +135,20 @@ async function findOrg(employer: string, read: Read): Promise<Org | null> {
     const org = await read<Org>(`/orgs/${login}`).catch(missing);
     if (org && isEmployersOrg(org, employer)) return org;
   }
+  return null;
+}
+
+/** What a profile says about working at the employer. Null when it is silent. */
+export function worksThere(
+  person: Pick<Person, "company" | "bio">,
+  employer: string,
+  login: string,
+): boolean | null {
+  const key = normalizeName(employer);
+  const mine = (text: string) => {
+    const name = normalizeName(text);
+    return (
+      name === key ||
+      name.startsWith(`${key} `) ||
+      name === normalizeName(login)
+    );
