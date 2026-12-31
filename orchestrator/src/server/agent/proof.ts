@@ -131,3 +131,16 @@ function parseTex(tex: string): ParsedResume {
 const HEADINGS =
   /^(experience|work experience|projects?|education|(?:technical )?skills|achievements.*|leadership|open source.*|awards|certifications?|publications?)\s*:?$/i;
 
+function parseText(text: string): ParsedResume {
+  const items: ParsedProof[] = [];
+  const listed = new Set<string>();
+  let section = "Resume";
+  let group = "";
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/^#+\s*/, "").trim();
+    if (!line) continue;
+    if (HEADINGS.test(line)) {
+      section = line.replace(/:$/, "");
+      group = section;
+      continue;
+    }
