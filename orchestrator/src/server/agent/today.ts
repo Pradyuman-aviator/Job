@@ -266,3 +266,10 @@ function makePlan(input: {
       minutes: 3,
       link: "/questions",
     });
+  if (input.queue.length > 0)
+    add({
+      title: `Review ${some(input.queue.length, "job")}`,
+      detail: "Pursue, save for later, or skip.",
+      minutes: Math.min(8, input.queue.length),
+      link: "/#queue",
+    });
