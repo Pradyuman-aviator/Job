@@ -159,7 +159,18 @@
   min-width: 0;
 }
 .ja-main > * {
-  max-width: 74rem;
+  max-width: 76rem;
+}
+.ja-old {
+  min-width: 0;
+}
+.ja-old :is(h1, h2, h3) {
+  font-weight: 750;
+}
+/* The older pages shout their labels. Here they speak like the rest. */
+.ja-old .uppercase {
+  text-transform: none;
+  letter-spacing: 0;
 }
 .ja-head {
   display: flex;
