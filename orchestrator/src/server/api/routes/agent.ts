@@ -668,6 +668,21 @@ const rulesSchema = z
   })
   .partial();
 agentRouter.get(
+  "/hidden",
+  asyncRoute(async (_req, res) => ok(res, listHidden())),
+);
+agentRouter.post(
+  "/hidden",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({ employer: text(200), hidden: z.boolean() }),
+      req,
+    );
+    ok(res, await attempt(() => hideEmployer(input.employer, input.hidden)));
+  }),
+);
+
+agentRouter.get(
   "/rules",
   asyncRoute(async (_req, res) => ok(res, getRules())),
 );
