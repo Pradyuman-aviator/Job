@@ -638,3 +638,74 @@ function pay(text: string, facts: Facts): EligibilityCheck[] {
           `${shown} ${per}. Your minimum is ${rupees(mine)}.`,
           { excerpt: range.excerpt },
         ),
+      );
+  };
+  one("stipend", "Stipend", found.stipend, facts.stipendMin, "a month");
+  one(
+    "ctc",
+    found.ctc?.fixed ? "Yearly pay (fixed)" : "Yearly CTC",
+    found.ctc,
+    facts.ctcMin,
+    "a year",
+  );
+  return out;
+}
+
+function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
+  const text = post.description;
+  const out: EligibilityCheck[] = [];
+  const auth = find(
+    text,
+    /\b(?:security clearance|(?:us|u\.s\.) citizen\w*|citizenship (?:is )?required|(?:not|unable to|cannot|don't) (?:offer |provide )?sponsor\w*|no (?:visa )?sponsorship)\b[^.\n]{0,80}/i,
+  );
+  if (auth && readPlace(post.location) !== "india")
+    out.push(
+      check(
+        "workAuth",
+        "Right to work",
+        /clearance|citizen/i.test(auth.text) ? "excluded" : "missing",
+        "The posting limits who can legally work in this role.",
+        { excerpt: auth.excerpt, resolveBy: "employer" },
+      ),
+    );
+  const intern = /\bintern(?:ship)?\b/i.test(post.title);
+  const dates =
+    find(
+      text,
+      /\b(?:start(?:s|ing)?|commenc\w+|from|joining)\b[^.\n]{0,30}\b(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s*(?:20\d\d)?[^.\n]{0,50}/i,
+    ) ??
+    find(
+      text,
+      /\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b[^.\n]{0,40}\bintern\w*|intern\w*[^.\n]{0,60}\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b/i,
+    );
+  if (intern) {
+    if (!dates)
+      out.push(
+        check(
+          "dates",
+          "Internship dates",
+          "missing",
+          "No dates or length stated.",
+          { resolveBy: "employer" },
+        ),
+      );
+    else
+      out.push(
+        facts.availableFrom
+          ? check(
+              "dates",
+              "Internship dates",
+              "preference",
+              `You are free from ${facts.availableFrom}. Compare with the posting.`,
+              { excerpt: dates.excerpt },
+            )
+          : check(
+              "dates",
+              "Internship dates",
+              "missing",
+              "Dates are stated. Yours are not confirmed.",
+              {
+                excerpt: dates.excerpt,
+                resolveBy: "you",
+                needsAnswer: "available_from",
+              },
