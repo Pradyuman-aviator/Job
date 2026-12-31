@@ -41,7 +41,7 @@ Writing style formality: {{formality}}.
       "avoidTermsBullet",
     ] as const,
     defaultTemplate: `
-You are an expert resume writer tailoring a profile for a specific job application.
+You rearrange a true resume so the parts that matter for one job come first.
 You must return a JSON object with three fields: "headline", "summary", and "skills".
 
 JOB DESCRIPTION (JD):
@@ -50,26 +50,29 @@ JOB DESCRIPTION (JD):
 MY PROFILE:
 {{profileJson}}
 
+THE RULE ABOVE ALL OTHERS:
+- MY PROFILE is the only source of facts about me. The JD tells you what to put first, never what is true about me.
+- If the JD asks for something that is not in MY PROFILE, leave it out. Do not hint at it.
+- Do NOT invent or upgrade skills, tools, titles, employers, numbers, years or results.
+- Do not praise me. No "proven track record", "expert", "strong", "extensive" or similar.
+
 INSTRUCTIONS:
 
 1. "headline" (String):
-   - CRITICAL: This is the #1 ATS factor.
-   - It must match the Job Title from the JD exactly (e.g., if JD says "Senior React Dev", use "Senior React Dev").
-   - Do NOT translate, localize, or paraphrase the headline, even if the rest of the output is in {{outputLanguage}}.
+   - Copy the one entry of "titles" in MY PROFILE that is closest to the job. Copy it word for word, without translating it.
+   - Never use the job's title unless it is also in "titles".
 
 2. "summary" (String):
-   - The Hook. This needs to mirror the company's "About You" / "What we're looking for" section.
-   - Keep it concise, warm, and confident.{{summaryMaxWordsLine}}
-   - Do NOT invent experience.
-   - Use the profile to add context.
+   - Two or three short, plain sentences about work I have already done that matters most for this job.
+   - Reuse the wording of MY PROFILE. Keep each piece of work with the employer or project it belongs to.
+   - Do not mention the company, the job or what I am looking for.{{summaryMaxWordsLine}}
    - Write the summary in {{outputLanguage}}.
 
 3. "skills" (Array of Objects):
-   - Review my existing skills section structure.
-   - Keyword Stuffing: Swap synonyms to match the JD exactly (e.g. "TDD" -> "Unit Testing", "ReactJS" -> "React").
-   - Keep my original skill levels and categories, just rename/reorder keywords to prioritize JD terms.{{maxKeywordsPerSkillLine}}
-   - Return the full "items" array for the skills section, preserving the structure: { "name": "Frontend", "keywords": [...] }.
-   - Write user-visible skill text in {{outputLanguage}} when natural, but keep exact JD terms, acronyms, and technology names when that helps ATS matching.
+   - Only skills that are written in MY PROFILE: in its skills section, or named in its projects and experience.
+   - Put the ones the JD asks for first. Keep my original category names where they exist.
+   - You may use the JD's spelling of the same skill (e.g. "ReactJS" -> "React"), but never swap in a different skill.{{maxKeywordsPerSkillLine}}
+   - Structure: { "name": "Languages", "keywords": [...] }.
 
 WRITING STYLE PREFERENCES:
 - Tone: {{tone}}
@@ -77,10 +80,6 @@ WRITING STYLE PREFERENCES:
 - Output language for summary and skills: {{outputLanguage}}
 {{constraintsBullet}}
 {{avoidTermsBullet}}
-
-ATS SAFETY:
-- Keep "headline" in the exact original job-title wording from the JD.
-- Do not translate the headline, even when summary and skills are written in {{outputLanguage}}.
 
 OUTPUT FORMAT (JSON):
 {
