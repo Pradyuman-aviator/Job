@@ -114,3 +114,10 @@ export const tenant = () => getActiveTenantId();
 export const newId = () => randomUUID();
 export const nowIso = () => new Date().toISOString();
 
+export function insert(table: string, row: Row): void {
+  const names = Object.keys(row);
+  run(
+    `INSERT INTO ${table} (${names.join(",")}) VALUES (${names.map(() => "?").join(",")})`,
+    ...names.map((name) => row[name]),
+  );
+}
