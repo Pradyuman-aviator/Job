@@ -246,8 +246,10 @@ export function InboxPage() {
 export function PeoplePage() {
   const query = useAgent<Contact[]>("/people");
   const load = useAct(
-    (text: string) =>
-      send<{ added: number; rows: number }>("POST", "/people/import", { text }),
+    async (file: File) =>
+      send<{ added: number; rows: number }>("POST", "/people/import", {
+        text: await file.text(),
+      }),
     (result) => `${plural(result.added, "person", "people")} added`,
   );
   const add = useAct(
