@@ -182,3 +182,21 @@ describe("the filled form", () => {
     required,
     type: "text",
   });
+  const job = { title: "Intern", employer: "Acme", location: "Pune" };
+  const answers = [
+    saved("email", "me@example.com"),
+    saved("phone", "9876543210"),
+  ];
+
+  it("finds wrong and empty fields without any model", async () => {
+    const result = await checkForm(
+      [
+        field("Email", "me@exmaple.com"),
+        field("Phone", "+91 98765 43210"),
+        field("City", "", true),
+      ],
+      answers,
+      job,
+      {},
+      null,
+    );
