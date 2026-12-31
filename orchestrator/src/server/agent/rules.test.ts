@@ -129,3 +129,15 @@ describe("eligibility", () => {
     expect(readPlace("Remote - US")).toBe("elsewhere");
     expect(readPlace("Berlin, Germany")).toBe("elsewhere");
   });
+  it("reads experience, and ignores company age", () => {
+    expect(readYears("3+ years of experience with Go")?.years).toBe(3);
+    expect(readYears("0-2 years of professional experience")?.years).toBe(0);
+    expect(readYears("We have been building software for over 10 years")).toBeNull();
+  });
+  it("reads levels", () => {
+    expect(readLevel("Senior Software Engineer")).toBe("senior");
+    expect(readLevel("Software Engineer Intern")).toBe("early");
+    expect(readLevel("Software Engineer II")).toBe("senior");
+    expect(readLevel("SDE-1")).toBe("early");
+    expect(readLevel("Software Engineer")).toBe("open");
+  });
