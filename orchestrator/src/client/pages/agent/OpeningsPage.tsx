@@ -1,0 +1,15 @@
+import type { EvaluatedOpening } from "@shared/agent-types";
+import { type FormEvent, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { send, useAct, useAgent } from "./api";
+import { BAND, day, Empty, Head, Loading, plural } from "./parts";
+
+const VIEWS: Array<[string, string]> = [
+  ["possible", "Could suit you"],
+  ["pursuing", "Pursuing"],
+  ["excluded", "Excluded by a rule"],
+  ["skipped", "Skipped"],
+  ["closed", "Closed"],
+  ["off", "Other roles"],
+];
+
