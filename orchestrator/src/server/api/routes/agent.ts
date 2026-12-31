@@ -285,8 +285,7 @@ agentRouter.post(
   "/referrals/:id/messaged",
   asyncRoute(async (req, res) => {
     const { name } = parse(z.object({ name: text(200) }), req);
-    const { id } = opening(param(req));
-    await attempt(() => noteReferrerMessaged(id, name));
+    await attempt(() => noteReferrerMessaged(param(req), name));
     ok(res, null);
   }),
 );
