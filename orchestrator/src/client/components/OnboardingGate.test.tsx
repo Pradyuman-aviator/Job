@@ -1,5 +1,3 @@
-import { useOnboardingStatus } from "@client/hooks/useOnboardingStatus";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import type React from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
