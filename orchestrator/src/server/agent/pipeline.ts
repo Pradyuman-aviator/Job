@@ -96,3 +96,95 @@ export async function readOne(id: string): Promise<boolean> {
   return Object.values(reading).some(Boolean);
 }
 
+async function readUnclear(state: QwenWork): Promise<void> {
+  const done = new Set(
+    all(
+      "SELECT r.opening_id id FROM agent_readings r JOIN agent_openings o ON o.id=r.opening_id AND o.material=r.material WHERE r.tenant_id=?",
+      tenant(),
+    ).map((row) => String(row.id)),
+  );
+  const open = possible(evaluateAll()).filter(
+    (item) => isUnclear(item.checks) && !done.has(item.opening.id),
+  );
+  for (const { opening } of open.slice(0, READ_LIMIT)) {
+    state.now = `Reading ${opening.title} at ${opening.employer}`;
+    if (await readOne(opening.id)) state.settled += 1;
+    state.read += 1;
+  }
+}
+
+/** Employers whose job list the engine has no feed for, longest unseen first. */
+async function nextEmployers(): Promise<Array<{ name: string; site: string }>> {
+  const watched = new Set(
+    all("SELECT label FROM agent_sources WHERE tenant_id=?", tenant()).map(
+      (row) => normalizeName(String(row.label)),
+    ),
+  );
+  const looked = readKv<Record<string, string>>("qwen_looked", {});
+  const again = new Date(
+    Date.now() - AGAIN_AFTER_DAYS * 86_400_000,
+  ).toISOString();
+  return (await listYcIndia())
+    .filter((item) => item.website && !watched.has(normalizeName(item.name)))
+    .map((item) => ({ name: item.name, site: String(item.website) }))
+    .filter((item) => !(looked[item.site] > again))
+    .sort((a, b) => (looked[a.site] ?? "").localeCompare(looked[b.site] ?? ""))
+    .slice(0, EMPLOYERS_A_RUN);
+}
+
+async function searchEmployers(
+  state: QwenWork,
+  toolbox: Toolbox,
+): Promise<void> {
+  const looked = readKv<Record<string, string>>("qwen_looked", {});
+  for (const { name, site } of await nextEmployers()) {
+    state.now = `Looking for jobs at ${name}`;
+    const entry: QwenWork["employers"][number] = {
+      name,
+      at: nowIso(),
+      result: "failed",
+      detail: "",
+    };
+    try {
+      const { answer, steps } = await answerQuestion(
+        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Find their careers page, then list the jobs on it with the exact link of each job.`,
+        toolbox,
+        (current) => {
+          const last = current.at(-1);
+          if (last) state.now = `Looking for jobs at ${name}: ${last.tool}`;
+        },
+      );
+      let added = 0;
+      for (const job of answer.jobs.slice(0, 15)) {
+        const result = await addLink(
+          {
+            url: job.url,
+            title: job.title,
+            employer: name,
+            location: job.location,
+          },
+          "Found by Qwen",
+          toolbox,
+        ).catch(() => null);
+        if (result?.status === "added") added += 1;
+      }
+      // A page that could not be read is not the same as "no jobs".
+      if (steps.some((step) => step.ok)) {
+        entry.result = answer.jobs.length > 0 ? "found" : "none";
+        entry.detail =
+          answer.jobs.length > 0
+            ? `${answer.jobs.length} listed, ${added} new`
+            : "Its pages were read and no matching job was seen";
+        looked[site] = entry.at;
+        writeKv("qwen_looked", looked);
+      } else entry.detail = "Its pages could not be read";
+    } catch (error) {
+      entry.detail = error instanceof Error ? error.message : "Did not finish";
+    }
+    state.employers = [
+      entry,
+      ...state.employers.filter((item) => item.name !== name),
+    ].slice(0, 20);
+  }
+}
+
