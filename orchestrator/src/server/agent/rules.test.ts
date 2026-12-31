@@ -383,8 +383,12 @@ describe("deadlines and email", () => {
     ).toBe("2026-12-31T07:00:00.000Z");
   });
   it("respects the written time zone", () => {
-    expect(readDeadline("Complete it by 3 January 2027, 5:00 PM PST", at)?.at).toBe("2027-01-04T01:00:00.000Z");
-    expect(readDeadline("Complete it by Jan 3, 2027 at 5:00 PM IST", at)?.at).toBe("2027-01-03T11:30:00.000Z");
+    expect(
+      readDeadline("Complete it by 3 January 2027, 5:00 PM PST", at)?.at,
+    ).toBe("2027-01-04T01:00:00.000Z");
+    expect(
+      readDeadline("Complete it by Jan 3, 2027 at 5:00 PM IST", at)?.at,
+    ).toBe("2027-01-03T11:30:00.000Z");
   });
   it("says so when no zone was written", () => {
     const due = readDeadline("Deadline: 3 January", at);
