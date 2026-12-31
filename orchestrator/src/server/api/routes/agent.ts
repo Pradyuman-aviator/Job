@@ -44,7 +44,7 @@ import {
   listProof,
   updateProof,
 } from "@server/agent/proof";
-import { modelName } from "@server/agent/qwen";
+import { modelName, readerName } from "@server/agent/qwen";
 import {
   addCompany,
   listReferrals,
