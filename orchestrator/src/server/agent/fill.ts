@@ -70,3 +70,11 @@ export async function fillPage(
         value: input.value,
         combo: input.getAttribute("role") === "combobox",
       };
+    });
+    if (!info.label) continue;
+    const skip = (reason: string) =>
+      report.left.push({ label: info.label, reason });
+    if (info.type === "file") {
+      skip("Attach the file yourself");
+      continue;
+    }
