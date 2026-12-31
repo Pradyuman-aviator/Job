@@ -171,3 +171,10 @@ export async function runQwen<T>(options: {
         } catch (error) {
           text = `This call failed: ${error instanceof Error ? error.message : "unknown reason"}`;
         }
+        done.set(key, text);
+        onStep?.([...steps]);
+      }
+      messages.push({ role: "tool", tool_name: wanted.name, content: text });
+    }
+    trim(messages);
+  }
