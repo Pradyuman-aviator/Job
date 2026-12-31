@@ -14,3 +14,13 @@ const ZONES: Record<string, string> = {
   bst: "+01:00",
   sgt: "Asia/Singapore",
 };
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+
+export type Due = { at: string; text: string; zone: string };
+
+function offsetMinutes(zone: string, at: Date): number {
+  const fixed = zone.match(/^([+-])(\d\d):(\d\d)$/);
+  if (fixed)
+    return (
+      (fixed[1] === "-" ? -1 : 1) * (Number(fixed[2]) * 60 + Number(fixed[3]))
+    );
