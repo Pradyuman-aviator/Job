@@ -49,7 +49,7 @@ function Setup({ brief }: { brief: TodayBrief }) {
   return (
     <section className="ja-note" aria-labelledby="setup">
       <h2 id="setup">Finish setup for better matches</h2>
-      <ul className="ja-why unknown">
+      <ul className="ja-stack" style={{ gap: "0.7rem" }}>
         {steps
           .filter((step) => !step.done)
           .map((step) => (
