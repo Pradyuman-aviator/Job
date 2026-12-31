@@ -184,3 +184,10 @@ describe.sequential("Job Agent", () => {
     const preview = await call<{ added: unknown[] }>("POST", "/rules/preview", {
       maxYears: 2,
     });
+    expect(preview.data.added).toHaveLength(1);
+    expect(await list()).toHaveLength(0);
+    await call("PUT", "/rules", { maxYears: 2 });
+    expect(await list()).toHaveLength(1);
+    const undo = await call<{ removed: unknown[] }>("PUT", "/rules", {
+      maxYears: 1,
+    });
