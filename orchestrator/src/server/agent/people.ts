@@ -44,6 +44,9 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
+/** Marks people the referral search found. They are not people you know. */
+export const STRANGER = "Found for a referral";
+
 const toContact = (row: Row): Contact => ({
   id: String(row.id),
   name: String(row.name),
