@@ -1,0 +1,31 @@
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-semi-condensed/500.css";
+@import "@fontsource/barlow-semi-condensed/600.css";
+
+/* Field book: pale survey paper, dark ink, and orange kept for dates. */
+.ja {
+  --paper: #edf2ef;
+  --sheet: #fbfcfb;
+  --ink: #15303b;
+  --soft: #4d656d;
+  --line: #b9cbc6;
+  --rule: #15303b;
+  --hot: #b83c08;
+  --hot-bg: #fdeee6;
+  --ok: #1e6b4a;
+  --hold: #855200;
+  --hold-bg: #fbf3e0;
+  --head: "Barlow Semi Condensed", "Barlow", sans-serif;
+  color-scheme: light;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 1rem / 1.5 "Barlow",
+    sans-serif;
+  letter-spacing: 0;
+}
