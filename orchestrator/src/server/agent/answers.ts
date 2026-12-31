@@ -510,9 +510,11 @@ export function buildSheet(
       ...base,
       status: "ready",
       value: saved.value,
-      note: INTENT.get(read.intent)?.sensitive
-        ? `Check before sending${unit ? `. In ${unit}` : ""}.`
-        : `Approved ${saved.approvedAt.slice(0, 10)}${unit ? `. In ${unit}` : ""}.`,
+      note: read.guessed
+        ? `Qwen matched this to “${INTENT.get(read.intent)?.label}” Check it.`
+        : INTENT.get(read.intent)?.sensitive
+          ? `Check before sending${unit ? `. In ${unit}` : ""}.`
+          : `Approved ${saved.approvedAt.slice(0, 10)}${unit ? `. In ${unit}` : ""}.`,
     };
   });
 }
