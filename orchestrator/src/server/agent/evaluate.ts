@@ -25,14 +25,29 @@ import { all, get, getRules, readKv, tenant } from "./store";
 import { normalizeName } from "./text";
 
 const DAY = 86_400_000;
-const cache = new Map<string, { checks: EligibilityCheck[]; fit: RoleFit }>();
+const LIMIT = 20_000;
+const checked = new Map<string, EligibilityCheck[]>();
+const fitted = new Map<string, RoleFit>();
+
+function remember<T>(cache: Map<string, T>, key: string, work: () => T): T {
+  const known = cache.get(key);
+  if (known !== undefined) return known;
+  const value = work();
+  if (cache.size > LIMIT) cache.clear();
+  cache.set(key, value);
+  return value;
+}
+const stampOf = (value: unknown) =>
+  createHash("sha1").update(JSON.stringify(value)).digest("hex");
 
 export type Context = {
   facts: Facts;
   rules: AgentRules;
   proof: ProofItem[];
   listed: string[];
-  stamp: string;
+  /** Eligibility depends on answers and rules, role fit only on proof. */
+  answersStamp: string;
+  proofStamp: string;
   now: number;
   people: Map<string, number>;
   readings: Map<string, { material: string; at: string; reading: Reading }>;
@@ -48,16 +63,6 @@ export function readContext(rules = getRules()): Context {
     tenant(),
   ))
     if (row.k) people.set(String(row.k), Number(row.n));
-  const stamp = createHash("sha1")
-    .update(
-      JSON.stringify([
-        facts,
-        rules,
-        listed,
-        proof.map((item) => [item.id, item.status, item.skills, item.domains]),
-      ]),
-    )
-    .digest("hex");
   const readings: Context["readings"] = new Map();
   const useReadings =
     readKv<Partial<QwenParts>>("qwen_parts", {}).read !== false;
@@ -77,7 +82,13 @@ export function readContext(rules = getRules()): Context {
     rules,
     proof,
     listed,
-    stamp,
+    answersStamp: stampOf([facts, rules]),
+    proofStamp: stampOf([
+      listed,
+      proof
+        .filter((item) => item.status === "confirmed")
+        .map((item) => [item.id, item.skills, item.domains]),
+    ]),
     now: Date.now(),
     people,
     readings,
@@ -92,27 +103,21 @@ export function evaluate(
   // An edited posting makes the old reading worthless.
   const read = context.readings.get(opening.id);
   const reading = read?.material === material ? read : undefined;
-  const key = `${opening.id}|${material}|${context.stamp}|${reading?.at}`;
-  let known = cache.get(key);
-  if (!known) {
-    known = {
-      checks: applyReading(
+  const posting = `${opening.id}|${material}`;
+  const checks = remember(
+    checked,
+    `${posting}|${context.answersStamp}|${reading?.at}`,
+    () =>
+      applyReading(
         checkEligibility(opening, context.facts, context.rules),
         reading?.reading,
         context.facts,
         context.rules.maxYears,
       ),
-      fit: scoreFit(
-        opening.title,
-        opening.description,
-        context.proof,
-        context.listed,
-      ),
-    };
-    if (cache.size > 20_000) cache.clear();
-    cache.set(key, known);
-  }
-  const { checks, fit } = known;
+  );
+  const fit = remember(fitted, `${posting}|${context.proofStamp}`, () =>
+    scoreFit(opening.title, opening.description, context.proof, context.listed),
+  );
   const verdict = verdictOf(checks);
   const connections = context.people.get(normalizeName(opening.employer)) ?? 0;
   const why: string[] = [];
