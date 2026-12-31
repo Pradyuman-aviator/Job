@@ -1,0 +1,62 @@
+/** Everything needed for one application, built without a model. */
+
+import * as jobsRepo from "@server/repositories/jobs";
+import type {
+  FormQuestion,
+  Opening,
+  Packet,
+  ProofItem,
+} from "@shared/agent-types";
+import { buildSheet, listAnswers } from "./answers";
+import { checkClaims } from "./claims";
+import { evaluateOne } from "./evaluate";
+import { feedFor } from "./feeds";
+import { listContacts } from "./people";
+import { listedSkills, listProof } from "./proof";
+import { getOpening, getSource } from "./scan";
+import { patch } from "./store";
+
+const USUAL: FormQuestion[] = [
+  "First name",
+  "Last name",
+  "Email",
+  "Phone",
+  "LinkedIn profile",
+  "GitHub link",
+  "When do you graduate?",
+  "Earliest start date",
+].map((label) => ({ label, required: true, type: "input_text" }));
+
+async function readQuestions(
+  opening: Opening,
+): Promise<{ questions: FormQuestion[]; source: string }> {
+  if (opening.questions?.length)
+    return {
+      questions: opening.questions,
+      source: "Read from the employer's form",
+    };
+  const source = opening.sourceId ? getSource(opening.sourceId) : null;
+  if (source?.kind === "greenhouse" && opening.requisitionId) {
+    try {
+      const detail = await feedFor("greenhouse").detail?.(
+        source.token,
+        opening.requisitionId,
+      );
+      if (detail?.questions?.length) {
+        patch("agent_openings", opening.id, {
+          questions: JSON.stringify(detail.questions),
+        });
+        return {
+          questions: detail.questions,
+          source: "Read from the employer's form",
+        };
+      }
+    } catch {
+      // The usual questions below still help when the board is offline.
+    }
+  }
+  return {
+    questions: USUAL,
+    source:
+      "Usual questions. This employer's form could not be read in advance",
+  };
