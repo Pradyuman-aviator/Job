@@ -22,6 +22,7 @@ import {
 } from "@server/agent/inbox";
 import { saveLetter, writeLetter } from "@server/agent/letter";
 import { buildPacket, jobWords, sendToJobOps } from "@server/agent/packet";
+import { meetsPay } from "@server/agent/pay";
 import {
   addContact,
   deleteContact,
