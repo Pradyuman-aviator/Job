@@ -1,16 +1,6 @@
 declare const __APP_VERSION__: string;
 
 export const GITHUB_REPO = "DaKheera47/job-ops";
-const STORAGE_KEY = "jobops_version_check";
-const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
-
-function canUseStorage(): boolean {
-  return (
-    typeof localStorage !== "undefined" &&
-    typeof localStorage.getItem === "function" &&
-    typeof localStorage.setItem === "function"
-  );
-}
 
 export interface VersionCheckResult {
   currentVersion: string;
