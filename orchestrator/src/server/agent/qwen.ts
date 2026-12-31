@@ -10,3 +10,17 @@ import { sanitizeUnknown } from "@infra/sanitize";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+const MAX_CALLS = 6;
+const RESULT_LIMIT = 7_000;
+
+export const modelName = () => process.env.AGENT_MODEL || "qwen3.5:4b";
+const ollamaUrl = () => process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+
+type Json = Record<string, unknown>;
+type ToolCall = { function: { name: string; arguments: Json } };
+type Message = {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string;
+  tool_calls?: ToolCall[];
+  tool_name?: string;
+};
