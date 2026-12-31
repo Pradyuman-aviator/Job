@@ -69,3 +69,100 @@ function AnswerForm({
     (next: string) => send("PUT", "/answers", { intent, context, value: next }),
     "Answer saved",
   );
+  const id = `answer-${intent}-${context.replace(/\W+/g, "-")}`;
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    save.mutate(String(new FormData(event.currentTarget).get("value") ?? ""), {
+      onSuccess: done,
+    });
+  };
+  return (
+    <form className="ja-form" onSubmit={submit}>
+      <div>
+        <h3>
+          <label htmlFor={id}>
+            {label}
+            {context ? ` (${context})` : ""}
+          </label>
+        </h3>
+        <p className="small soft">
+          {help}
+          {UNIT[unit] ? ` ${UNIT[unit]}.` : ""}
+        </p>
+      </div>
+      <div className="ja-row">
+        <div style={{ flex: "1 1 14rem" }}>
+          <Field unit={unit} value={value} id={id} />
+        </div>
+        <button type="submit" className="main" disabled={save.isPending}>
+          Save answer
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function QuestionsPage() {
+  const query = useAgent<Data>("/questions");
+  if (!query.data) return <Loading query={query} />;
+  const { pending, answers, intents } = query.data;
+  const byId = new Map(intents.map((item) => [item.id, item]));
+  return (
+    <>
+      <Head title="Questions">
+        Answer once and it is used wherever a form asks the same thing. Unknown
+        answers stay unknown.
+      </Head>
+      {pending.length === 0 ? (
+        <Empty art="stamp" title="No open questions">
+          New ones appear when a job you pursue asks something you have not
+          answered.
+        </Empty>
+      ) : (
+        <ul className="ja-list">
+          {pending.map((item) => (
+            <li key={`${item.intent}|${item.context}`} className="ja-stack">
+              <AnswerForm {...item} value={item.staleValue ?? undefined} />
+              {item.staleValue ? (
+                <p className="small">
+                  Your last answer was “{item.staleValue}”. Is it still right?
+                </p>
+              ) : null}
+              {item.affects.length > 0 ? (
+                <details className="small">
+                  <summary>
+                    Settles {plural(item.affects.length, "job")}
+                  </summary>
+                  <ul>
+                    {item.affects.slice(0, 12).map((job) => (
+                      <li key={job.id}>
+                        {job.title}, {job.employer}
+                      </li>
+                    ))}
+                  </ul>
+                  {item.wordings.slice(0, 3).map((words) => (
+                    <blockquote key={words}>“{words}”</blockquote>
+                  ))}
+                </details>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      <section>
+        <h2>Saved answers</h2>
+        <AddAnswer intents={intents} answers={answers} />
+        {answers.length > 0 ? (
+          <ul className="ja-list" style={{ marginTop: "1rem" }}>
+            {answers.map((item) => (
+              <Saved
+                key={`${item.intent}|${item.context}`}
+                item={item}
+                definition={byId.get(item.intent)}
+              />
+            ))}
+          </ul>
+        ) : null}
+      </section>
+    </>
+  );
