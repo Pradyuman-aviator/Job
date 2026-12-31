@@ -44,7 +44,7 @@ import {
   listProof,
   updateProof,
 } from "@server/agent/proof";
-import { modelName } from "@server/agent/qwen";
+import { modelName, readerName } from "@server/agent/qwen";
 import {
   addCompany,
   listReferrals,
@@ -145,7 +145,12 @@ agentRouter.post(
 agentRouter.get(
   "/qwen",
   asyncRoute(async (_req, res) =>
-    ok(res, { parts: getParts(), work: qwenWork(), model: modelName() }),
+    ok(res, {
+      parts: getParts(),
+      work: qwenWork(),
+      model: modelName(),
+      reader: await readerName(),
+    }),
   ),
 );
 agentRouter.put(

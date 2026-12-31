@@ -14,7 +14,7 @@ import { answerQuestion } from "./ask";
 import { addLink, listYcIndia } from "./discover";
 import { evaluateAll } from "./evaluate";
 import { matchQuestions } from "./matching";
-import { chat, openToolbox, type Toolbox } from "./qwen";
+import { chat, modelName, openToolbox, readerName, type Toolbox } from "./qwen";
 import {
   checkReading,
   isUnclear,
@@ -64,10 +64,11 @@ const possible = (list: EvaluatedOpening[]) =>
     .filter((item) => item.verdict !== "excluded" && item.fit.family !== "off")
     .sort((a, b) => b.priority - a.priority);
 
-export async function readOne(id: string): Promise<boolean> {
+export async function readOne(id: string, model: string): Promise<boolean> {
   const opening = getOpening(id);
   if (!opening?.description) return false;
   const reply = await chat({
+    model,
     messages: [
       {
         role: "system",
@@ -96,11 +97,22 @@ export async function readOne(id: string): Promise<boolean> {
   return Object.values(reading).some(Boolean);
 }
 
+/** When this model took over the reading. What another one read is read again. */
+export function readerSince(model: string): string {
+  const kept = readKv("qwen_reader", { model: modelName(), since: "" });
+  if (kept.model === model) return kept.since;
+  const since = nowIso();
+  writeKv("qwen_reader", { model, since });
+  return since;
+}
+
 async function readUnclear(state: QwenWork): Promise<void> {
+  const model = await readerName();
   const done = new Set(
     all(
-      "SELECT r.opening_id id FROM agent_readings r JOIN agent_openings o ON o.id=r.opening_id AND o.material=r.material WHERE r.tenant_id=?",
+      "SELECT r.opening_id id FROM agent_readings r JOIN agent_openings o ON o.id=r.opening_id AND o.material=r.material WHERE r.tenant_id=? AND r.at>=?",
       tenant(),
+      readerSince(model),
     ).map((row) => String(row.id)),
   );
   const open = possible(evaluateAll()).filter(
@@ -108,7 +120,7 @@ async function readUnclear(state: QwenWork): Promise<void> {
   );
   for (const { opening } of open.slice(0, READ_LIMIT)) {
     state.now = `Reading ${opening.title} at ${opening.employer}`;
-    if (await readOne(opening.id)) state.settled += 1;
+    if (await readOne(opening.id, model)) state.settled += 1;
     state.read += 1;
   }
 }
