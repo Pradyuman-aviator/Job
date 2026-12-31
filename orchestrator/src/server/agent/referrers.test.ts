@@ -216,3 +216,22 @@ describe("finding people to ask", () => {
     expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
       2,
     );
+  });
+});
+
+describe("the message and links", () => {
+  const opening = {
+    title: "Backend Intern",
+    employer: "Acme",
+    url: "https://jobs.example/acme/12345",
+  } as Opening;
+  const proof = {
+    id: "1",
+    group: "Ledger | Python",
+    text: "Built a ledger service in Python with 40 tests",
+    status: "confirmed",
+    skills: ["Python"],
+    domains: [],
+    linkStatus: "ok",
+  } as unknown as ProofItem;
+
