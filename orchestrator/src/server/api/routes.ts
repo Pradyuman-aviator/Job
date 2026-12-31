@@ -3,6 +3,7 @@
  */
 
 import { Router } from "express";
+import { agentRouter } from "./routes/agent";
 import { appStatusRouter } from "./routes/app-status";
 import { authRouter } from "./routes/auth";
 import { authSsoRouter } from "./routes/auth-sso";
@@ -30,6 +31,7 @@ import { workspacesRouter } from "./routes/workspaces";
 
 export const apiRouter = Router();
 
+apiRouter.use("/agent", agentRouter);
 apiRouter.use("/app", appStatusRouter);
 apiRouter.use("/billing", billingRouter);
 apiRouter.use("/jobs", jobsRouter);
