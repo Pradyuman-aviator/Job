@@ -414,7 +414,9 @@ describe("deadlines and email", () => {
     );
     expect(vague.openingId).toBeNull();
     expect(vague.candidates).toHaveLength(2);
-    expect(matchOpenings("Juspay assessment, DEV-BE04", jobs).openingId).toBe("DEV-BE04");
+    expect(matchOpenings("Juspay assessment, DEV-BE04", jobs).openingId).toBe(
+      "DEV-BE04",
+    );
   });
   it("sorts emails", () => {
     expect(readKind("Unfortunately we will not be moving forward")).toBe("rejection");
