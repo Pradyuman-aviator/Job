@@ -26,3 +26,30 @@ function Import({ open }: { open: boolean }) {
       { text: String(new FormData(form).get("text")) },
       { onSuccess: () => form.reset() },
     );
+  };
+  return (
+    <details open={open}>
+      <summary>Add your resume</summary>
+      <div className="ja-form">
+        <label>
+          Resume file (.tex, .txt or .md)
+          <input
+            type="file"
+            accept=".tex,.txt,.md"
+            onChange={(event) => void pick(event)}
+          />
+        </label>
+        <form className="ja-form" onSubmit={submit}>
+          <label>
+            Or paste the text of your PDF
+            <textarea name="text" required />
+          </label>
+          <div>
+            <button type="submit" className="main" disabled={add.isPending}>
+              Read resume
+            </button>
+          </div>
+        </form>
+      </div>
+    </details>
+  );
