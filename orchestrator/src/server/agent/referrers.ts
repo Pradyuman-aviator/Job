@@ -695,7 +695,7 @@ export function alumniLink(employer: string, college: string): string {
 }
 
 export function draftToStranger(
-  opening: Opening,
+  opening: Pick<Opening, "title" | "employer"> & { url: string | null },
   lead: ProofItem[],
   person: Pick<Referrer, "name" | "hook">,
 ): string {
