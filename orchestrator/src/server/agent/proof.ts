@@ -144,3 +144,15 @@ function parseText(text: string): ParsedResume {
       group = section;
       continue;
     }
+    if (/skill/i.test(section)) {
+      for (const skill of skillsIn(line)) listed.add(skill);
+      continue;
+    }
+    const bullet = line.match(/^[-•*–▪◦]\s*(.+)$/);
+    const previous = items.at(-1);
+    if (bullet)
+      items.push({
+        group: group || section,
+        text: bullet[1].trim(),
+        url: bullet[1].match(/https?:\/\/\S+/)?.[0] ?? null,
+      });
