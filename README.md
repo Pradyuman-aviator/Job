@@ -23,6 +23,10 @@ After that, open **Today**. It holds at most ten jobs, and the same job is not s
 - Reads public job feeds of about 140 employers (Greenhouse, Lever, Ashby and others). It also searches [Freehire](https://freehire.me), an open index of millions of jobs that is free for personal use, and keeps only recent internships and junior tech jobs. A source that fails is shown as failed, never as "no jobs".
 - Checks each job against your answers and quotes the sentence it used. If the posting does not say, the app says so.
 - Prepares an answer sheet, the proof to lead with and a message draft for jobs you choose to pursue.
+- Writes a cover letter from your resume only. A sentence your resume does not back up is taken out and listed under the letter with the reason. You can edit the result.
+- Warns when a job may be a ghost job: posted more than 90 days ago, or closed and posted again. The job stays in the list.
+- Filters by stated pay, a monthly stipend or yearly pay in rupees, and counts the jobs that state none.
+- Never shows a company again once you say so. You can undo this under **Sources and rules**.
 - Fills plain fields on Greenhouse, Lever and Ashby forms in a separate Chrome window.
 - For any company you type, or a job you choose to pursue, searches the web for up to ten people you do not know who may refer you. Each one comes with links to the public pages that tie them to the employer, and a message for you to edit and send.
 
