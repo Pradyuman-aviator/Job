@@ -65,3 +65,63 @@ export async function readFields(page: Page): Promise<FormField[]> {
             /[*✱]\s*$/.test(label ?? ""),
           type: node.type,
         };
+      }),
+  );
+  return fields
+    .map((field) => ({
+      ...field,
+      label: field.label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim(),
+    }))
+    .filter((field) => field.label && !PRIVATE.test(field.label));
+}
+
+const digits = (value: string) => value.replace(/\D/g, "");
+const same = (typed: string, saved: string) => {
+  const flat = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/^https?:\/\/(?:www\.)?|\/+$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  if (flat(typed) === flat(saved)) return true;
+  // Phone boxes often add a country code or spaces.
+  return (
+    digits(saved).length >= 10 &&
+    digits(typed).slice(-10) === digits(saved).slice(-10)
+  );
+};
+
+export function checkByRules(
+  fields: FormField[],
+  answers: SavedAnswer[],
+  employer: string,
+  location: string,
+  matches: Matches,
+): FormCheck["issues"] {
+  const issues: FormCheck["issues"] = [];
+  for (const { label, value, required } of fields) {
+    if (!value) {
+      if (required) issues.push({ label, problem: "Required and still empty" });
+      continue;
+    }
+    const read = readQuestion(label, employer, location, matches);
+    const saved = answers.find(
+      (item) => item.intent === read.intent && item.context === read.context,
+    );
+    if (!saved) continue;
+    const exact = [
+      "email",
+      "phone",
+      "first_name",
+      "last_name",
+      "github",
+      "linkedin",
+    ];
+    if (exact.includes(saved.intent) && !same(value, saved.value))
+      issues.push({
+        label,
+        problem: `Shows “${value}”. Your saved answer is “${saved.value}”`,
+      });
+    else if (saved.stale)
+      issues.push({ label, problem: "Your saved answer is old. Confirm it" });
+  }
