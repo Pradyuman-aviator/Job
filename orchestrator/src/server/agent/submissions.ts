@@ -14,3 +14,10 @@ import {
   tenant,
 } from "./store";
 
+const NEXT: Record<SubmissionState, SubmissionState[]> = {
+  preparing: ["submitted", "uncertain", "confirmed", "preparing"],
+  submitted: ["confirmed", "uncertain"],
+  uncertain: ["submitted", "confirmed"],
+  confirmed: [],
+};
+
