@@ -27,3 +27,10 @@ export const INTENTS: IntentDefinition[] = [
     "Month and year on your degree. Used to check batch rules.",
     "month",
   ),
+  def("degree", "Which degree are you doing?", "For example B.Tech.", "text"),
+  def(
+    "branch",
+    "What is your branch?",
+    "Your exact branch, for example Civil Engineering.",
+    "text",
+  ),
