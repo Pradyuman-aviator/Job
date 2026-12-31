@@ -85,3 +85,13 @@ export function readCoach(): CoachState {
         tenant(),
       )?.n ?? 0,
     );
+  return {
+    weekOf: week,
+    // Last week's plan is kept as a starting point, not as a failure.
+    plan: saved?.plan ?? null,
+    actions: [
+      {
+        label: "Applications sent",
+        done: countEvents("application", since),
+        goal: goals.applications,
+      },
