@@ -423,3 +423,12 @@ function location(
     post.description,
     /\b(?:must (?:be|reside|live|work)|only (?:open to|considering|accept\w*|hir\w+)|residents? of|located in|based in|authori[sz]ed to work in|eligible to work in)\b[^.\n]{0,60}\b(united states|u\.?s\.?a?\b|canada|united kingdom|uk|europe|eu\b|germany|australia|singapore|latam|brazil)/i,
   );
+  if (place === "elsewhere")
+    return check(
+      "location",
+      label,
+      "excluded",
+      `Listed for ${post.location}, not India.`,
+      {
+        excerpt: post.location,
+      },
