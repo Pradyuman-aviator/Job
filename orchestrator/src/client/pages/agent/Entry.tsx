@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./agent.css";
+import { Doodle } from "./parts";
 
 /** The first page anyone sees: the drawing on the left, one form on the right. */
 export function Entry({ children }: { children: ReactNode }) {
