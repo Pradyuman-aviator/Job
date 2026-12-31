@@ -452,7 +452,7 @@ export function buildSheet(
   matches: Record<string, string> = {},
 ): SheetRow[] {
   return questions.map((question) => {
-    const read = readQuestion(question.label, employer, location);
+    const read = readQuestion(question.label, employer, location, matches);
     const base = {
       question: question.label,
       required: question.required,
