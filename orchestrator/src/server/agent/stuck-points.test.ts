@@ -221,3 +221,10 @@ describe("the filled form", () => {
       {},
       ask,
     );
+    expect(result).toEqual({
+      fields: 1,
+      qwen: true,
+      issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
+    });
+  });
+
