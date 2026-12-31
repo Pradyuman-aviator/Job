@@ -446,3 +446,11 @@
 .ja-empty h2 {
   margin-bottom: 0.4rem;
 }
+.ja-empty .ja-actions {
+  margin-top: 1rem;
+}
+.ja-meter {
+  height: 0.6rem;
+  border: 1.5px solid var(--ink);
+  margin-top: 0.35rem;
+}
