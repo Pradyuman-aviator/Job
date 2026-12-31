@@ -23,6 +23,7 @@ export const FORM_HOSTS =
 export type FillReport = {
   filled: string[];
   left: Array<{ label: string; reason: string }>;
+  check?: FormCheck;
 };
 
 /** Only these answers are typed without a second look. */
