@@ -416,6 +416,8 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* Forms */
 .ja label {
   display: grid;
   gap: 0.3rem;
