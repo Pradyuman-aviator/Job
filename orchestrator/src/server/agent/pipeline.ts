@@ -214,3 +214,22 @@ export async function runQwenWork(): Promise<void> {
           .filter((question) => question.required)
           .map((question) => question.label),
       );
+    }
+    if (parts.search && !toolbox)
+      state.error =
+        "The web crawler is not installed, so no new sites were searched.";
+  } catch (error) {
+    state.error =
+      error instanceof Error ? error.message : "Qwen stopped early.";
+    logger.warn("Qwen work stopped", { error: sanitizeUnknown(error) });
+  } finally {
+    await toolbox?.close().catch(() => undefined);
+    work = null;
+    writeKv("qwen_work", {
+      ...state,
+      running: false,
+      now: null,
+      finishedAt: nowIso(),
+    });
+  }
+}
