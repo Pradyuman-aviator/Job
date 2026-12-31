@@ -101,3 +101,19 @@ export const materialOf = (raw: {
     )
     .digest("hex");
 
+function describeChange(
+  old: Row,
+  raw: RawOpening,
+  description: string,
+): string {
+  const parts: string[] = [];
+  if (flat(String(old.title)) !== flat(raw.title))
+    parts.push(`Title was “${old.title}”`);
+  if (flat(String(old.location)) !== flat(raw.location))
+    parts.push(`Location was ${old.location || "not stated"}`);
+  if ((old.deadline_at ?? null) !== raw.deadlineAt)
+    parts.push("Deadline changed");
+  if (flat(String(old.description)) !== flat(description))
+    parts.push("Description edited");
+  return parts.join(". ");
+}
