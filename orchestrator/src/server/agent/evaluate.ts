@@ -9,6 +9,7 @@ import type {
   QwenParts,
   RoleFit,
   RuleChange,
+  StatedPay,
 } from "@shared/agent-types";
 import { readFacts } from "./answers";
 import {
