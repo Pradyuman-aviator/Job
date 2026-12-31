@@ -47,7 +47,7 @@ export function ApplicationsPage() {
   const list = query.data;
   return (
     <>
-      <Head title="Applications">
+      <Head title="Applications" art="stamp">
         What you sent, and what still needs checking.
       </Head>
       {list.length === 0 ? (
