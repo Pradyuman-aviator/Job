@@ -133,3 +133,12 @@ describe("finding people to ask", () => {
       ask,
       notMe: "ravi",
     });
+    expect(people.map((item) => item.name)).toEqual(["Meena Example"]);
+  });
+
+  it("says what was not read instead of saying nobody works there", async () => {
+    const { people, notes } = await findReferrers(job, {
+      read: async () => {
+        throw new Error(
+          "GitHub allows a limited number of free reads an hour.",
+        );
