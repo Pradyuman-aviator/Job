@@ -324,3 +324,13 @@
   gap: 0.6rem;
   align-items: start;
 }
+.ja label.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.18rem;
+  accent-color: var(--ink);
+}
+.ja-form {
+  display: grid;
+  gap: 0.9rem;
+}
