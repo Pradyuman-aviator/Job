@@ -212,3 +212,15 @@ function degree(text: string, facts: Facts): EligibilityCheck {
       `Says "related field". Nothing here says whether ${facts.branch} counts.`,
       { excerpt: related.excerpt, resolveBy: "employer" },
     );
+  const strict = /\b(must|only|required|mandatory|strictly)\b/i.test(
+    cs.excerpt,
+  );
+  return check(
+    "degree",
+    label,
+    strict ? "excluded" : "conflict",
+    strict
+      ? `Requires a computer science branch. You study ${facts.branch}.`
+      : `Names computer science without saying other branches are refused.`,
+    { excerpt: cs.excerpt, resolveBy: strict ? "nobody" : "employer" },
+  );
