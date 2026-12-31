@@ -37,3 +37,12 @@ export function payRanges(
     const found = ranges.filter(
       (range): range is { low: number; high: number } => range !== null,
     );
+    return found.length === 0
+      ? []
+      : [
+          {
+            label,
+            low: inr(middle(found.map((range) => range.low))),
+            high: inr(middle(found.map((range) => range.high))),
+            jobs: found.length,
+          },
