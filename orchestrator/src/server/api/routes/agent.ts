@@ -253,3 +253,11 @@ agentRouter.post(
           found.employer,
           found.location,
         ),
+      ),
+    );
+  }),
+);
+agentRouter.get(
+  "/submissions",
+  asyncRoute(async (_req, res) => ok(res, listSubmissions())),
+);
