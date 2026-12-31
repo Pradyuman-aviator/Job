@@ -224,7 +224,7 @@ function AskQwen() {
               </ul>
               {run.answer.links.length > 0 ? (
                 <p className="small">
-                  Read from:{" "}
+                  Links it saw:{" "}
                   {run.answer.links.map((link) => (
                     <a
                       key={link}
@@ -238,6 +238,10 @@ function AskQwen() {
                   ))}
                 </p>
               ) : null}
+              <p className="small soft">
+                Qwen wrote this from public pages, which can be old or wrong.
+                Open the links before you rely on it.
+              </p>
               {run.answer.dropped ? (
                 <p className="small soft">
                   {plural(run.answer.dropped, "item")} left out because no page
