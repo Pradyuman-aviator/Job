@@ -95,7 +95,7 @@ export function draftIntro(
   return [
     `Hi${to ? ` ${to.split(" ")[0]}` : ""},`,
     `I am applying for ${opening.title} at ${opening.employer}${opening.requisitionId && opening.sourceId ? ` (job ${opening.requisitionId.slice(0, 12)})` : ""}.`,
-    ...claims,
+    ...claimLines(lead),
     to
       ? "Is this role still open for someone at my stage? I would value any advice before I apply."
       : "I can share the code and walk through how it works.",
