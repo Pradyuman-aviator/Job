@@ -67,3 +67,24 @@ export async function findTypst(root) {
       `https://github.com/typst/typst/releases/download/v${VERSION}/${asset}`,
       { signal: AbortSignal.timeout(180_000) },
     );
+    if (!response.ok) throw new Error(`the download said ${response.status}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (createHash("sha256").update(bytes).digest("hex") !== sha256)
+      throw new Error("the file is not the one Typst published");
+    mkdirSync(folder, { recursive: true });
+    const archive = join(folder, asset);
+    writeFileSync(archive, bytes);
+    // Windows has its own tar, which also opens zip files.
+    const tar =
+      process.platform === "win32"
+        ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
+        : "tar";
+    spawnSync(tar, ["-xf", asset], { cwd: folder, stdio: "inherit" });
+    rmSync(archive);
+    const path = inside();
+    if (path && works(path)) return path;
+    throw new Error("it did not start");
+  } catch (error) {
+    console.error(
+      `Typst is missing, so resume PDFs will not work yet: ${error.message}. Start the app again to retry.`,
+    );
