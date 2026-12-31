@@ -59,6 +59,24 @@ export function OpeningPage() {
           <div className="ja-sheet">
             <Facts item={item} />
             <GhostNote item={item} />
+            {hidden ? (
+              <p className="ja-note">
+                You hid {opening.employer}.{" "}
+                {opening.decision === "pursue"
+                  ? "This job stays because you are pursuing it."
+                  : "Its jobs are left out of your lists."}{" "}
+                <button
+                  type="button"
+                  className="plain"
+                  disabled={show.isPending}
+                  onClick={() =>
+                    show.mutate({ employer: opening.employer, hidden: false })
+                  }
+                >
+                  Show it again
+                </button>
+              </p>
+            ) : null}
             <div className="ja-foot">
               <Decide item={item} />
               <a
