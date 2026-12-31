@@ -442,3 +442,12 @@ agentRouter.get(
   "/sources",
   asyncRoute(async (_req, res) => ok(res, listSources())),
 );
+agentRouter.post(
+  "/sources",
+  asyncRoute(async (req, res) => {
+    const { url } = parse(
+      z.object({
+        url: z.string().trim().url("Paste the careers page link").max(2000),
+      }),
+      req,
+    );
