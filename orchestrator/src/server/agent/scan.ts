@@ -385,3 +385,12 @@ export async function scanAll(): Promise<void> {
           source: `${source.kind}:${source.token}`,
           error: sanitizeUnknown(error),
         });
+      }
+      status.done += 1;
+    });
+    expireOld();
+  } finally {
+    status.running = false;
+    status.finishedAt = nowIso();
+    writeKv("last_scan", status);
+  }
