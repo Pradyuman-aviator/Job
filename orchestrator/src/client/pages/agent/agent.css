@@ -444,13 +444,10 @@
   background: var(--sheet);
   color: var(--ink);
 }
-/* Typing in a box is normal, so it must not look like an error. */
-.ja input:not([type="checkbox"]):not([type="file"]):focus,
-.ja textarea:focus,
-.ja select:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 0;
-  border-color: var(--ink);
+.ja input:not([type="checkbox"]):not([type="file"]):is(:hover, :focus),
+.ja textarea:is(:hover, :focus),
+.ja select:is(:hover, :focus) {
+  border-image-source: var(--edge-chip);
 }
 .ja .ja-drop {
   position: relative;
