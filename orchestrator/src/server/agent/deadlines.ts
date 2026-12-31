@@ -68,3 +68,10 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
       text: relative[0],
       zone: "counted from when the email arrived",
     };
+  }
+  const month = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+  const clock = String.raw`(\d{1,2})(?::(\d{2}))?\s*(am|pm)?`;
+  const date = new RegExp(
+    String.raw`\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+${month}|${month}\s+(\d{1,2})(?:st|nd|rd|th)?)\b,?\s*(20\d\d)?`,
+    "gi",
+  );
