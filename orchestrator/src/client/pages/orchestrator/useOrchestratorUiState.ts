@@ -1,5 +1,3 @@
-import { useDemoInfo } from "@client/hooks/useDemoInfo";
-import { useKeyboardAvailability } from "@client/hooks/useKeyboardAvailability";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 
