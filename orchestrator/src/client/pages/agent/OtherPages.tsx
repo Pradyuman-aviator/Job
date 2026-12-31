@@ -741,3 +741,12 @@ export function SourcesPage() {
       </section>
     </>
   );
+}
+
+function RulesForm() {
+  const query = useAgent<AgentRules>("/rules");
+  const [draft, setDraft] = useState<Partial<AgentRules>>({});
+  const [change, setChange] = useState<RuleChange | null>(null);
+  const preview = useAct((body: Partial<AgentRules>) =>
+    send<RuleChange>("POST", "/rules/preview", body),
+  );
