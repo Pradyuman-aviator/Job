@@ -128,3 +128,14 @@ describe("postings the rules could not settle", () => {
       "excluded",
     );
   });
+});
+
+const saved = (intent: string, value: string): SavedAnswer => ({
+  intent,
+  context: "",
+  value,
+  unit: "text",
+  approvedAt: "2026-12-31",
+  expiresAt: null,
+  stale: false,
+});
