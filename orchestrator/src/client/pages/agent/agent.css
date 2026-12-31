@@ -766,7 +766,7 @@
   bottom: 0;
 }
 
-@media (max-width: 62rem) {
+@media (max-width: 68rem) {
   .ja-two {
     grid-template-columns: minmax(0, 1fr);
   }
