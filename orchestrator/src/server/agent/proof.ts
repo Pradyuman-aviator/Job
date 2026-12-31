@@ -19,3 +19,16 @@ import {
   writeKv,
 } from "./store";
 
+export type ParsedProof = { group: string; text: string; url: string | null };
+export type ParsedResume = { items: ParsedProof[]; listed: string[] };
+
+function readBraces(tex: string, from: number): [string, number] | null {
+  let at = from;
+  while (/\s/.test(tex[at] ?? "")) at += 1;
+  if (tex[at] !== "{") return null;
+  let depth = 0;
+  for (let i = at; i < tex.length; i += 1) {
+    if (tex[i] === "\\") {
+      i += 1;
+      continue;
+    }
