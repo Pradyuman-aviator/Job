@@ -129,3 +129,79 @@ export async function discoverEmployers(
       if (error instanceof Error && error.message.includes("404"))
         tried[key] = nowIso();
     }
+  });
+  writeKv("discovery_tried", tried);
+  writeKv("last_discovery", nowIso());
+  return { checked: batch.length, added };
+}
+
+export const prettify = (token: string) =>
+  token
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+type JsonLd = {
+  "@type"?: string | string[];
+  "@graph"?: JsonLd[];
+  title?: string;
+  description?: string;
+  datePosted?: string;
+  validThrough?: string;
+  identifier?: { value?: string | number } | string;
+  hiringOrganization?: { name?: string } | string;
+  jobLocationType?: string;
+  jobLocation?: JsonLdPlace | JsonLdPlace[];
+};
+type JsonLdPlace = {
+  address?: {
+    addressLocality?: string;
+    addressRegion?: string;
+    addressCountry?: string | { name?: string };
+  };
+};
+
+export function readJobPosting(html: string) {
+  for (const [, block] of html.matchAll(
+    /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(block);
+    } catch {
+      continue;
+    }
+    const nodes = (Array.isArray(parsed) ? parsed : [parsed]) as JsonLd[];
+    const job = nodes
+      .flatMap((node) => [node, ...(node["@graph"] ?? [])])
+      .find((node) => [node["@type"]].flat().includes("JobPosting"));
+    if (!job) continue;
+    const places = [job.jobLocation ?? []].flat().map(({ address }) => {
+      const country = address?.addressCountry;
+      return [
+        address?.addressLocality,
+        address?.addressRegion,
+        (typeof country === "string" ? country : country?.name)?.replace(
+          /^IN$/,
+          "India",
+        ),
+      ]
+        .filter(Boolean)
+        .join(", ");
+    });
+    if (job.jobLocationType === "TELECOMMUTE") places.push("Remote");
+    const organisation = job.hiringOrganization;
+    return {
+      title: htmlToText(job.title ?? ""),
+      employer:
+        (typeof organisation === "string"
+          ? organisation
+          : organisation?.name) ?? "",
+      location: places.filter(Boolean).join("; "),
+      description: htmlToText(job.description ?? ""),
+      postedAt: toIso(job.datePosted),
+      deadlineAt: toIso(job.validThrough),
+      requisitionId:
+        typeof job.identifier === "object"
+          ? String(job.identifier?.value ?? "") || null
+          : (job.identifier ?? null),
+    };
