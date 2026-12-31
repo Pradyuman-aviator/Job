@@ -324,8 +324,9 @@
   line-height: 1.2;
   color: var(--soft);
 }
-.ja-block dd {
-  font: 600 1rem / 1.25 var(--head);
+.ja-facts dd {
+  font-weight: 650;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .ja-body {
