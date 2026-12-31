@@ -217,6 +217,9 @@ export function Head({
   action,
 }: {
   title: string;
+  art?: Scene;
+  /** An employer to show beside the title. */
+  mark?: string;
   children?: ReactNode;
   action?: ReactNode;
 }) {
