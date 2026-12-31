@@ -84,3 +84,10 @@ export function normalizeTitle(value: string): string {
     .replace(/[^a-z0-9+#]+/g, " ")
     .trim();
 }
+
+export function sentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
