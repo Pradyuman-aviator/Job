@@ -43,7 +43,11 @@ const facts: Facts = {
   noc: null,
   bond: "no",
 };
-const post = (title: string, description: string, location = "Bengaluru, India") => ({
+const post = (
+  title: string,
+  description: string,
+  location = "Bengaluru, India",
+) => ({
   title,
   description,
   location,
