@@ -684,9 +684,11 @@
   font-weight: 650;
   width: fit-content;
   max-width: 100%;
-  padding: 0.5rem 1rem 0.5rem 0.8rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
+  padding: 0.55rem 1.2rem 0.55rem 1rem;
+  background: var(--sheet);
+  border: 1px solid transparent;
+  border-image: var(--edge-chip) 48 / 20px / 10px stretch;
+  border-radius: 0.8rem;
 }
 .ja details > summary:hover,
 .ja details[open] > summary {
