@@ -957,6 +957,7 @@ export function startReferrers(id: string): ReferrerSearch {
       result = await findReferrers(
         target,
         {
+          web: await searchIsOn(),
           read: readGitHub,
           toolbox,
           ask: chat,
