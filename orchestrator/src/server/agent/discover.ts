@@ -68,3 +68,12 @@ async function fromYc(): Promise<Board[]> {
         via: "Y Combinator, India",
       })),
     );
+}
+
+const isPromising = (raw: RawOpening) =>
+  isRelevant(raw) &&
+  readFamily(raw.title).family !== "off" &&
+  readLevel(raw.title) !== "senior" &&
+  (readPlace(raw.location) === "india" || readLevel(raw.title) === "early") &&
+  (readYears(raw.description ?? "")?.years ?? 0) <= 2;
+
