@@ -122,3 +122,17 @@ export function pendingQuestions(
         Number(SETUP_INTENTS.includes(a.intent)) ||
       b.affects.length - a.affects.length,
   );
+}
+
+export function buildToday(context: Context = readContext()): TodayBrief {
+  const day = dayInIndia();
+  const now = nowIso();
+  const list = evaluateAll(context);
+  const onRole = list.filter((item) => item.fit.family !== "off");
+  const possible = onRole.filter((item) => item.verdict !== "excluded");
+  const submissions = listSubmissions();
+  const sent = new Set(
+    submissions
+      .filter((item) => item.state !== "preparing")
+      .map((item) => item.openingId),
+  );
