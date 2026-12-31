@@ -176,7 +176,8 @@ export function evaluate(
         : `You know ${connections} people there`,
     );
   }
-  if (opening.repostOf) why.push("Posted again after closing");
+  const ghost = ghostSign(opening, context.now);
+  if (opening.repostOf) priority -= 6;
   if (verdict === "eligible") priority += 10;
   if (fit.family === "adjacent") why.push(fit.familyReason);
 
