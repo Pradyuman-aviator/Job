@@ -692,7 +692,7 @@
 }
 .ja details > summary:hover,
 .ja details[open] > summary {
-  background: #e1eae6;
+  background: var(--hover);
 }
 .ja details[open] > summary {
   margin-bottom: 0.9rem;
