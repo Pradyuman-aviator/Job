@@ -231,3 +231,14 @@ function saveNew(item: ParsedProof, origin: string, position: number): string {
     origin,
     position,
   });
+  return id;
+}
+
+export function addProof(group: string, text: string, url: string | null) {
+  const position =
+    Number(
+      get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
+        ?.n ?? 0,
+    ) + 1;
+  return saveNew({ group, text, url }, "Added by you", position);
+}
