@@ -266,11 +266,6 @@ export function PeoplePage() {
   );
   const [filter, setFilter] = useState("");
   if (!query.data) return <Loading query={query} />;
-  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) load.mutate(await file.text());
-    event.target.value = "";
-  };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
