@@ -191,6 +191,24 @@
 .ja-head p {
   margin-top: 0.5rem;
   color: var(--soft);
+  font-size: 1.05rem;
+}
+.ja-head .ja-actions {
+  margin-top: 1.1rem;
+}
+.ja-doodle,
+.ja-doodle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ja-head .ja-doodle {
+  flex: none;
+  width: auto;
+}
+.ja-head .ja-doodle img {
+  width: auto;
+  height: 11rem;
 }
 .ja-two {
   display: grid;
