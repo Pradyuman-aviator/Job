@@ -123,3 +123,11 @@
   color: var(--soft);
   font-size: 0.93rem;
 }
+.ja .ja-menu {
+  display: none;
+}
+
+.ja-main {
+  padding: 2.2rem clamp(1rem, 3vw, 3rem) 5rem;
+  min-width: 0;
+}
