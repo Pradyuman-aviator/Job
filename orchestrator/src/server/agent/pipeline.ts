@@ -37,3 +37,15 @@ export const getParts = (): QwenParts => ({
   check: true,
   ...readKv<Partial<QwenParts>>("qwen_parts", {}),
 });
+export const saveParts = (parts: QwenParts) => writeKv("qwen_parts", parts);
+
+const IDLE: QwenWork = {
+  running: false,
+  now: null,
+  finishedAt: null,
+  error: null,
+  read: 0,
+  settled: 0,
+  matched: 0,
+  employers: [],
+};
