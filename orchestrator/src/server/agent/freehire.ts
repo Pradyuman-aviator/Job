@@ -56,7 +56,7 @@ export type FreehireJob = {
   updated_at?: string | null;
   closed_at?: string | null;
 };
-type Page = { data: FreehireJob[]; meta?: { total?: number } };
+type Page = { data: FreehireJob[]; meta: { total: number } };
 
 /** The employer's words first, then what Freehire worked out about the place. */
 export function placeOf(job: FreehireJob): string {
@@ -138,9 +138,12 @@ export const freehire: Feed = {
     const found = new Map<string, FreehireJob>();
     for (const search of plan.searches)
       for (let page = 0; page < MOST_PAGES; page += 1) {
-        const { data } = await readPage(search, page * PAGE);
+        const { data, meta } = await readPage(search, page * PAGE);
         for (const job of data) found.set(job.public_slug, job);
-        if (data.length < PAGE) break;
+        // A page can come back a few jobs short, so only the total ends it.
+        if ((page + 1) * PAGE >= meta.total) break;
+        if (data.length === 0)
+          throw new Error("Freehire stopped before the end of its list");
       }
     return keepSuitable([...found.values()]);
   },
