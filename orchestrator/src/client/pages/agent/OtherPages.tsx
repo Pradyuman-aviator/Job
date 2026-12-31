@@ -12,7 +12,17 @@ import type {
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { send, useAct, useAgent } from "./api";
-import { ago, clock, day, Empty, Head, Loading, plural, until } from "./parts";
+import {
+  ago,
+  clock,
+  day,
+  Empty,
+  FilePick,
+  Head,
+  Loading,
+  plural,
+  until,
+} from "./parts";
 
 const read = (event: FormEvent<HTMLFormElement>) =>
   Object.fromEntries(
