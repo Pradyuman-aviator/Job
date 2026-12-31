@@ -255,3 +255,16 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
       const raw = (await feed.list(address.board.token)).find(
         (item) => item.jobId === address.jobId,
       );
+      if (raw) {
+        kind = address.board.kind;
+        applyUrl = raw.applyUrl;
+        read = {
+          ...raw,
+          employer: raw.employer ?? prettify(address.board.token),
+          description:
+            raw.description ??
+            (await feed.detail?.(address.board.token, address.jobId))
+              ?.description ??
+            "",
+          requisitionId: raw.jobId,
+        };
