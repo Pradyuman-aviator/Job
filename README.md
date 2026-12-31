@@ -32,7 +32,7 @@ Open **Referrals** and type a company, or choose **Find people to ask** on a job
 
 - **The web**, through [SearXNG](https://github.com/searxng/searxng), a search engine program that runs on your computer and needs no account. The first start downloads it in the background into `tools`. Only the company and the role are sent to the public search engines. They sometimes refuse; the app then says so. Set `WEB_SEARCH=off` to go without it.
 - **GitHub's public API**, without an account: the employer's own organisation, its recent commits and its public members. A commit alone is not enough, because anyone can send code to a public project. The person's profile or public membership must name the employer.
-- **The employer's team page and blog**, through WebCrawler. The local model copies names from the page, and the app drops any name that is not really there.
+- **The employer's team page and blog**, through WebCrawler. The search and the page reading both need WebCrawler, set up below. The local model copies names from the page, and the app drops any name that is not really there.
 
 It does not read LinkedIn. It gives you search links that open in your own browser, including one for your college's alumni at that employer. Email addresses and phone numbers are not collected.
 
