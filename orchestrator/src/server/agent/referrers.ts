@@ -640,3 +640,17 @@ export async function findReferrers(
     notMe?: string;
     siteOf?: (employer: string) => Promise<string>;
   },
+  onStep: (now: string) => void = () => undefined,
+): Promise<{ people: Found[]; notes: string[] }> {
+  const notes: string[] = [];
+  const people: Found[] = [];
+  const github: { people: Found[]; site: string } = { people: [], site: "" };
+  const reason = (error: unknown) =>
+    error instanceof Error ? error.message : "It could not be read.";
+  onStep("Reading the employer's public GitHub");
+  try {
+    const note = await peopleOnGitHub(job, tools.read, tools.notMe, github);
+    if (note) notes.push(note);
+  } catch (error) {
+    notes.push(`GitHub was not read to the end. ${reason(error)}`);
+  }
