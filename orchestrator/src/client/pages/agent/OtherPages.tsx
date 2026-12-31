@@ -626,3 +626,12 @@ export function SourcesPage() {
     (url: string) => send<{ added: number }>("POST", "/sources", { url }),
     (result) => `Now watching. ${plural(result.added, "opening")} found.`,
   );
+  const discover = useAct(
+    () => send<{ checked: number; added: number }>("POST", "/sources/discover"),
+    (result) =>
+      `${plural(result.checked, "employer")} looked at, ${result.added} added`,
+  );
+  const scan = useAct(
+    (id: string) => send("POST", `/sources/${id}/scan`),
+    "Checked",
+  );
