@@ -566,3 +566,21 @@ export function alumniLink(employer: string, college: string): string {
     ? `https://www.linkedin.com/school/${school}/people/?${new URLSearchParams({ keywords: employer })}`
     : search(`${employer} ${college}`);
 }
+
+export function draftToStranger(
+  opening: Opening,
+  lead: ProofItem[],
+  person: Pick<Referrer, "name" | "hook">,
+): string {
+  // A single word may be a username, and nobody is greeted by one.
+  const first = /^\p{L}[\p{L}'’.-]+ \p{L}/u.test(person.name)
+    ? ` ${person.name.split(" ")[0]}`
+    : "";
+  return [
+    `Hi${first},`,
+    `We have not met. I found you through ${person.hook}. I am applying for ${opening.title} at ${opening.employer}.`,
+    ...claimLines(lead),
+    "If this looks like a fit, would you be open to referring me, or telling me who to ask? If not, no problem at all.",
+    `The job: ${opening.url}`,
+  ].join("\n\n");
+}
