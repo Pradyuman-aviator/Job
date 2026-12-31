@@ -220,3 +220,12 @@ export type ManualInput = {
   location?: string;
   description?: string;
 };
+export type ManualResult =
+  | { status: "added" | "known"; id: string }
+  | {
+      status: "needs_text";
+      reason: string;
+      title: string;
+      employer: string;
+      location: string;
+    };
