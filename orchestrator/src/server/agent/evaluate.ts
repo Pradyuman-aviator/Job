@@ -82,7 +82,13 @@ export function readContext(rules = getRules()): Context {
     rules,
     proof,
     listed,
-    stamp,
+    answersStamp: stampOf([facts, rules]),
+    proofStamp: stampOf([
+      listed,
+      proof
+        .filter((item) => item.status === "confirmed")
+        .map((item) => [item.id, item.skills, item.domains]),
+    ]),
     now: Date.now(),
     people,
     readings,
