@@ -50,3 +50,13 @@ export function readJobAddress(raw: string): JobAddress {
     if (url.searchParams.get("for"))
       return make("greenhouse", url.searchParams.get("for") as string, id);
   }
+  if (/^jobs(\.eu)?\.lever\.co$/.test(host) && parts[0])
+    return make("lever", parts[0], parts[1] ?? null);
+  if (host === "jobs.ashbyhq.com" && parts[0])
+    return make("ashby", decodeURIComponent(parts[0]), parts[1] ?? null);
+  if (/^(jobs|careers)\.smartrecruiters\.com$/.test(host) && parts[0])
+    return make(
+      "smartrecruiters",
+      parts[0],
+      parts[1]?.match(/^\d+/)?.[0] ?? null,
+    );
