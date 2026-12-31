@@ -217,3 +217,13 @@ export function InboxPage() {
                   onClick={() =>
                     change.mutate({ id: mail.id, body: { done: !mail.done } })
                   }
+                >
+                  {mail.done ? "Mark as open" : "Mark as handled"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
