@@ -57,3 +57,15 @@ describe("Qwen and the web crawler", () => {
     expect(result.answer.jobs).toEqual([job]);
     expect(JSON.stringify(sent[1].messages)).toContain('"role":"tool"');
   });
+
+  it("drops invented jobs, links and employers", () => {
+    const checked = checkAnswer(
+      {
+        answer: "",
+        jobs: [
+          { ...job, employer: "Google" },
+          { ...job, title: "Chief Engineer" },
+          { ...job, url: "https://jobs.example.com/acme/12" },
+        ],
+        links: ["https://made-up.example.com/x"],
+      },
