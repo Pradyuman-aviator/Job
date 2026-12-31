@@ -329,7 +329,7 @@ describe("the filled form", () => {
       throw new Error("not running");
     };
     const result = await checkForm(
-      [field("Email", "other@example.com")],
+      [field("Email", "other@example.com"), field("Why us?", "I like maps")],
       answers,
       job,
       {},
