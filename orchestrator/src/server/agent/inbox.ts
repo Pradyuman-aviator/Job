@@ -152,3 +152,10 @@ export function listInbox(): InboxItem[] {
           id,
           tenant(),
         );
+        return found
+          ? [
+              {
+                id: String(found.id),
+                title: String(found.title),
+                location: String(found.location),
+              },
