@@ -699,7 +699,7 @@
 }
 .ja details.small > summary {
   padding: 0.35rem 0;
-  border: 0;
+  border-image: none;
   background: none;
   text-decoration: underline;
   text-underline-offset: 0.2em;
