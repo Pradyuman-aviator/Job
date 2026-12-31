@@ -183,3 +183,12 @@ export function applyReading(
           "asks for a computer science branch.",
           degree.quote,
         );
+    }
+    if (item.key === "experience" && years && item.state === "missing")
+      return settle(
+        years.years <= maxYears,
+        years.years === 0
+          ? "open to freshers."
+          : `asks for ${years.years}+ years. Your rule allows up to ${maxYears}.`,
+        years.quote,
+      );
