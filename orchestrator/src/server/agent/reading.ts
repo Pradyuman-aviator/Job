@@ -8,7 +8,8 @@ import type { Facts } from "./eligibility";
 import { wasSeen } from "./qwen";
 
 export type Reading = {
-  batch: { quote: string; from: number; to: number } | null;
+  /** A missing end is open: "by 2028" has no start, "2027 or later" no end. */
+  batch: { quote: string; from: number | null; to: number | null } | null;
   degree: { quote: string; anyBranch: boolean } | null;
   years: { quote: string; years: number } | null;
   place: { quote: string; india: boolean } | null;
@@ -59,10 +60,10 @@ export type RawReading = {
 export const readingTask = (title: string, description: string) =>
   `Read this job posting and answer four questions about who may apply.
 Copy each quote word for word from the posting. Use an empty quote, null or "not_stated" when the posting does not say it.
-1. batch: which graduation years may apply?
-2. degree: is any branch allowed, or only computer science?
-3. years: what is the lowest number of years of work experience asked for? Freshers welcome means 0.
-4. place: may someone living in India do this job?
+1. batch: which graduation years may apply? For one year, give it twice. For "2028 or earlier" leave the start null. For "2027 or later" leave the end null. Start dates and internship dates are not graduation years.
+2. degree: "any_branch" when any degree, no degree, or engineering in general is accepted. "computer_science_only" when only computer science and close or related technical fields are. Otherwise "not_stated".
+3. years: what is the lowest number of years of work experience asked for? Freshers or new graduates welcome means 0. Ignore years that are only preferred.
+4. place: may someone living in India do this job? "yes" when it names India or work from anywhere, "no" when it asks for another country only.
 
 Title: ${title}
 Posting:
@@ -74,8 +75,10 @@ const ELSEWHERE =
   /united states|\bu\.?s\.?a?\b|canada|united kingdom|\buk\b|europe|\beu\b|\bemea\b|germany|france|australia|singapore|japan|latin america|latam|brazil|americas?/i;
 const STUDY =
   /degree|branch|discipline|stream|\bfield|major|engineer|student|graduat|bachelor|b\.?\s?tech|background/i;
+const EARLIER = /\bby\b|before|earlier|no later|until|up to/i;
+const LATER = /later|after|onwards?|at least|beyond|\bfrom\b/i;
 const OPEN_STUDY =
-  /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b/i;
+  /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b|(?<!(?:computer|science|software|data|network|and|&) )\bengineering\b/i;
 
 /** Keeps a point only when its quote is in the posting and supports it. */
 export function checkReading(raw: RawReading, posting: string): Reading {
@@ -83,20 +86,25 @@ export function checkReading(raw: RawReading, posting: string): Reading {
     quote.trim().length >= 6 && wasSeen(posting, quote);
   const says = (quote: string, value: number) =>
     new RegExp(`(?<!\\d)${value}(?!\\d)`).test(quote);
-  const from = raw.batch_from ?? raw.batch_to;
-  const to = raw.batch_to ?? raw.batch_from;
+  // "2027/28" names 2028 too.
+  const saysYear = (quote: string, year: number) =>
+    says(quote, year) ||
+    new RegExp(`20\\d\\d\\s?[/–-]\\s?${year % 100}(?!\\d)`).test(quote);
   const years = raw.years_minimum;
   const { batch_quote, degree_quote, years_quote, place_quote } = raw;
+  // One year alone means that year, unless the words leave an end open.
+  const from =
+    raw.batch_from ?? (EARLIER.test(batch_quote) ? null : raw.batch_to);
+  const to = raw.batch_to ?? (LATER.test(batch_quote) ? null : raw.batch_from);
+  const named = [from, to].filter((year) => year !== null);
   return {
     batch:
-      from !== null &&
-      to !== null &&
-      from <= to &&
-      from >= 2020 &&
-      to <= 2039 &&
+      named.length > 0 &&
+      named.every(
+        (year) => year >= 2020 && year <= 2039 && saysYear(batch_quote, year),
+      ) &&
+      (from ?? 0) <= (to ?? 9999) &&
       quoted(batch_quote) &&
-      says(batch_quote, from) &&
-      says(batch_quote, to) &&
       /graduat|batch|class of|pass|degree|stud/i.test(batch_quote)
         ? { quote: batch_quote, from, to }
         : null,
@@ -158,7 +166,12 @@ export function applyReading(
     });
     const { batch, degree, years, place } = reading;
     if (item.key === "gradBatch" && batch) {
-      const said = [...new Set([batch.from, batch.to])].join(" to ");
+      const said =
+        batch.from === null
+          ? `${batch.to} or earlier`
+          : batch.to === null
+            ? `${batch.from} or later`
+            : [...new Set([batch.from, batch.to])].join(" to ");
       if (!facts.gradMonth)
         return {
           ...item,
@@ -169,7 +182,7 @@ export function applyReading(
         };
       const mine = Number(facts.gradMonth.slice(0, 4));
       return settle(
-        mine >= batch.from && mine <= batch.to,
+        mine >= (batch.from ?? 0) && mine <= (batch.to ?? 9999),
         `asks for ${said} graduates. You graduate in ${mine}.`,
         batch.quote,
       );
