@@ -169,7 +169,7 @@ export const App: React.FC = () => {
           >
             <div ref={nodeRef}>
               {isAgentPath(location.pathname) ? (
-                <AgentRoutes />
+                <AgentRoutes location={location} />
               ) : (
                 <Routes location={location}>
                   {/* Backwards-compatibility redirects */}
