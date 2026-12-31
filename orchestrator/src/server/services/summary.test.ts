@@ -382,7 +382,11 @@ describe("generateTailoring", () => {
     });
 
     const result = await generateTailoring("Build APIs", {
-      basics: { name: "Test User", label: "Engineer" },
+      basics: {
+        name: "Test User",
+        label: "Engineer",
+        summary: "Backend work in TypeScript",
+      },
     });
 
     expect(result).toEqual({
