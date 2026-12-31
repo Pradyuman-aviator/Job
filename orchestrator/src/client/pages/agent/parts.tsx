@@ -50,3 +50,11 @@ export const clock = (value: string) =>
     minute: "2-digit",
     timeZone: "Asia/Kolkata",
   });
+
+export const STATE: Record<CheckState, string> = {
+  satisfied: "Meets it",
+  preference: "For you to weigh",
+  missing: "Not known",
+  conflict: "Unclear",
+  excluded: "Does not meet it",
+};
