@@ -410,11 +410,7 @@
   background: none;
   padding-inline: 0.5rem;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.ja button[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
+  text-underline-offset: 0.22em;
 }
 .ja button:disabled {
   opacity: 0.55;
