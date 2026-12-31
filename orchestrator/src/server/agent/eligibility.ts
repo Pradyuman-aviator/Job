@@ -12,3 +12,19 @@ import type {
 } from "@shared/agent-types";
 import { excerptAt } from "./text";
 
+export type Facts = {
+  /** YYYY-MM */ gradMonth: string | null;
+  degree: string | null;
+  branch: string | null;
+  cgpa: number | null;
+  cgpaScale: number | null;
+  backlogs: number | null;
+  availableFrom: string | null;
+  fullTime: string | null;
+  cities: string[];
+  relocate: string | null;
+  stipendMin: number | null;
+  ctcMin: number | null;
+  noc: string | null;
+  bond: string | null;
+};
