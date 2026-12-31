@@ -54,12 +54,6 @@ export function readJobAddress(raw: string): JobAddress {
     return make("lever", parts[0], parts[1] ?? null);
   if (host === "jobs.ashbyhq.com" && parts[0])
     return make("ashby", decodeURIComponent(parts[0]), parts[1] ?? null);
-  if (/^(jobs|careers)\.smartrecruiters\.com$/.test(host) && parts[0])
-    return make(
-      "smartrecruiters",
-      parts[0],
-      parts[1]?.match(/^\d+/)?.[0] ?? null,
-    );
   if (host === "amazon.jobs") {
     const id = url.pathname.match(/\/jobs\/(\d+)/)?.[1];
     if (id)
