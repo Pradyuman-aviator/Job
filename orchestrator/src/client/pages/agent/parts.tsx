@@ -462,6 +462,7 @@ export function OpeningCard({ item }: { item: EvaluatedOpening }) {
       ) : null}
       <div className="ja-foot">
         <Decide item={item} />
+        <HideCompany employer={opening.employer} />
         <span className="push soft small">
           Next: {item.nextAction[0].toLowerCase() + item.nextAction.slice(1)}
         </span>
