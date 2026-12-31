@@ -123,3 +123,15 @@ export function evaluate(
     const left = Math.ceil(
       (Date.parse(opening.deadlineAt) - context.now) / DAY,
     );
+    if (left >= 0 && left <= 5) {
+      priority += 10;
+      why.push(left <= 1 ? "Closes within a day" : `Closes in ${left} days`);
+    }
+  }
+  if (connections > 0) {
+    priority += 10;
+    why.push(
+      connections === 1
+        ? "You know 1 person there"
+        : `You know ${connections} people there`,
+    );
