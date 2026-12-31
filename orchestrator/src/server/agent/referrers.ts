@@ -128,3 +128,10 @@ async function findOrg(employer: string, read: Read): Promise<Org | null> {
     const org = await read<Org>(`/orgs/${login}`).catch(missing);
     if (org && isEmployersOrg(org, employer)) return org;
   }
+  const { items } = await read<{ items: Array<{ login: string }> }>(
+    `/search/users?q=${encodeURIComponent(`${employer} type:org`)}&per_page=3`,
+  );
+  for (const { login } of items) {
+    const org = await read<Org>(`/orgs/${login}`).catch(missing);
+    if (org && isEmployersOrg(org, employer)) return org;
+  }
