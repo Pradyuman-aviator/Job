@@ -132,7 +132,9 @@ export async function fillPage(
     else if (info.tag === "SELECT" || info.combo) skip(`Choose ${saved.value}`);
     else {
       await field.fill(saved.value);
-      report.filled.push(info.label);
+      report.filled.push(
+        read.guessed ? `${info.label} (matched by Qwen)` : info.label,
+      );
     }
   }
   if (choices > 0)
