@@ -121,3 +121,12 @@ export function insert(table: string, row: Row): void {
     ...names.map((name) => row[name]),
   );
 }
+
+export function patch(table: string, id: string, row: Row): void {
+  const names = Object.keys(row);
+  run(
+    `UPDATE ${table} SET ${names.map((name) => `${name}=?`).join(",")} WHERE id=? AND tenant_id=?`,
+    ...names.map((name) => row[name]),
+    id,
+    tenant(),
+  );
