@@ -147,3 +147,35 @@ export function OpeningsPage() {
       </div>
     </>
   );
+}
+
+function Row({ item }: { item: EvaluatedOpening }) {
+  const { opening } = item;
+  const excluded = item.checks.find((check) => check.state === "excluded");
+  return (
+    <li className="ja-item">
+      <div>
+        <h3>
+          <Link to={`/openings/${opening.id}`}>{opening.title}</Link>
+        </h3>
+        <p className="small">
+          {opening.employer}, {opening.location || "place not stated"}
+        </p>
+        <p className="small soft">
+          {excluded ? excluded.detail : (item.why[0] ?? item.nextAction)}
+        </p>
+      </div>
+      <div className="small" style={{ textAlign: "right" }}>
+        <span className="ja-state">{BAND[item.fit.band]}</span>
+        <br />
+        <span className="soft">
+          {opening.state === "closed"
+            ? `Closed ${day(opening.closedAt)}`
+            : opening.postedAt
+              ? `Posted ${day(opening.postedAt)}`
+              : `Seen ${day(opening.firstSeenAt)}`}
+        </span>
+      </div>
+    </li>
+  );
+}
