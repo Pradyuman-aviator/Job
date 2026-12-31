@@ -871,6 +871,9 @@ export async function findReferrers(
     ask: Chat;
     notMe?: string;
     siteOf?: (employer: string) => Promise<string>;
+    /** Is the search engine on this computer running? */
+    web?: boolean;
+    wait?: number;
   },
   onStep: (now: string) => void = () => undefined,
 ): Promise<{ people: Found[]; notes: string[] }> {
