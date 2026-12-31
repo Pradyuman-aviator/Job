@@ -102,3 +102,12 @@ const hostOf = (link: string | null) => {
   } catch {
     return "";
   }
+};
+
+/** A login that only looks like the employer's name may belong to anybody. */
+export function isEmployersOrg(org: Org, employer: string): boolean {
+  const key = normalizeName(employer).replace(/ /g, "");
+  if (!key) return false;
+  const named = [org.name ?? "", org.login].some(
+    (name) => normalizeName(name).replace(/ /g, "") === key,
+  );
