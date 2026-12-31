@@ -1,24 +1,24 @@
 import type { ProofItem } from "@shared/agent-types";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { send, useAct, useAgent } from "./api";
-import { Empty, Head, Loading, plural } from "./parts";
+import { Empty, FilePick, Head, Loading, plural } from "./parts";
+import { readResumeFile } from "./resume-file";
 
 type Data = { items: ProofItem[]; listed: string[] };
 
-function Import({ open }: { open: boolean }) {
-  const add = useAct(
-    (body: { text: string; name?: string }) =>
-      send<{ added: number; listed: number }>("POST", "/proof/import", body),
-    (result) =>
-      result.added > 0
-        ? `${plural(result.added, "line")} added. Check each one.`
-        : "Nothing new was found in that file",
+function Import() {
+  const said = (result: { added: number }) =>
+    result.added > 0
+      ? `${plural(result.added, "line")} added. Check each one.`
+      : "Nothing new was found in that resume";
+  const save = (body: { text: string; name?: string }) =>
+    send<{ added: number; listed: number }>("POST", "/proof/import", body);
+  const add = useAct(save, said);
+  const addFile = useAct(
+    async (file: File) =>
+      save({ text: await readResumeFile(file), name: file.name }),
+    said,
   );
-  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) add.mutate({ text: await file.text(), name: file.name });
-    event.target.value = "";
-  };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -28,30 +28,29 @@ function Import({ open }: { open: boolean }) {
     );
   };
   return (
-    <details open={open}>
-      <summary>Add your resume</summary>
-      <div className="ja-form">
-        <label>
-          Resume file (.tex, .txt or .md)
-          <input
-            type="file"
-            accept=".tex,.txt,.md"
-            onChange={(event) => void pick(event)}
-          />
-        </label>
+    <div className="ja-form">
+      <FilePick
+        title="Choose your resume"
+        hint="or drop it here. PDF, .tex, .txt or .md. It stays on this computer."
+        accept=".pdf,.tex,.txt,.md"
+        busy={addFile.isPending ? `Reading ${addFile.variables.name}` : null}
+        onFile={(file) => addFile.mutate(file)}
+      />
+      <details className="small">
+        <summary>Paste the text instead</summary>
         <form className="ja-form" onSubmit={submit}>
           <label>
-            Or paste the text of your PDF
+            Text of your resume
             <textarea name="text" required />
           </label>
           <div>
-            <button type="submit" className="main" disabled={add.isPending}>
-              Read resume
+            <button type="submit" disabled={add.isPending}>
+              Read pasted text
             </button>
           </div>
         </form>
-      </div>
-    </details>
+      </details>
+    </div>
   );
 }
 
@@ -97,12 +96,15 @@ export function ProofPage() {
           : "The app writes only what is confirmed here."}
       </Head>
       {items.length === 0 ? (
-        <Empty art="stamp" title="Nothing to vouch for yet">
-          Add your resume. Each line becomes one piece of proof that you
-          confirm, edit or block.
+        <Empty art="stamp" title="Start with your resume" action={<Import />}>
+          Each line becomes one piece of proof that you confirm, edit or block.
         </Empty>
-      ) : null}
-      <Import open={items.length === 0} />
+      ) : (
+        <details>
+          <summary>Add another resume</summary>
+          <Import />
+        </details>
+      )}
       {groups.map((group) => {
         const list = items.filter((item) => item.group === group);
         const open = list.filter((item) => item.status === "unconfirmed");

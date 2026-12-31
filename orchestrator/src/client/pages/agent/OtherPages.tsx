@@ -9,10 +9,20 @@ import type {
   RuleChange,
   Submission,
 } from "@shared/agent-types";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { send, useAct, useAgent } from "./api";
-import { ago, clock, day, Empty, Head, Loading, plural, until } from "./parts";
+import {
+  ago,
+  clock,
+  day,
+  Empty,
+  FilePick,
+  Head,
+  Loading,
+  plural,
+  until,
+} from "./parts";
 
 const read = (event: FormEvent<HTMLFormElement>) =>
   Object.fromEntries(
@@ -236,8 +246,10 @@ export function InboxPage() {
 export function PeoplePage() {
   const query = useAgent<Contact[]>("/people");
   const load = useAct(
-    (text: string) =>
-      send<{ added: number; rows: number }>("POST", "/people/import", { text }),
+    async (file: File) =>
+      send<{ added: number; rows: number }>("POST", "/people/import", {
+        text: await file.text(),
+      }),
     (result) => `${plural(result.added, "person", "people")} added`,
   );
   const add = useAct(
@@ -254,11 +266,6 @@ export function PeoplePage() {
   );
   const [filter, setFilter] = useState("");
   if (!query.data) return <Loading query={query} />;
-  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) load.mutate(await file.text());
-    event.target.value = "";
-  };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -281,19 +288,13 @@ export function PeoplePage() {
       <details open={query.data.length === 0}>
         <summary>Add people</summary>
         <div className="ja-form">
-          <label>
-            Connections.csv from LinkedIn
-            <input
-              type="file"
-              accept=".csv"
-              onChange={(event) => void pick(event)}
-            />
-            <span className="small soft">
-              In LinkedIn, open Settings, Data privacy, Get a copy of your data,
-              and choose Connections. Email addresses in the file are not
-              stored.
-            </span>
-          </label>
+          <FilePick
+            title="Choose Connections.csv"
+            hint="or drop it here. In LinkedIn, open Settings, Data privacy, Get a copy of your data, and choose Connections. Email addresses in the file are not stored."
+            accept=".csv"
+            busy={load.isPending ? "Reading your connections" : null}
+            onFile={(file) => load.mutate(file)}
+          />
           <form className="ja-row" onSubmit={submit}>
             <label>
               Name
@@ -640,6 +641,8 @@ export function SourcesPage() {
   const state = useAct((input: { id: string; state: string }) =>
     send("PATCH", `/sources/${input.id}`, { state: input.state }),
   );
+  const [find, setFind] = useState("");
+  const [everyone, setEveryone] = useState(false);
   if (!query.data) return <Loading query={query} />;
   const troubled = (source: AgentSource) =>
     ["failed", "suspicious"].includes(source.health);
@@ -647,6 +650,13 @@ export function SourcesPage() {
     (a, b) =>
       Number(troubled(b)) - Number(troubled(a)) || b.openings - a.openings,
   );
+  const words = find.trim().toLowerCase();
+  const named = list.filter((source) =>
+    source.label.toLowerCase().includes(words),
+  );
+  // Employers with a problem come first and are never folded away.
+  const FIRST = Math.max(12, list.filter(troubled).length);
+  const shown = everyone || words ? named : named.slice(0, FIRST);
   return (
     <>
       <Head
@@ -692,8 +702,17 @@ export function SourcesPage() {
             Watch
           </button>
         </form>
-        <ul className="ja-list">
-          {list.map((source) => (
+        <label style={{ maxWidth: "24rem", margin: "1rem 0" }}>
+          Find one of your {plural(list.length, "employer")}
+          <input
+            type="search"
+            value={find}
+            onChange={(event) => setFind(event.target.value)}
+          />
+        </label>
+        {shown.length === 0 ? <p>No employer by that name.</p> : null}
+        <ul className="ja-list" hidden={shown.length === 0}>
+          {shown.map((source) => (
             <li key={source.id} className="ja-item">
               <div>
                 <h3>{source.label}</h3>
@@ -741,6 +760,15 @@ export function SourcesPage() {
             </li>
           ))}
         </ul>
+        {!words && list.length > FIRST ? (
+          <button
+            type="button"
+            style={{ marginTop: "1rem" }}
+            onClick={() => setEveryone(!everyone)}
+          >
+            {everyone ? "Show fewer" : `Show all ${list.length} employers`}
+          </button>
+        ) : null}
       </section>
     </>
   );

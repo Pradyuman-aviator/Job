@@ -4,7 +4,7 @@ import type {
   FitBand,
   TodayBrief,
 } from "@shared/agent-types";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { send, useAct, useAgent } from "./api";
 
@@ -319,5 +319,58 @@ export function OpeningCard({ item }: { item: EvaluatedOpening }) {
         </span>
       </div>
     </article>
+  );
+}
+
+/** A file box that looks like one. Click it, use the keyboard, or drop a file. */
+export function FilePick({
+  title,
+  hint,
+  accept,
+  busy,
+  onFile,
+}: {
+  title: string;
+  hint: string;
+  accept: string;
+  /** What is happening now, while a file is being read. */
+  busy?: string | null;
+  onFile: (file: File) => void;
+}) {
+  const [over, setOver] = useState(false);
+  const id = useId();
+  return (
+    <label
+      className={`ja-drop${over ? " over" : ""}`}
+      aria-busy={Boolean(busy)}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setOver(false);
+        const file = event.dataTransfer.files[0];
+        if (file && !busy) onFile(file);
+      }}
+    >
+      <input
+        type="file"
+        accept={accept}
+        disabled={Boolean(busy)}
+        aria-label={title}
+        aria-describedby={id}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) onFile(file);
+        }}
+      />
+      <span className="btn main" aria-hidden="true">
+        {title}
+      </span>
+      <output id={id}>{busy ?? (over ? "Let go to add it" : hint)}</output>
+    </label>
   );
 }
