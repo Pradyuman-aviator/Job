@@ -303,3 +303,12 @@ describe("reading outside text", () => {
     ]);
     expect(resume.listed.sort()).toEqual(["Docker", "Java", "Python"]);
   });
+  it("reads job data embedded in a page", () => {
+    const job = readJobPosting(
+      `<script type="application/ld+json">{"@type":"JobPosting","title":"SDE Intern","hiringOrganization":{"name":"Acme"},"jobLocation":{"address":{"addressLocality":"Pune","addressCountry":"IN"}},"description":"<p>Hi</p>"}</script>`,
+    );
+    expect(job).toMatchObject({ title: "SDE Intern", employer: "Acme", location: "Pune, India", description: "Hi" });
+  });
+  it("strips scripts from job text", () => {
+    expect(htmlToText("&lt;p&gt;Hello&lt;/p&gt;&lt;script&gt;bad()&lt;/script&gt;")).toBe("Hello");
+  });
