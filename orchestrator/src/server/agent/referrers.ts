@@ -715,6 +715,13 @@ export function draftToStranger(
 /* One search at a time, for a job or a company you chose */
 
 type Saved = { at: string; people: Found[]; notes: string[] };
+type Company = { id: string; employer: string; title: string };
+type Target = Job & {
+  id: string;
+  url: string | null;
+  lead: ProofItem[];
+  words: string[];
+};
 const keyOf = (id: string) => `referrers:${id}`;
 let running: { id: string; now: string } | null = null;
 
