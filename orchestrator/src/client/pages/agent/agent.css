@@ -681,7 +681,7 @@
 /* A section you can open looks like something you can press. */
 .ja details > summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 650;
   width: fit-content;
   max-width: 100%;
   padding: 0.5rem 1rem 0.5rem 0.8rem;
