@@ -2,6 +2,7 @@
 
 import * as jobsRepo from "@server/repositories/jobs";
 import type {
+  EvaluatedOpening,
   FormQuestion,
   Opening,
   Packet,
@@ -12,7 +13,7 @@ import { checkClaims } from "./claims";
 import { evaluateOne } from "./evaluate";
 import { feedFor } from "./feeds";
 import { listMatches, matchQuestions } from "./matching";
-import { listContacts } from "./people";
+import { listKnown } from "./people";
 import { listedSkills, listProof } from "./proof";
 import { getOpening, getSource } from "./scan";
 import { patch } from "./store";
@@ -76,12 +77,8 @@ function shortClaim(text: string): string {
 const VERB =
   /^(built|fixed|added|authored|created|designed|wrote|led|made|shipped|replaced|broke|generated|deployed|developed|implemented|hardened|improved)\b/i;
 
-export function draftIntro(
-  opening: Opening,
-  lead: ProofItem[],
-  to: string | null,
-): string {
-  const claims = lead
+export const claimLines = (lead: ProofItem[]): string[] =>
+  lead
     .filter((item) => VERB.test(item.text))
     .slice(0, 2)
     .map((item) => {
@@ -89,15 +86,55 @@ export function draftIntro(
       const claim = lower(shortClaim(item.text));
       return `For ${where}, I ${claim}.`;
     });
+
+export function draftIntro(
+  opening: Opening,
+  lead: ProofItem[],
+  to: string | null,
+): string {
   return [
     `Hi${to ? ` ${to.split(" ")[0]}` : ""},`,
     `I am applying for ${opening.title} at ${opening.employer}${opening.requisitionId && opening.sourceId ? ` (job ${opening.requisitionId.slice(0, 12)})` : ""}.`,
-    ...claims,
+    ...claimLines(lead),
     to
       ? "Is this role still open for someone at my stage? I would value any advice before I apply."
       : "I can share the code and walk through how it works.",
   ].join("\n\n");
 }
+
+/** How well a proof item answers this job. */
+function ranker(result: EvaluatedOpening) {
+  const need = new Set(result.fit.skills.map((item) => item.skill));
+  return (item: ProofItem) =>
+    item.skills.filter((skill) => need.has(skill)).length * 2 +
+    item.domains.filter((domain) => result.fit.domains.includes(domain))
+      .length *
+      3 +
+    (item.sourceUrl && item.linkStatus !== "broken" ? 1 : 0);
+}
+
+/** Your strongest confirmed proof for one job. */
+export function leadProof(id: string): ProofItem[] {
+  const result = evaluateOne(id);
+  if (!result) return [];
+  const rank = ranker(result);
+  return listProof()
+    .filter((item) => item.status === "confirmed")
+    .map((item) => ({ item, score: rank(item) }))
+    .filter(({ score }) => score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ item }) => item);
+}
+
+/** Words that name the job. A number in them is not a claim about you. */
+export const jobWords = (opening: Opening): string[] =>
+  [
+    opening.url,
+    opening.title,
+    opening.employer,
+    opening.requisitionId?.slice(0, 12) ?? "",
+  ].filter(Boolean);
 
 export async function buildPacket(id: string): Promise<Packet | null> {
   const opening = getOpening(id);
@@ -107,25 +144,15 @@ export async function buildPacket(id: string): Promise<Packet | null> {
   const confirmed = proof.filter((item) => item.status === "confirmed");
   const byId = new Map(confirmed.map((item) => [item.id, item]));
   const need = new Set(result.fit.skills.map((item) => item.skill));
-  const rank = (item: ProofItem) =>
-    item.skills.filter((skill) => need.has(skill)).length * 2 +
-    item.domains.filter((domain) => result.fit.domains.includes(domain))
-      .length *
-      3 +
-    (item.sourceUrl && item.linkStatus !== "broken" ? 1 : 0);
-  const lead = confirmed
-    .map((item) => ({ item, score: rank(item) }))
-    .filter(({ score }) => score >= 2)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
-    .map(({ item }) => item);
+  const rank = ranker(result);
+  const lead = leadProof(id);
 
   const { questions, source } = await readQuestions(opening);
   // Seconds the first time, remembered after. Without Qwen the row stays yours.
   await matchQuestions(questions.map((item) => item.label)).catch(
     () => undefined,
   );
-  const contact = listContacts(opening.employer)[0] ?? null;
+  const contact = listKnown(opening.employer)[0] ?? null;
   const text = draftIntro(opening, lead, contact?.name ?? null);
   const evidence = result.fit.skills
     .map((item) => ({
@@ -187,16 +214,7 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     sheetSource: source,
     intro: {
       text,
-      findings: checkClaims(
-        text,
-        proof,
-        listed,
-        [
-          opening.title,
-          opening.employer,
-          opening.requisitionId?.slice(0, 12) ?? "",
-        ].filter(Boolean),
-      ),
+      findings: checkClaims(text, proof, listed, jobWords(opening)),
       to: contact?.name ?? null,
     },
     interview: interviewQuestions(evidence, lead),

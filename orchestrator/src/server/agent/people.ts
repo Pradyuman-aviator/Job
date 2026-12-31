@@ -44,6 +44,9 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
+/** Marks people the referral search found. They are not people you know. */
+export const STRANGER = "Found for a referral";
+
 const toContact = (row: Row): Contact => ({
   id: String(row.id),
   name: String(row.name),
@@ -131,6 +134,10 @@ export function listContacts(employer?: string): Contact[] {
       );
   return rows.map(toContact);
 }
+
+/** People there whom you really know. */
+export const listKnown = (employer: string) =>
+  listContacts(employer).filter((item) => item.relation !== STRANGER);
 
 /** One follow-up is suggested after a first message, then none. */
 export function markMessaged(id: string): void {
