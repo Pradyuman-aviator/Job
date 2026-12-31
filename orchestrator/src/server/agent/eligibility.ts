@@ -125,3 +125,66 @@ export function readBatches(text: string): {
         : null;
     return { years: [...new Set(years)].sort(), excerpt: hit.excerpt, open };
   }
+  return { years: [], excerpt: null, open: null };
+}
+
+function gradBatch(text: string, facts: Facts): EligibilityCheck {
+  const label = "Graduation batch";
+  const batch = readBatches(text);
+  if (batch.years.length === 0)
+    return check("gradBatch", label, "missing", "The posting names no batch.", {
+      resolveBy: "employer",
+    });
+  const said =
+    batch.years.length > 2
+      ? `${batch.years[0]} to ${batch.years.at(-1)}`
+      : batch.years.join(" or ");
+  const wanted = `Asks for ${said}${batch.open === "after" ? " or later" : batch.open === "before" ? " or earlier" : ""} graduates.`;
+  if (!facts.gradMonth)
+    return check("gradBatch", label, "missing", wanted, {
+      excerpt: batch.excerpt,
+      resolveBy: "you",
+      needsAnswer: "grad_month",
+    });
+  const mine = Number(facts.gradMonth.slice(0, 4));
+  const ok =
+    batch.years.includes(mine) ||
+    (batch.open === "after" && mine >= batch.years[0]) ||
+    (batch.open === "before" && mine <= (batch.years.at(-1) as number));
+  return check(
+    "gradBatch",
+    label,
+    ok ? "satisfied" : "excluded",
+    `${wanted} You graduate in ${mine}.`,
+    { excerpt: batch.excerpt },
+  );
+}
+
+function degree(text: string, facts: Facts): EligibilityCheck {
+  const label = "Degree and branch";
+  const any = find(
+    text,
+    /\b(any (?:branch|discipline|stream|degree|engineering)|all branches|equivalent (?:practical |work )?experience|no degree|regardless of (?:degree|branch))\b[^.\n]{0,60}/i,
+  );
+  const cs = find(
+    text,
+    /\b(?:computer science|computer engineering|software engineering|information technology|CSE?\/?IT|\bCSE\b)\b[^.\n]{0,140}/i,
+  );
+  const related = find(
+    text,
+    /\b(?:or|and)\s+(?:an?\s+)?(?:\w+\s+)?(?:related|similar|relevant|equivalent|quantitative|technical)\s*(?:technical |engineering |quantitative |stem )?(?:field|discipline|degree|branch|major|subject|stream)s?\b/i,
+  );
+  if (any)
+    return check(
+      "degree",
+      label,
+      "satisfied",
+      "Open beyond a computer science degree.",
+      {
+        excerpt: any.excerpt,
+      },
+    );
+  if (!cs)
+    return check("degree", label, "missing", "The posting names no branch.", {
+      resolveBy: "employer",
+    });
