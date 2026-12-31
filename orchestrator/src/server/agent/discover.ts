@@ -229,3 +229,14 @@ export type ManualResult =
       employer: string;
       location: string;
     };
+
+export async function addLink(input: ManualInput): Promise<ManualResult> {
+  const address = readJobAddress(input.url);
+  const known = get(
+    "SELECT opening_id id FROM agent_aliases WHERE tenant_id=? AND url=? UNION SELECT id FROM agent_openings WHERE tenant_id=? AND (key=? OR url=?)",
+    tenant(),
+    address.url,
+    tenant(),
+    address.key,
+    address.url,
+  );
