@@ -37,3 +37,12 @@ export function checkAnswer(raw: QwenAnswer, seen: string): QwenAnswer {
       employer: wasSeen(seen, job.employer) ? job.employer : "",
       location: wasSeen(seen, job.location) ? job.location : "",
     });
+  }
+  const links = (raw.links ?? []).filter((link) => linkWasSeen(seen, link));
+  const dropped =
+    (raw.jobs ?? []).length -
+    jobs.length +
+    (raw.links ?? []).length -
+    links.length;
+  return { answer: String(raw.answer ?? ""), jobs, links, dropped };
+}
