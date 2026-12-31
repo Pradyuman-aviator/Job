@@ -304,6 +304,8 @@ export async function addLink(
   } catch (error) {
     reason = error instanceof Error ? error.message : reason;
   }
+  if (!read.description && crawler)
+    read = { ...read, ...(await readWithCrawler(crawler, address.url)) };
   const title = input.title || read.title || "";
   const employer = input.employer || read.employer || "";
   const location = input.location || read.location || "";
