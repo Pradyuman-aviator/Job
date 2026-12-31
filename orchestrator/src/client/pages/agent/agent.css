@@ -596,9 +596,11 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.ja-state.satisfied,
-.ja-state.ready,
-.ja-state.ok {
+.ja-state:is(.satisfied, .ready, .ok, .excluded, .failed, .missing, .conflict) {
+  padding-left: 1.6rem;
+  background: left center / 1.25rem no-repeat;
+}
+.ja-state:is(.satisfied, .ready, .ok) {
   color: var(--ok);
 }
 .ja-state.missing,
