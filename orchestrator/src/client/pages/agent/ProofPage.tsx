@@ -19,11 +19,6 @@ function Import() {
       save({ text: await readResumeFile(file), name: file.name }),
     said,
   );
-  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) add.mutate({ text: await file.text(), name: file.name });
-    event.target.value = "";
-  };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
