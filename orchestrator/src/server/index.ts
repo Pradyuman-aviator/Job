@@ -64,7 +64,7 @@ async function startServer() {
   const HOST = process.env.HOST?.trim() || "127.0.0.1";
 
   // Start server
-  const server = app.listen(PORT, async () => {
+  const server = app.listen(PORT, HOST, async () => {
     console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║
