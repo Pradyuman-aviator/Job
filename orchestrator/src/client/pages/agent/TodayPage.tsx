@@ -30,6 +30,7 @@ function useReviewTimer(active: boolean) {
 const SETUP_QUESTIONS = 7;
 
 function Setup({ brief }: { brief: TodayBrief }) {
+  const left = Math.max(0, SETUP_QUESTIONS - brief.setup.answers);
   const steps = [
     {
       done: brief.setup.proof > 0,
