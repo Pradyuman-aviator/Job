@@ -564,3 +564,11 @@ export function readPay(text: string): {
         `stipend[^.\\n₹]{0,40}${money}(?!\\s*(?:lpa|per annum|\\/\\s*year))`,
         "i",
       ),
+    );
+  const yearly =
+    find(
+      text,
+      new RegExp(
+        `${money}\\s*(?:lpa|per annum|p\\.?a\\.?\\b|(?:\\/|per|a)\\s*(?:year|yr|annum))`,
+        "i",
+      ),
