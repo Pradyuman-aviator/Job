@@ -69,3 +69,10 @@ export const INTENTS: IntentDefinition[] = [
     "inr_per_month",
     120,
   ),
+  def(
+    "ctc_min",
+    "Lowest yearly CTC you would accept?",
+    "Rupees per year, for full-time roles.",
+    "inr_per_year",
+    120,
+  ),
