@@ -46,3 +46,10 @@ export function payRanges(
             high: inr(middle(found.map((range) => range.high))),
             jobs: found.length,
           },
+        ];
+  };
+  return [
+    ...row(
+      "Monthly stipend",
+      pay.map((item) => item.stipend),
+    ),
