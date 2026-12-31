@@ -145,7 +145,12 @@ agentRouter.post(
 agentRouter.get(
   "/qwen",
   asyncRoute(async (_req, res) =>
-    ok(res, { parts: getParts(), work: qwenWork(), model: modelName() }),
+    ok(res, {
+      parts: getParts(),
+      work: qwenWork(),
+      model: modelName(),
+      reader: await readerName(),
+    }),
   ),
 );
 agentRouter.put(
