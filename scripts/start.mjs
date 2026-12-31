@@ -10,3 +10,12 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const app = join(root, "orchestrator");
+const port = process.env.PORT || "3001";
+const url = `http://localhost:${port}`;
+const major = Number(process.versions.node.split(".")[0]);
+if (major !== 22) {
+  console.error(`This app needs Node 22. You have ${process.version}.`);
+  process.exit(1);
+}
