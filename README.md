@@ -20,7 +20,7 @@ After that, open **Today**. It holds at most ten jobs, and the same job is not s
 
 ## What it does
 
-- Reads public job feeds of about 140 employers (Greenhouse, Lever, Ashby and others). A source that fails is shown as failed, never as "no jobs".
+- Reads public job feeds of about 140 employers (Greenhouse, Lever, Ashby and others). It also searches [Freehire](https://freehire.me), an open index of millions of jobs that is free for personal use, and keeps only recent internships and junior tech jobs. A source that fails is shown as failed, never as "no jobs".
 - Checks each job against your answers and quotes the sentence it used. If the posting does not say, the app says so.
 - Prepares an answer sheet, the proof to lead with and a message draft for jobs you choose to pursue.
 - Fills plain fields on Greenhouse, Lever and Ashby forms in a separate Chrome window.
