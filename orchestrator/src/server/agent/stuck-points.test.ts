@@ -1,0 +1,245 @@
+// @vitest-environment node
+import type { SavedAnswer } from "@shared/agent-types";
+import { describe, expect, it, vi } from "vitest";
+import { buildSheet, readQuestion } from "./answers";
+import { checkEligibility, type Facts, verdictOf } from "./eligibility";
+import { checkForm, type FormField } from "./form-check";
+import { isSafeMatch } from "./matching";
+import type { Chat } from "./qwen";
+import {
+  applyReading,
+  checkReading,
+  isUnclear,
+  type RawReading,
+} from "./reading";
+import { DEFAULT_RULES } from "./store";
+
+vi.mock("@server/db/index", () => ({ db: {} }));
+
+const facts: Facts = {
+  gradMonth: "2028-05",
+  degree: "B.Tech",
+  branch: "Civil Engineering",
+  cgpa: 8.1,
+  cgpaScale: 10,
+  backlogs: 0,
+  availableFrom: null,
+  fullTime: null,
+  cities: ["Bengaluru"],
+  relocate: "yes",
+  stipendMin: null,
+  ctcMin: null,
+  noc: null,
+  bond: null,
+};
+const nothing: RawReading = {
+  batch_quote: "",
+  batch_from: null,
+  batch_to: null,
+  degree_quote: "",
+  degree_rule: "not_stated",
+  years_quote: "",
+  years_minimum: null,
+  place_quote: "",
+  india_allowed: "not_stated",
+};
+const POSTING =
+  "We welcome students of every engineering background. You should be finishing college in 2028. Zero experience is fine. This remote role is for people in Canada.";
+const post = {
+  title: "Backend Intern",
+  location: "Remote",
+  description: POSTING,
+};
+
+describe("postings the rules could not settle", () => {
+  it("keeps a point only when its quote is there and supports it", () => {
+    const good = checkReading(
+      {
+        ...nothing,
+        degree_quote: "students of every engineering background",
+        degree_rule: "any_branch",
+        place_quote: "This remote role is for people in Canada",
+        india_allowed: "no",
+      },
+      POSTING,
+    );
+    expect(good.degree?.anyBranch).toBe(true);
+    expect(good.place?.india).toBe(false);
+    const invented = checkReading(
+      {
+        ...nothing,
+        batch_quote: "Open to the 2028 batch",
+        batch_from: 2028,
+        batch_to: 2028,
+        years_quote: "Zero experience is fine",
+        years_minimum: 3,
+        place_quote: "This remote role is for people in Canada",
+        india_allowed: "yes",
+      },
+      POSTING,
+    );
+    expect(invented).toEqual({
+      batch: null,
+      degree: null,
+      years: null,
+      place: null,
+    });
+  });
+
+  it("settles an open check and never hides a job", () => {
+    const checks = checkEligibility(post, facts, DEFAULT_RULES);
+    expect(isUnclear(checks)).toBe(true);
+    const after = applyReading(
+      checks,
+      {
+        batch: { quote: "finishing college in 2027", from: 2027, to: 2027 },
+        degree: { quote: "every engineering background", anyBranch: true },
+        years: null,
+        place: { quote: "people in Canada", india: false },
+      },
+      facts,
+      1,
+    );
+    const by = (key: string) => after.find((item) => item.key === key);
+    expect(by("degree")?.state).toBe("satisfied");
+    expect(by("location")?.state).toBe("conflict");
+    expect(by("gradBatch")?.state).toBe("conflict");
+    expect(verdictOf(after)).toBe("check");
+  });
+
+  it("does not overrule an answer the rules found", () => {
+    const strict = checkEligibility(
+      { ...post, description: "Only 2026 graduates may apply." },
+      facts,
+      DEFAULT_RULES,
+    );
+    const after = applyReading(
+      strict,
+      {
+        batch: { quote: "x", from: 2028, to: 2028 },
+        degree: null,
+        years: null,
+        place: null,
+      },
+      facts,
+      1,
+    );
+    expect(after.find((item) => item.key === "gradBatch")?.state).toBe(
+      "excluded",
+    );
+  });
+});
+
+const saved = (intent: string, value: string): SavedAnswer => ({
+  intent,
+  context: "",
+  value,
+  unit: "text",
+  approvedAt: "2026-12-31",
+  expiresAt: null,
+  stale: false,
+});
+
+describe("oddly worded form questions", () => {
+  it("refuses matches that cannot be right", () => {
+    expect(isSafeMatch("Emergency contact phone", "phone")).toBe(false);
+    expect(isSafeMatch("Yearly pay you want", "expected_stipend")).toBe(false);
+    expect(isSafeMatch("Why do you want this job?", "heard_from")).toBe(false);
+    expect(isSafeMatch("Best number to reach you", "phone")).toBe(true);
+  });
+
+  it("uses a match, says who made it, and keeps fixed patterns first", () => {
+    const label = "Best number to reach you *";
+    const matches = { "Best number to reach you": "phone", Email: "phone" };
+    expect(readQuestion(label, "", "").intent).toBeNull();
+    expect(readQuestion(label, "", "", matches)).toMatchObject({
+      intent: "phone",
+      guessed: true,
+    });
+    expect(readQuestion("Email", "", "", matches).intent).toBe("email");
+    expect(readQuestion("Gender", "", "", { Gender: "phone" }).personal).toBe(
+      true,
+    );
+    const [row] = buildSheet(
+      [{ label, required: true, type: "text" }],
+      "Acme",
+      "Pune",
+      [saved("phone", "9876543210")],
+      matches,
+    );
+    expect(row.note).toContain("Qwen matched this");
+  });
+});
+
+describe("the filled form", () => {
+  const field = (
+    label: string,
+    value: string,
+    required = false,
+  ): FormField => ({
+    label,
+    value,
+    required,
+    type: "text",
+  });
+  const job = { title: "Intern", employer: "Acme", location: "Pune" };
+  const answers = [
+    saved("email", "me@example.com"),
+    saved("phone", "9876543210"),
+  ];
+
+  it("finds wrong and empty fields without any model", async () => {
+    const result = await checkForm(
+      [
+        field("Email", "me@exmaple.com"),
+        field("Phone", "+91 98765 43210"),
+        field("City", "", true),
+      ],
+      answers,
+      job,
+      {},
+      null,
+    );
+    expect(result.qwen).toBe(false);
+    expect(result.issues.map((item) => item.label)).toEqual(["Email", "City"]);
+  });
+
+  it("adds what Qwen notices and ignores fields that do not exist", async () => {
+    const ask: Chat = async () => ({
+      role: "assistant",
+      content: JSON.stringify({
+        problems: [
+          { field: 1, problem: "Names Globex, not Acme" },
+          { field: 9, problem: "Nothing" },
+        ],
+      }),
+    });
+    const result = await checkForm(
+      [field("Why us?", "I admire Globex")],
+      answers,
+      job,
+      {},
+      ask,
+    );
+    expect(result).toEqual({
+      fields: 1,
+      qwen: true,
+      issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
+    });
+  });
+
+  it("still reports the rule checks when Qwen is off", async () => {
+    const ask: Chat = async () => {
+      throw new Error("not running");
+    };
+    const result = await checkForm(
+      [field("Email", "other@example.com")],
+      answers,
+      job,
+      {},
+      ask,
+    );
+    expect(result.qwen).toBe(false);
+    expect(result.issues).toHaveLength(1);
+  });
+});
