@@ -87,3 +87,22 @@ export function readLinkedInHit(
       source: { label: "LinkedIn profile", url },
       score: (hires ? 9 : 4) + need(role),
     };
+  }
+  if (link.pathname.startsWith("/posts/")) {
+    const by = tidy(hit.title).match(/^(.{3,60}?)(?: on LinkedIn|['’]s Post)/);
+    const name = by?.[1] ?? "";
+    const said = `${tidy(hit.title)} ${hit.snippet}`;
+    if (
+      !isPerson(name) ||
+      !REFERS.test(said) ||
+      !new RegExp(`\\b${words(employer)}\\b`, "i").test(said)
+    )
+      return null;
+    return {
+      name,
+      about: "",
+      why: `Posted about hiring or referrals at ${employer}. The post may be old, so check its date and where they work`,
+      hook: `your LinkedIn post about ${employer}`,
+      source: { label: "Their LinkedIn post", url },
+      score: 7 + need(said),
+    };
