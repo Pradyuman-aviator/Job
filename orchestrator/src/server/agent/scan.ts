@@ -161,3 +161,21 @@ export async function recordScan(
       // Without the text the job stays "not read" and is retried next time.
       failed.add(keyOf(raw));
     }
+  });
+
+  let added = 0;
+  let changed = 0;
+  let closed = 0;
+  const seen = new Set<string>();
+  inTransaction(() => {
+    for (const raw of kept) {
+      const key = keyOf(raw);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const old =
+        known.get(key) ??
+        get(
+          "SELECT * FROM agent_openings WHERE tenant_id=? AND key=?",
+          tenant(),
+          key,
+        );
