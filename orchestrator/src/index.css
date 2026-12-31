@@ -143,6 +143,55 @@
   --shadow-2xl: 0 6px 0 rgb(42 37 64 / 0.16);
 }
 
+/* The old pages use pale tints as text, which only read on a dark page. */
+:root:not(.dark) {
+  --color-amber-50: #5e3200;
+  --color-amber-100: #6b3a00;
+  --color-amber-200: #7a4300;
+  --color-amber-300: #8a4b00;
+  --color-amber-400: #945200;
+  --color-yellow-200: #6b4a00;
+  --color-yellow-300: #755200;
+  --color-yellow-400: #7f5900;
+  --color-orange-200: #7f3300;
+  --color-orange-300: #8f3c00;
+  --color-orange-400: #9d4300;
+  --color-emerald-100: #0f4d2c;
+  --color-emerald-200: #135a34;
+  --color-emerald-300: #17673c;
+  --color-emerald-400: #1a7043;
+  --color-green-200: #135a2a;
+  --color-green-300: #176730;
+  --color-green-400: #1b7237;
+  --color-teal-300: #0c6660;
+  --color-teal-400: #0e6f68;
+  --color-cyan-300: #0b5f75;
+  --color-cyan-400: #0d6880;
+  --color-sky-200: #0b4f7a;
+  --color-sky-300: #0c5a8a;
+  --color-sky-400: #0e649a;
+  --color-blue-200: #1d448c;
+  --color-blue-300: #214f9f;
+  --color-blue-400: #2558b0;
+  --color-indigo-300: #3d3f9f;
+  --color-indigo-400: #4547b0;
+  --color-violet-300: #57389c;
+  --color-violet-400: #6040ab;
+  --color-purple-300: #65348f;
+  --color-purple-400: #703a9e;
+  --color-fuchsia-300: #86287f;
+  --color-pink-300: #94265c;
+  --color-pink-400: #a12a65;
+  --color-rose-100: #6f1024;
+  --color-rose-200: #80142b;
+  --color-rose-300: #931a33;
+  --color-rose-400: #a31e3a;
+  --color-red-200: #801a13;
+  --color-red-300: #941f17;
+  --color-red-400: #a6251b;
+}
+
+/* Night is the same drawing in chalk on a board. */
 .dark {
   --background: #20201e;
   --foreground: oklch(0.8074 0.0142 93.0137);
