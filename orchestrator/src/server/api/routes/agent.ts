@@ -62,3 +62,63 @@ import { getJobOpsAppConfig } from "@server/config/app-mode";
 import { type Request, Router } from "express";
 import { z } from "zod";
 
+export const agentRouter = Router();
+
+// Personal answers and contacts belong on this laptop, not on a shared host.
+agentRouter.use((_req, _res, next) =>
+  next(getJobOpsAppConfig().appMode === "hosted" ? notFound() : undefined),
+);
+
+function parse<T>(
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  req: Request,
+): T {
+  const result = schema.safeParse(req.body ?? {});
+  if (!result.success)
+    throw badRequest(
+      result.error.issues[0]?.message ?? "Check the form",
+      result.error.issues,
+    );
+  return result.data;
+}
+/** Messages thrown by the agent are written for the user, so show them. */
+async function attempt<T>(work: () => T | Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    throw badRequest(
+      error instanceof Error ? error.message : "That did not work",
+    );
+  }
+}
+const text = (max: number) => z.string().trim().min(1).max(max);
+const opening = (id: string) => {
+  const found = getOpening(id);
+  if (!found) throw notFound("This job is not on this laptop");
+  return found;
+};
+const param = (req: Request, name = "id") => String(req.params[name]);
+
+agentRouter.get(
+  "/today",
+  asyncRoute(async (_req, res) => ok(res, buildToday())),
+);
+agentRouter.post(
+  "/review-minute",
+  asyncRoute(async (_req, res) => {
+    logEvent("review_minute", null);
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/scan",
+  asyncRoute(async (_req, res) => ok(res, scanStatus())),
+);
+agentRouter.post(
+  "/scan",
+  asyncRoute(async (_req, res) => {
+    void runScan(false);
+    ok(res, scanStatus(), 202);
+  }),
+);
