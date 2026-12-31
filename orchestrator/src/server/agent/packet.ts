@@ -134,3 +134,10 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     }))
     .sort((a, b) => Number(b.required) - Number(a.required));
 
+  const resumeEdits: Packet["resumeEdits"] = [];
+  const groups = [...new Set(lead.map((item) => item.group))];
+  if (groups[0])
+    resumeEdits.push({
+      change: `Put ${plainGroup(groups[0])} first`,
+      because: `It covers ${lead[0].skills.filter((skill) => need.has(skill)).join(", ") || lead[0].domains.join(", ")}, which this posting asks for.`,
+    });
