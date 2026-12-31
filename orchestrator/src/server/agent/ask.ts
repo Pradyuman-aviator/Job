@@ -60,3 +60,46 @@ export async function answerQuestion(
     onStep,
     ask,
   });
+  return {
+    answer: checkAnswer(result.answer, result.seen),
+    steps: result.steps,
+  };
+}
+
+let current: QwenRun | null = null;
+export const lastQuestion = () => current;
+
+/** One question at a time: the graphics card holds one model. */
+export function startQuestion(question: string): QwenRun {
+  if (current?.state === "working")
+    throw new Error("Qwen is still working on the last question.");
+  const mine: QwenRun = {
+    question,
+    state: "working",
+    steps: [],
+    answer: null,
+    error: null,
+    web: false,
+  };
+  current = mine;
+  void (async () => {
+    let toolbox: Toolbox | null = null;
+    try {
+      toolbox = await openToolbox();
+      mine.web = toolbox !== null;
+      const result = await answerQuestion(question, toolbox, (steps) => {
+        mine.steps = steps;
+      });
+      mine.steps = result.steps;
+      mine.answer = result.answer;
+      mine.state = "done";
+    } catch (error) {
+      mine.error =
+        error instanceof Error ? error.message : "Qwen could not finish.";
+      mine.state = "failed";
+    } finally {
+      await toolbox?.close().catch(() => undefined);
+    }
+  })();
+  return mine;
+}
