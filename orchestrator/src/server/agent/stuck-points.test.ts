@@ -156,3 +156,14 @@ describe("oddly worded form questions", () => {
       intent: "phone",
       guessed: true,
     });
+    expect(readQuestion("Email", "", "", matches).intent).toBe("email");
+    expect(readQuestion("Gender", "", "", { Gender: "phone" }).personal).toBe(
+      true,
+    );
+    const [row] = buildSheet(
+      [{ label, required: true, type: "text" }],
+      "Acme",
+      "Pune",
+      [saved("phone", "9876543210")],
+      matches,
+    );
