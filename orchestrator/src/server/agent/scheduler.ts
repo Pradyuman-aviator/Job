@@ -34,6 +34,8 @@ export async function runScan(withDiscovery: boolean): Promise<void> {
     await scanAll();
     pullFromJobOps();
     if (withDiscovery) await discoverEmployers();
+    // Runs on its own: the list is ready without waiting for a model.
+    void runQwenWork();
   } catch (error) {
     logger.error("Job Agent scan failed", { error: sanitizeUnknown(error) });
   } finally {
