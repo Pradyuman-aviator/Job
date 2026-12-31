@@ -85,7 +85,13 @@ export async function openCrawler(
 ): Promise<Toolbox> {
   const client = new Client({ name: "job-agent", version: "1.0.0" });
   await client.connect(
-    new StdioClientTransport({ command, args, cwd, stderr: "ignore" }),
+    new StdioClientTransport({
+      command,
+      args,
+      cwd,
+      stderr: "ignore",
+      env: { ...getDefaultEnvironment(), WEBCRAWLER_TOOLS: "core" },
+    }),
   );
   const { tools } = await client.listTools();
   return {
