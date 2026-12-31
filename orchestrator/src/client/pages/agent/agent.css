@@ -391,9 +391,19 @@
   color: var(--on-colour);
   border-image: var(--edge-yellow) 48 fill / 20px / 10px stretch;
 }
-.ja button.main:hover,
-.ja .btn.main:hover {
-  background: #24505f;
+.ja button[aria-pressed="true"],
+.ja-nav li a[aria-current="page"] {
+  border-image-source: var(--edge-sky);
+}
+.ja button.main:not(:disabled):hover,
+.ja .btn.main:hover,
+.ja-entry button[type="submit"]:not(:disabled):hover {
+  filter: saturate(1.25) brightness(0.96);
+}
+/* A crayon button gives a little when pressed. */
+.ja button:not(:disabled):active,
+.ja .btn:active {
+  transform: translateY(1px) rotate(-0.6deg);
 }
 .ja button.plain {
   border-color: transparent;
