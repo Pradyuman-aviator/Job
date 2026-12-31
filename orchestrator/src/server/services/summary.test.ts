@@ -102,7 +102,7 @@ describe("generateTailoring", () => {
       "Copy it word for word, without translating it.",
     );
     expect(request?.messages?.[0]?.content).toContain(
-      'Keep "headline" in the exact original job-title wording from the JD.',
+      "MY PROFILE is the only source of facts about me.",
     );
     expect(request?.messages?.[0]?.content).toContain("Build APIs");
     expect(request?.messages?.[0]?.content).not.toContain("<strong>");
