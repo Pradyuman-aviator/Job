@@ -57,3 +57,12 @@ export const readGitHub: Read = async <T>(path: string): Promise<T> => {
     throw new Error(
       `GitHub allows a limited number of free reads an hour. Try again in ${plural(Number.isFinite(wait) ? wait : 60, "minute")}.`,
     );
+  }
+  throw new Error(
+    response.status === 404 ? NOT_FOUND : `GitHub answered ${response.status}.`,
+  );
+};
+const NOT_FOUND = "Not on GitHub";
+const plural = (count: number, one: string) =>
+  `${count} ${one}${count === 1 ? "" : "s"}`;
+
