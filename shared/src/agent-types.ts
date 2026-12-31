@@ -215,6 +215,19 @@ export type SheetRow = {
   note: string;
 };
 
+/** A cover letter that says nothing the resume does not. */
+export type Letter = {
+  text: string;
+  /** Sentences Qwen wrote that the resume does not back up. */
+  removed: Array<{ sentence: string; reason: string }>;
+  by: "qwen" | "resume";
+  /** True once you changed it. */
+  edited?: boolean;
+  /** Why Qwen could not write it, when that is known. */
+  problem: string | null;
+  at: string;
+};
+
 export type Packet = {
   openingId: string;
   evidence: Array<{ need: string; required: boolean; proof: ProofItem | null }>;
@@ -223,6 +236,7 @@ export type Packet = {
   sheet: SheetRow[];
   sheetSource: string;
   intro: { text: string; findings: ClaimFinding[]; to: string | null } | null;
+  letter: Letter | null;
   interview: string[];
 };
 
