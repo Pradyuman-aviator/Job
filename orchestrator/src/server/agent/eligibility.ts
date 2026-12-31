@@ -135,3 +135,14 @@ function gradBatch(text: string, facts: Facts): EligibilityCheck {
     return check("gradBatch", label, "missing", "The posting names no batch.", {
       resolveBy: "employer",
     });
+  const said =
+    batch.years.length > 2
+      ? `${batch.years[0]} to ${batch.years.at(-1)}`
+      : batch.years.join(" or ");
+  const wanted = `Asks for ${said}${batch.open === "after" ? " or later" : batch.open === "before" ? " or earlier" : ""} graduates.`;
+  if (!facts.gradMonth)
+    return check("gradBatch", label, "missing", wanted, {
+      excerpt: batch.excerpt,
+      resolveBy: "you",
+      needsAnswer: "grad_month",
+    });
