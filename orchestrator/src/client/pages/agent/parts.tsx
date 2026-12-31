@@ -1,0 +1,323 @@
+import type {
+  CheckState,
+  EvaluatedOpening,
+  FitBand,
+  TodayBrief,
+} from "@shared/agent-types";
+import { type ReactNode, useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { send, useAct, useAgent } from "./api";
+
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString("en-IN")} ${count === 1 ? one : many}`;
+
+export function day(value: string | null): string {
+  if (!value) return "Not stated";
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year:
+      new Date(value).getFullYear() === new Date().getFullYear()
+        ? undefined
+        : "numeric",
+  });
+}
+export function ago(value: string | null): string {
+  if (!value) return "Never";
+  const minutes = Math.round((Date.now() - Date.parse(value)) / 60_000);
+  if (minutes < 2) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${plural(hours, "hour")} ago`;
+  const days = Math.round(hours / 24);
+  return days < 31 ? `${plural(days, "day")} ago` : day(value);
+}
+export function until(value: string): string {
+  const minutes = Math.round((Date.parse(value) - Date.now()) / 60_000);
+  if (minutes < 0) return "Passed";
+  if (minutes < 60) return `${minutes} min left`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 48
+    ? `${plural(hours, "hour")} left`
+    : `${plural(Math.round(hours / 24), "day")} left`;
+}
+export const clock = (value: string) =>
+  new Date(value).toLocaleString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
+
+export const STATE: Record<CheckState, string> = {
+  satisfied: "Meets it",
+  preference: "For you to weigh",
+  missing: "Not known",
+  conflict: "Unclear",
+  excluded: "Does not meet it",
+};
+export const BAND: Record<FitBand, string> = {
+  strong: "Strong",
+  good: "Good",
+  stretch: "Stretch",
+  weak: "Little proof yet",
+  unread: "Not enough text",
+};
+
+const LINKS: Array<[string, string]> = [
+  ["/", "Today"],
+  ["/openings", "Openings"],
+  ["/questions", "Questions"],
+  ["/applications", "Applications"],
+  ["/inbox", "Inbox"],
+  ["/proof", "Proof"],
+  ["/people", "People"],
+  ["/coach", "Coach"],
+  ["/sources", "Sources and rules"],
+];
+
+export function Shell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const today = useAgent<TodayBrief>("/today");
+  const count: Record<string, number | undefined> = {
+    "/": today.data?.queue.length,
+    "/questions": today.data?.questionCount,
+    "/inbox": today.data?.urgent.length,
+  };
+  useEffect(() => {
+    document.title = `${LINKS.find(([to]) => to === pathname)?.[1] ?? "Opening"}, Job`;
+  }, [pathname]);
+  return (
+    <div className="ja">
+      <nav className="ja-nav" aria-label="Job" data-open={open}>
+        <div>
+          <Link className="ja-brand" to="/">
+            Job
+          </Link>
+          <button
+            type="button"
+            className="ja-menu"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+        {/* Choosing a page closes the phone menu. */}
+        <ul>
+          {LINKS.map(([to, label]) => (
+            <li key={to}>
+              <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
+                {label}
+                {count[to] ? (
+                  <span className="tag num">{count[to]}</span>
+                ) : null}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <ul className="rest">
+          <li>
+            <Link to="/design-resume">Resume studio</Link>
+          </li>
+          <li>
+            <Link to="/jobs/ready">JobOps tracker</Link>
+          </li>
+          <li>
+            <Link to="/settings">Settings</Link>
+          </li>
+        </ul>
+      </nav>
+      <main className="ja-main">{children}</main>
+    </div>
+  );
+}
+
+export function Head({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="ja-head">
+      <div>
+        <h1>{title}</h1>
+        {children ? <p>{children}</p> : null}
+      </div>
+      {action}
+    </header>
+  );
+}
+
+export function Loading({
+  query,
+}: {
+  query: { error: unknown; refetch: () => unknown };
+}) {
+  if (!query.error) return <p className="soft">Loading</p>;
+  return (
+    <div className="ja-note">
+      <p>
+        {query.error instanceof Error
+          ? query.error.message
+          : "This page could not load."}
+      </p>
+      <button type="button" onClick={() => void query.refetch()}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function Empty({
+  art,
+  title,
+  children,
+  action,
+}: {
+  art: "look" | "stamp" | "letter" | "line";
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="ja-empty">
+      <img src={`/doodles/${art}.webp`} alt="" width={720} height={720} />
+      <div>
+        <h2>{title}</h2>
+        <p>{children}</p>
+        {action ? <div className="ja-actions">{action}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+export function TitleBlock({ item }: { item: EvaluatedOpening }) {
+  const { opening, checks } = item;
+  const pay = checks.find(
+    (check) => check.key === "stipend" || check.key === "ctc",
+  );
+  const facts: Array<[string, ReactNode]> = [
+    ["Employer", opening.employer],
+    ["Place", opening.location || "Not stated"],
+    ["Pay", pay ? pay.detail.split(/\.\s|\.$/)[0] : "Not stated"],
+    ["Role fit", BAND[item.fit.band]],
+    ["Posted", day(opening.postedAt)],
+    opening.deadlineAt
+      ? [
+          "Closes",
+          <span key="due" className="hot">
+            {until(opening.deadlineAt)}
+          </span>,
+        ]
+      : ["Last checked", ago(opening.verifiedAt)],
+  ];
+  return (
+    <dl className="ja-block">
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const DECISIONS = [
+  ["pursue", "Pursue"],
+  ["later", "Later"],
+  ["skip", "Skip"],
+] as const;
+
+export function Decide({ item }: { item: EvaluatedOpening }) {
+  const { id, decision, title } = item.opening;
+  const act = useAct(
+    (next: string | null) =>
+      send("POST", `/openings/${id}/decision`, { decision: next }),
+    (_result, next) =>
+      next === "later" ? "Saved. It comes back in 3 days." : null,
+  );
+  return (
+    <>
+      {DECISIONS.map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          className={value === "pursue" ? "main" : undefined}
+          aria-pressed={decision ? decision === value : undefined}
+          aria-label={`${label}: ${title}`}
+          disabled={act.isPending}
+          onClick={() => act.mutate(decision === value ? null : value)}
+        >
+          {label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+export function OpeningCard({ item }: { item: EvaluatedOpening }) {
+  const { opening } = item;
+  return (
+    <article className="ja-sheet">
+      <div className="ja-title">
+        <h2>
+          <Link to={`/openings/${opening.id}`}>{opening.title}</Link>
+        </h2>
+      </div>
+      <TitleBlock item={item} />
+      <div className="ja-body">
+        {opening.changeNote && opening.changedAt ? (
+          <p className="ja-note">
+            Changed {ago(opening.changedAt).toLowerCase()}. {opening.changeNote}
+          </p>
+        ) : null}
+        {item.why.length > 0 ? (
+          <ul className="ja-why">
+            {item.why.slice(0, 4).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
+        {item.blockers.length > 0 ? (
+          <div>
+            <h3>Still unknown</h3>
+            <ul className="ja-why unknown">
+              {item.blockers.slice(0, 3).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {item.siblings.length > 0 ? (
+          <p className="small">
+            Also open in{" "}
+            {item.siblings.slice(0, 4).map((other, index) => (
+              <span key={other.id}>
+                {index > 0 ? ", " : ""}
+                <Link to={`/openings/${other.id}`}>
+                  {other.location || "another place"}
+                </Link>
+              </span>
+            ))}
+            . Each city is a separate application.
+          </p>
+        ) : null}
+      </div>
+      <div className="ja-foot">
+        <Decide item={item} />
+        <span className="push soft small">
+          Next: {item.nextAction[0].toLowerCase() + item.nextAction.slice(1)}
+        </span>
+      </div>
+    </article>
+  );
+}
