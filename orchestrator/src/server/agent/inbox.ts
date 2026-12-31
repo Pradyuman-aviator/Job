@@ -30,3 +30,18 @@ const KINDS: Array<[InboxKind, RegExp]> = [
 export const readKind = (text: string): InboxKind =>
   KINDS.find(([, pattern]) => pattern.test(text))?.[0] ?? "other";
 
+/**
+ * Finds openings an email could be about. It links one only when the
+ * requisition matches or exactly one application fits. Otherwise you choose.
+ */
+export function matchOpenings(
+  text: string,
+  openings: Opening[],
+): { openingId: string | null; candidates: Opening[] } {
+  const flat = ` ${normalizeName(text)} `;
+  const byId = openings.filter(
+    (item) =>
+      item.requisitionId &&
+      item.requisitionId.length >= 5 &&
+      text.includes(item.requisitionId),
+  );
