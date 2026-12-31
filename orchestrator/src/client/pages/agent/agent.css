@@ -139,8 +139,15 @@
 }
 .ja-nav .rest {
   margin-top: auto;
-  color: var(--soft);
-  font-size: 0.93rem;
+}
+.ja-nav .rest a,
+.ja .rest .ja-nav-button {
+  min-height: 2.3rem;
+  font-size: 0.95rem;
+}
+.ja-nav .rest .ja-icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 .ja .ja-menu {
   display: none;
