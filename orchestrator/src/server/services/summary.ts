@@ -45,7 +45,7 @@ const TAILORING_SCHEMA: JsonSchemaDefinition = {
     properties: {
       headline: {
         type: "string",
-        description: "Job title headline matching the JD exactly",
+        description: "One of the titles the profile already has",
       },
       summary: {
         type: "string",
