@@ -142,3 +142,11 @@ describe("finding people to ask", () => {
         throw new Error(
           "GitHub allows a limited number of free reads an hour.",
         );
+      },
+      toolbox: null,
+      ask,
+    });
+    expect(people).toEqual([]);
+    expect(notes.join(" ")).toContain("limited number");
+    expect(notes.join(" ")).toContain("WebCrawler is off");
+  });
