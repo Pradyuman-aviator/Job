@@ -243,3 +243,12 @@ function makePlan(input: {
     steps.push({ ...step, minutes });
     left -= minutes;
   };
+  const some = (count: number, word: string) =>
+    `${count} ${word}${count === 1 ? "" : "s"}`;
+  if (input.urgent > 0)
+    add({
+      title: `Handle ${some(input.urgent, "dated email")}`,
+      detail: "Deadlines come before new jobs.",
+      minutes: 4,
+      link: "/inbox",
+    });
