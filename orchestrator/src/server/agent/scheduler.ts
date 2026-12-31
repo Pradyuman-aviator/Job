@@ -13,7 +13,7 @@ const DISCOVER_EVERY = 72 * HOUR;
 
 export function seedEmployers(): void {
   if (readKv("seeded", false)) return;
-  for (const [kind, token] of employers)
+  for (const [kind, token, name] of employers)
     addSource(
       kind as "greenhouse" | "lever" | "ashby",
       token,
