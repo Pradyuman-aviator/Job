@@ -271,3 +271,16 @@ agentRouter.get(
       intents: INTENTS,
     }),
   ),
+);
+const answerKey = {
+  intent: text(60),
+  context: z.string().trim().max(200).default(""),
+};
+agentRouter.put(
+  "/answers",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ ...answerKey, value: text(500) }), req);
+    await attempt(() => saveAnswer(input.intent, input.context, input.value));
+    ok(res, null);
+  }),
+);
