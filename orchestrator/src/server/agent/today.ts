@@ -181,3 +181,10 @@ export function buildToday(context: Context = readContext()): TodayBrief {
       item.opening.firstShownOn !== day &&
       item.opening.decision !== "skip",
   );
+  const soon = new Date(Date.now() + 4 * 86_400_000).toISOString();
+  const urgent = listInbox().filter(
+    (item) =>
+      !item.done &&
+      ((item.dueAt !== null && item.dueAt < soon) ||
+        ["interview", "offer", "assessment"].includes(item.kind)),
+  );
