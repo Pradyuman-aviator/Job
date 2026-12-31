@@ -197,3 +197,11 @@ export function importResume(text: string, origin: string) {
     get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
       ?.n ?? 0,
   );
+  for (const item of parsed.items) {
+    if (item.text.length < 12) continue;
+    const known = get(
+      "SELECT id FROM agent_proof WHERE tenant_id=? AND grp=? AND text=?",
+      tenant(),
+      item.group,
+      item.text,
+    );
