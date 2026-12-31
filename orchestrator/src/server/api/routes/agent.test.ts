@@ -168,3 +168,19 @@ describe.sequential("Job Agent", () => {
     sql().exec(
       "UPDATE agent_openings SET first_shown_on='2026-01-01' WHERE first_shown_on IS NOT NULL",
     );
+    const next = (await call<TodayBrief>("GET", "/today")).data.queue;
+    const old = new Set(first.map((item) => item.opening.id));
+    expect(next.some((item) => old.has(item.opening.id))).toBe(false);
+  });
+
+  it("shows which decisions a rule change moves, and undoes it", async () => {
+    await scan.recordScan(source, [
+      raw("X-1", {
+        title: "Software Engineer",
+        description: `${LONG} Requires 2+ years of experience.`,
+      }),
+    ]);
+    expect(await list("excluded")).toHaveLength(1);
+    const preview = await call<{ added: unknown[] }>("POST", "/rules/preview", {
+      maxYears: 2,
+    });
