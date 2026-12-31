@@ -177,7 +177,16 @@
   gap: 1rem 2rem;
   align-items: start;
   justify-content: space-between;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.9rem;
+}
+.ja-head > div {
+  min-width: 0;
+  padding-top: 1.4rem;
+}
+.ja-head h1 {
+  display: inline-block;
+  padding-bottom: 0.75rem;
+  background: var(--under) left bottom / min(100%, 17rem) 0.8rem no-repeat;
 }
 .ja-head p {
   margin-top: 0.35rem;
