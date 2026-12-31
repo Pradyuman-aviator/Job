@@ -131,3 +131,108 @@ export function TodayPage() {
                     Browse all openings
                   </Link>
                 }
+              >
+                {brief.waiting.length > 0
+                  ? `Use the time on ${plural(brief.waiting.length, "application")} you chose to pursue.`
+                  : "Weak matches are not added to fill the list. New jobs come with the next check."}
+              </Empty>
+            )
+          ) : null}
+          {brief.changed.length > 0 ? (
+            <section>
+              <h2>Changed since you saw them</h2>
+              <div className="ja-stack">
+                {brief.changed.map((item) => (
+                  <OpeningCard key={item.opening.id} item={item} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+        <aside className="ja-side">
+          {brief.urgent.length > 0 ? (
+            <section className="ja-note hot-note">
+              <h2>Dated email</h2>
+              <ul className="ja-stack">
+                {brief.urgent.slice(0, 4).map((mail) => (
+                  <li key={mail.id}>
+                    <Link to="/inbox">{mail.subject}</Link>
+                    {mail.dueAt ? (
+                      <span className="hot"> {until(mail.dueAt)}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {brief.plan.length > 0 ? (
+            <section>
+              <h2>
+                Your {brief.plan.reduce((sum, step) => sum + step.minutes, 0)}{" "}
+                minutes
+              </h2>
+              <ol className="ja-plan">
+                {brief.plan.map((step) => (
+                  <li key={step.title}>
+                    {step.link.startsWith("/#") ? (
+                      <a href={step.link.slice(1)}>{step.title}</a>
+                    ) : (
+                      <Link to={step.link}>{step.title}</Link>
+                    )}
+                    <span className="soft num">{step.minutes} min</span>
+                    <small>{step.detail}</small>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+          {brief.waiting.length > 0 ? (
+            <section>
+              <h2>In progress</h2>
+              <ul className="ja-stack">
+                {brief.waiting.slice(0, 5).map((item) => (
+                  <li key={item.opening.id}>
+                    <Link to={`/openings/${item.opening.id}`}>
+                      {item.opening.title}
+                    </Link>
+                    <br />
+                    <span className="soft small">{item.opening.employer}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <section>
+            <h2>Where the rest went</h2>
+            <p className="small soft">
+              {plural(counts.open, "opening")} in India or remote could suit
+              you.{" "}
+              <Link to="/openings?view=excluded">
+                {plural(counts.excluded, "job was", "jobs were")} excluded by a
+                rule
+              </Link>
+              , and {plural(counts.offRole, "other")} are not software roles.
+            </p>
+          </section>
+          {rules.data?.coachOn ? (
+            <CoachNote waiting={brief.waiting.length} />
+          ) : null}
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function CoachNote({ waiting }: { waiting: number }) {
+  return (
+    <section>
+      <h2>One small step</h2>
+      <p className="small">
+        {waiting > 0
+          ? "Open one application and do only the first part. Starting is the hard bit."
+          : "Decide when tomorrow's 15 minutes will be. "}
+        {waiting === 0 ? <Link to="/coach">Set a time</Link> : null}
+      </p>
+    </section>
+  );
+}
