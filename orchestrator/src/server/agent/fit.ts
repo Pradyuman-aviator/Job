@@ -250,7 +250,8 @@ export function scoreFit(
 ): RoleFit {
   const { family, reason } = readFamily(title);
   const usable = proof.filter((item) => item.status === "confirmed");
-  const skills = requirements(description).map(({ skill, required }) => ({
+  const asks = asksFor(title, description);
+  const skills = asks.needs.map(({ skill, required }) => ({
     skill,
     required,
     proofIds: usable
