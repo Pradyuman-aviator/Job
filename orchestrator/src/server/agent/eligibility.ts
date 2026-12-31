@@ -778,3 +778,24 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
         "Mentions a possible full-time offer. This is not a promise.",
         { excerpt: ppo.excerpt },
       ),
+    );
+  return out;
+}
+
+export function checkEligibility(
+  post: Posting,
+  facts: Facts,
+  rules: AgentRules,
+): EligibilityCheck[] {
+  const text = post.description;
+  return [
+    location(post, facts, rules),
+    ...experience(post, rules),
+    gradBatch(`${post.title}\n${text}`, facts),
+    degree(text, facts),
+    cgpa(text, facts),
+    backlogs(text, facts),
+    ...pay(text, facts),
+    ...conditions(post, facts),
+  ].filter((item): item is EligibilityCheck => item !== null);
+}
