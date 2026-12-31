@@ -48,8 +48,9 @@ export const READING_SCHEMA = {
 };
 export type RawReading = {
   batch_quote: string;
-  batch_from: number | null;
-  batch_to: number | null;
+  /** 0 when the posting names no graduation year. */
+  batch_from: number;
+  batch_to: number;
   degree_quote: string;
   degree_rule: string;
   years_quote: string;
