@@ -1,0 +1,104 @@
+/**
+ * The local model. It decides whether it needs the web and, when it does,
+ * calls the WebCrawler tools over MCP. Nothing personal is sent to it here,
+ * because a page it reads could try to make it pass that on in a link.
+ */
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { logger } from "@infra/logger";
+import { sanitizeUnknown } from "@infra/sanitize";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+
+const MAX_CALLS = 6;
+const RESULT_LIMIT = 7_000;
+
+export const modelName = () => process.env.AGENT_MODEL || "qwen3.5:4b";
+const ollamaUrl = () => process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+
+type Json = Record<string, unknown>;
+type ToolCall = { function: { name: string; arguments: Json } };
+type Message = {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string;
+  tool_calls?: ToolCall[];
+  tool_name?: string;
+};
+export type Tool = { name: string; description?: string; inputSchema: Json };
+export type Toolbox = {
+  tools: Tool[];
+  call(name: string, input: Json): Promise<{ ok: boolean; text: string }>;
+  close(): Promise<void>;
+};
+export type Step = { tool: string; input: string; ok: boolean };
+export type Chat = (body: Json) => Promise<Message>;
+
+export const chat: Chat = async (body) => {
+  let response: Response;
+  try {
+    response = await fetch(`${ollamaUrl()}/api/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: modelName(),
+        stream: false,
+        think: false,
+        keep_alive: "10m",
+        options: { temperature: 0, num_ctx: 12_288 },
+        ...body,
+      }),
+      signal: AbortSignal.timeout(180_000),
+    });
+  } catch (error) {
+    throw new Error(
+      error instanceof Error && error.name === "TimeoutError"
+        ? "Qwen took too long to answer. Try a smaller question."
+        : "Qwen is not running. Open Ollama, then try again.",
+    );
+  }
+  if (response.status === 404)
+    throw new Error(`Qwen is not installed. Run: ollama pull ${modelName()}`);
+  if (!response.ok)
+    throw new Error(`Qwen answered with an error (${response.status}).`);
+  return ((await response.json()) as { message: Message }).message;
+};
+
+/** The crawler is a separate project. It is optional. */
+export function crawlerDir(): string | null {
+  const root = resolve(process.cwd(), "..");
+  const places = process.env.WEB_CRAWLER_DIR
+    ? [process.env.WEB_CRAWLER_DIR]
+    : [join(root, "../WebCrawler"), join(root, "../../scout-mcp")];
+  return (
+    places.find((place) => existsSync(join(place, "package.json"))) ?? null
+  );
+}
+
+export async function openCrawler(
+  command: string,
+  args: string[],
+  cwd: string,
+): Promise<Toolbox> {
+  const client = new Client({ name: "job-agent", version: "1.0.0" });
+  await client.connect(
+    new StdioClientTransport({ command, args, cwd, stderr: "ignore" }),
+  );
+  const { tools } = await client.listTools();
+  return {
+    tools: tools as Tool[],
+    async call(name, input) {
+      const result = await client.callTool(
+        { name, arguments: input },
+        undefined,
+        { timeout: 90_000 },
+      );
+      const parts = result.content as Array<{ type: string; text?: string }>;
+      return {
+        ok: !result.isError,
+        text: parts.map((part) => part.text ?? "").join("\n"),
+      };
+    },
+    close: () => client.close(),
+  };
+}
+
