@@ -71,3 +71,17 @@ const greenhouse: Feed = {
       updatedToken: job.updated_at ?? null,
     }));
   },
+  async detail(token, jobId) {
+    const job = await getJson<GreenhouseJob>(
+      `https://boards-api.greenhouse.io/v1/boards/${slug(token)}/jobs/${slug(jobId)}?questions=true`,
+    );
+    return {
+      description: htmlToText(job.content ?? ""),
+      deadlineAt: iso(job.application_deadline),
+      questions:
+        job.questions?.map((question) => ({
+          label: question.label.trim(),
+          required: Boolean(question.required),
+          type: question.fields[0]?.type ?? "text",
+        })) ?? null,
+    };
