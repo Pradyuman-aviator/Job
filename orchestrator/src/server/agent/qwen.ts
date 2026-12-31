@@ -201,3 +201,16 @@ function trim(messages: Message[]): void {
       message.content = `${message.content.slice(0, Math.max(room, 300))}\n(shortened)`;
     room = Math.max(0, room - message.content.length);
   }
+}
+
+const flat = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/\\[nrt"]/g, " ")
+    .replace(/[^\p{L}\p{N}+#]+/gu, " ")
+    .trim();
+/** True when the words really are in what the tools returned. */
+export function wasSeen(seen: string, words: string): boolean {
+  const wanted = flat(words);
+  return wanted.length > 1 && ` ${flat(seen)} `.includes(` ${wanted} `);
+}
