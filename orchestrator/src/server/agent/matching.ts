@@ -15,3 +15,32 @@ export const listMatches = (): Matches =>
     ? {}
     : readKv<Matches>(KEY, {});
 
+/** Asks about somebody or something other than you. */
+const OTHERS =
+  /\b(?:emergency|referees?|references?|referr\w*|parents?|father\w*|mother\w*|guardian|spouse|manager\w*|supervisor|recruiter|college'?s?|university'?s?|school'?s?|company'?s|previous employer)\b/i;
+
+/** Blocks a match whose meaning or unit cannot be right. */
+export function isSafeMatch(label: string, intent: string): boolean {
+  const definition = INTENT.get(intent);
+  if (!definition || label.length > 300) return false;
+  const text = label.toLowerCase();
+  if (
+    ["phone", "email", "first_name", "last_name", "linkedin"].includes(
+      intent,
+    ) &&
+    OTHERS.test(label)
+  )
+    return false;
+  const yearly = /\b(?:ctc|annual\w*|per year|yearly|lpa|per annum|salary)\b/;
+  const monthly = /\b(?:stipend|month\w*)\b/;
+  if (definition.unit === "inr_per_month")
+    return monthly.test(text) && !yearly.test(text);
+  if (definition.unit === "inr_per_year") return !monthly.test(text);
+  if (
+    /^\s*(?:why|describe|explain|tell us|what (?:excites|interests|motivates))\b/.test(
+      text,
+    )
+  )
+    return false;
+  return true;
+}
