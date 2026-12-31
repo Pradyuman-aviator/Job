@@ -184,13 +184,13 @@ const statusTone: Record<
     shell: "border-border/45 bg-muted/10",
     eyebrow: "text-muted-foreground",
     icon: "bg-emerald-500/70",
-    button: "bg-emerald-600 text-white hover:bg-emerald-500",
+    button: "bg-emerald-600 hover:bg-emerald-500",
   },
   applied: {
     shell: "border-border/45 bg-muted/10",
     eyebrow: "text-muted-foreground",
     icon: "bg-teal-500/70",
-    button: "bg-teal-600 text-white hover:bg-teal-500",
+    button: "bg-teal-600 hover:bg-teal-500",
   },
   in_progress: {
     shell: "border-border/45 bg-muted/10",
@@ -691,7 +691,7 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
   const markAppliedIsPrimary =
     selectedJob.status === "ready" && (!hasJobListing || hasOpenedJobListing);
   const activeApplyCtaClassName =
-    "border-emerald-500/40 bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white";
+    "border-emerald-500/40 bg-emerald-600 hover:bg-emerald-500";
   return (
     <Tabs
       value={inspectorTab}
