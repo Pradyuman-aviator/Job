@@ -44,3 +44,15 @@ export function isSafeMatch(label: string, intent: string): boolean {
     return false;
   return true;
 }
+
+export async function matchQuestions(
+  labels: string[],
+  ask: Chat = chat,
+): Promise<number> {
+  if (readKv<Partial<QwenParts>>("qwen_parts", {}).match === false) return 0;
+  const known = listMatches();
+  const open = [...new Set(labels.map(questionKey))].filter((label) => {
+    if (!label || known[label] !== undefined) return false;
+    const read = readQuestion(label, "", "");
+    return !read.intent && !read.consent && !read.personal;
+  });
