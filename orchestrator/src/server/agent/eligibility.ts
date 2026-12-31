@@ -444,3 +444,66 @@ function location(
             excerpt: limited.excerpt,
             resolveBy: "employer",
           },
+        )
+      : check(
+          "location",
+          label,
+          "excluded",
+          "Remote, but limited to another country.",
+          {
+            excerpt: limited.excerpt,
+          },
+        );
+  if (place === "remote_unstated") {
+    const india = find(post.description, INDIA);
+    if (india && /hir|based|locat|remote|office|team/i.test(india.excerpt))
+      return check("location", label, "satisfied", "The text mentions India.", {
+        excerpt: india.excerpt,
+      });
+    return check(
+      "location",
+      label,
+      rules.includeRemoteUnstated ? "missing" : "excluded",
+      "Remote, but no hiring country is stated.",
+      { excerpt: post.location || null, resolveBy: "employer" },
+    );
+  }
+  if (place === "remote_open")
+    return check(
+      "location",
+      label,
+      "satisfied",
+      "Remote across a region that includes India.",
+      {
+        excerpt: post.location,
+      },
+    );
+  if (REMOTE.test(post.location))
+    return check("location", label, "satisfied", "Remote in India.", {
+      excerpt: post.location,
+    });
+  if (facts.cities.length === 0 && facts.relocate === null)
+    return check(
+      "location",
+      label,
+      "missing",
+      `On site or hybrid in ${post.location}. Your cities are not confirmed.`,
+      {
+        excerpt: post.location,
+        resolveBy: "you",
+        needsAnswer: "cities",
+      },
+    );
+  const near = facts.cities.some((city) => sameCity(post.location, city));
+  if (
+    near ||
+    /any|anywhere/i.test(facts.cities.join(" ")) ||
+    facts.relocate === "yes"
+  )
+    return check(
+      "location",
+      label,
+      "satisfied",
+      `${post.location} works for you.`,
+      { excerpt: post.location },
+    );
