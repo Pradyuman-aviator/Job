@@ -123,3 +123,11 @@ function parseTex(tex: string): ParsedResume {
           for (const skill of skillsIn(text)) listed.add(skill);
         else items.push({ group: section, text, url: firstLink(line) });
       }
+    }
+  }
+  return { items, listed: [...listed] };
+}
+
+const HEADINGS =
+  /^(experience|work experience|projects?|education|(?:technical )?skills|achievements.*|leadership|open source.*|awards|certifications?|publications?)\s*:?$/i;
+
