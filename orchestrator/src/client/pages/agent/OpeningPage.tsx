@@ -38,7 +38,7 @@ export function OpeningPage() {
   const { opening } = item;
   return (
     <>
-      <Head title={opening.title}>
+      <Head title={opening.title} mark={opening.employer} art="look">
         {opening.state === "closed"
           ? `This job closed on ${day(opening.closedAt)}.`
           : opening.state === "unconfirmed"
