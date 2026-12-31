@@ -227,3 +227,14 @@ export function InboxPage() {
       )}
     </>
   );
+}
+
+/* People */
+
+export function PeoplePage() {
+  const query = useAgent<Contact[]>("/people");
+  const load = useAct(
+    (text: string) =>
+      send<{ added: number; rows: number }>("POST", "/people/import", { text }),
+    (result) => `${plural(result.added, "person", "people")} added`,
+  );
