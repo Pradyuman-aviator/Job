@@ -20,12 +20,13 @@ import {
   pullFromJobOps,
   updateInbox,
 } from "@server/agent/inbox";
-import { buildPacket, sendToJobOps } from "@server/agent/packet";
+import { buildPacket, jobWords, sendToJobOps } from "@server/agent/packet";
 import {
   addContact,
   deleteContact,
   importConnections,
   listContacts,
+  listKnown,
   markMessaged,
 } from "@server/agent/people";
 import {
@@ -44,6 +45,12 @@ import {
   updateProof,
 } from "@server/agent/proof";
 import { modelName } from "@server/agent/qwen";
+import {
+  noteReferrerMessaged,
+  readReferrers,
+  saveCollege,
+  startReferrers,
+} from "@server/agent/referrers";
 import {
   addSource,
   getOpening,
@@ -220,7 +227,7 @@ agentRouter.get(
     ok(res, {
       evaluated: evaluateOne(found.id),
       description: found.description,
-      contacts: listContacts(found.employer),
+      contacts: listKnown(found.employer),
       submission: getSubmission(found.id),
     });
   }),
@@ -230,6 +237,39 @@ agentRouter.get(
   asyncRoute(async (req, res) =>
     ok(res, await buildPacket(opening(param(req)).id)),
   ),
+);
+agentRouter.get(
+  "/openings/:id/referrers",
+  asyncRoute(async (req, res) =>
+    ok(res, readReferrers(opening(param(req)).id)),
+  ),
+);
+agentRouter.post(
+  "/openings/:id/referrers",
+  asyncRoute(async (req, res) => {
+    const { id } = opening(param(req));
+    ok(res, await attempt(() => startReferrers(id)), 202);
+  }),
+);
+agentRouter.post(
+  "/openings/:id/referrers/messaged",
+  asyncRoute(async (req, res) => {
+    const { name } = parse(z.object({ name: text(200) }), req);
+    const { id } = opening(param(req));
+    await attempt(() => noteReferrerMessaged(id, name));
+    ok(res, null);
+  }),
+);
+agentRouter.put(
+  "/college",
+  asyncRoute(async (req, res) => {
+    const { college } = parse(
+      z.object({ college: z.string().trim().max(200) }),
+      req,
+    );
+    saveCollege(college);
+    ok(res, null);
+  }),
 );
 agentRouter.post(
   "/openings/:id/decision",
@@ -356,8 +396,12 @@ agentRouter.post(
 agentRouter.post(
   "/proof/claims",
   asyncRoute(async (req, res) => {
-    const input = parse(z.object({ text: text(10_000) }), req);
-    ok(res, checkClaims(input.text, listProof(), listedSkills()));
+    const input = parse(
+      z.object({ text: text(10_000), openingId: text(100).optional() }),
+      req,
+    );
+    const about = input.openingId ? jobWords(opening(input.openingId)) : [];
+    ok(res, checkClaims(input.text, listProof(), listedSkills(), about));
   }),
 );
 const link = z.string().trim().url("Use a full link").max(2000).nullable();
