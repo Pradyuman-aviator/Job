@@ -235,3 +235,14 @@ describe("the message and links", () => {
     linkStatus: "ok",
   } as unknown as ProofItem;
 
+  it("says you have not met and claims only confirmed proof", () => {
+    const hook = "your commits to engine on GitHub";
+    const text = draftToStranger(opening, [proof], { name: "Ravi Shah", hook });
+    expect(text).toMatch(/^Hi Ravi,\n\nWe have not met\./);
+    expect(text).toContain("I built a ledger service in Python with 40 tests");
+    const findings = checkClaims(
+      text,
+      [proof],
+      [],
+      [opening.url, opening.title, opening.employer, hook],
+    );
