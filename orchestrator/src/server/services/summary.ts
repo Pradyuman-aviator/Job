@@ -53,7 +53,7 @@ const TAILORING_SCHEMA: JsonSchemaDefinition = {
       },
       skills: {
         type: "array",
-        description: "Skills sections with keywords tailored to the job",
+        description: "Skills from the profile, most relevant to the job first",
         items: {
           type: "object",
           properties: {
