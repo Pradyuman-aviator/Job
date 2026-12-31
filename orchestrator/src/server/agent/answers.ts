@@ -277,3 +277,88 @@ const PATTERNS: Array<[string, RegExp]> = [
   ["heard_from", /how did you (?:hear|find|learn)/i],
 ];
 
+const CONSENT =
+  /\b(?:consent|agree|acknowledge|declare|certify|confirm that|privacy (?:policy|notice)|terms|background (?:check|verification)|i understand)\b/i;
+export const PRIVATE =
+  /\b(?:gender|sex\b|race|ethnic\w*|disabilit\w*|veteran|caste|category|religion|marital|date of birth|\bdob\b|\bage\b|sexual orientation|pronouns|aadhaar|passport|\bpan\b|bank)/i;
+
+export type ReadQuestion = {
+  intent: string | null;
+  context: string;
+  consent: boolean;
+  personal: boolean;
+};
+
+export function readQuestion(
+  label: string,
+  employer: string,
+  location: string,
+): ReadQuestion {
+  const text = label.replace(/\*/g, "").trim();
+  if (PRIVATE.test(text))
+    return { intent: null, context: "", consent: false, personal: true };
+  const intent =
+    PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  if (!intent && CONSENT.test(text))
+    return { intent: null, context: "", consent: true, personal: false };
+  let context = "";
+  if (intent === "relatives" || intent === "worked_before") context = employer;
+  else if (["location_ok", "work_auth", "sponsorship"].includes(intent ?? "")) {
+    const place = text.match(PLACES)?.[0] ?? location.split(/[,;|]/)[0] ?? "";
+    context = place
+      .toLowerCase()
+      .replace("bangalore", "bengaluru")
+      .replace("gurgaon", "gurugram")
+      .trim();
+  } else if (["expected_ctc", "expected_stipend"].includes(intent ?? ""))
+    context = employer;
+  return { intent, context, consent: false, personal: false };
+}
+
+export function listAnswers(): SavedAnswer[] {
+  const now = nowIso();
+  return all(
+    "SELECT * FROM agent_answers WHERE tenant_id=? ORDER BY intent",
+    tenant(),
+  ).map((row) => ({
+    intent: String(row.intent),
+    context: String(row.context),
+    value: String(row.value),
+    unit: row.unit as SavedAnswer["unit"],
+    approvedAt: String(row.approved_at),
+    expiresAt: row.expires_at as string | null,
+    stale: Boolean(row.expires_at && String(row.expires_at) < now),
+  }));
+}
+
+export function validateAnswer(intent: string, raw: string): string {
+  const definition = INTENT.get(intent);
+  if (!definition) throw new Error("Unknown question");
+  const value = raw.trim();
+  if (!value) throw new Error("Write an answer first");
+  if (value.length > 500)
+    throw new Error("Keep the answer under 500 characters");
+  switch (definition.unit) {
+    case "month":
+      if (!/^20[2-4]\d-(0[1-9]|1[0-2])$/.test(value))
+        throw new Error("Use a month and year");
+      return value;
+    case "date":
+      if (
+        !/^20[2-4]\d-\d\d-\d\d$/.test(value) ||
+        Number.isNaN(Date.parse(value))
+      )
+        throw new Error("Use a full date");
+      return value;
+    case "yes_no":
+      if (!/^(yes|no)$/i.test(value)) throw new Error("Answer yes or no");
+      return value.toLowerCase();
+    case "inr_per_month":
+    case "inr_per_year":
+    case "days":
+    case "number": {
+      const number = Number(value.replace(/[₹,\s]/g, ""));
+      if (!Number.isFinite(number) || number < 0)
+        throw new Error("Use a number, without words");
+      return String(number);
+    }
