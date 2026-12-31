@@ -37,3 +37,10 @@ function offsetMinutes(zone: string, at: Date): number {
       .formatToParts(at)
       .map((part) => [part.type, Number(part.value)]),
   );
+  const local = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+  );
