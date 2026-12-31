@@ -81,3 +81,6 @@ export async function getJson<T>(url: string, timeoutMs = 25_000): Promise<T> {
         ? "Board not found (404)"
         : `Board answered with ${response.status}`,
     );
+  }
+  return (await response.json()) as T;
+}
