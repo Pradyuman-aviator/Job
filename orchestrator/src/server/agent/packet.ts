@@ -141,3 +141,13 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       change: `Put ${plainGroup(groups[0])} first`,
       because: `It covers ${lead[0].skills.filter((skill) => need.has(skill)).join(", ") || lead[0].domains.join(", ")}, which this posting asks for.`,
     });
+  const listed = listedSkills();
+  const unlisted = evidence.filter(
+    (item) => item.proof && !listed.includes(item.need),
+  );
+  if (unlisted.length > 0)
+    resumeEdits.push({
+      change: `Add ${unlisted.map((item) => item.need).join(", ")} to your skills line`,
+      because:
+        "You have confirmed proof, but the skills line does not name it.",
+    });
