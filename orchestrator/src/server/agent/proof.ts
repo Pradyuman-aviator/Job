@@ -266,3 +266,10 @@ export function updateProof(
     // Edited words are a new claim, so they need approval again.
     if (!change.status) row.status = "unconfirmed";
   }
+  if (Object.keys(row).length > 0) patch("agent_proof", id, row);
+}
+
+export function deleteProof(id: string): void {
+  run("DELETE FROM agent_proof WHERE id=? AND tenant_id=?", id, tenant());
+}
+
