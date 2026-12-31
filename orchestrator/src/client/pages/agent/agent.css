@@ -125,8 +125,9 @@
   background: none;
   color: inherit;
 }
-.ja-nav li a:hover {
-  background: #dfe8e4;
+.ja-nav li a:hover,
+.ja .ja-nav-button:hover {
+  background: var(--hover);
 }
 .ja-nav li a[aria-current="page"] {
   background: var(--ink);
