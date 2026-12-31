@@ -572,3 +572,69 @@ export function readPay(text: string): {
         `${money}\\s*(?:lpa|per annum|p\\.?a\\.?\\b|(?:\\/|per|a)\\s*(?:year|yr|annum))`,
         "i",
       ),
+    ) ??
+    find(
+      text,
+      /()()\b(\d+(?:\.\d+)?)\s*(?:(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:lpa|lakhs? per annum)\b/i,
+    ) ??
+    find(
+      text,
+      new RegExp(
+        `\\b(?:ctc|compensation|salary)\\b[^.\\n₹]{0,40}${money}`,
+        "i",
+      ),
+    );
+  const range = (hit: Found | null) => {
+    if (!hit) return null;
+    const [, a, au, b, bu] = hit.match;
+    if (!a && b) {
+      const low = Number(b) * 100_000;
+      return {
+        low,
+        high: bu ? Number(bu) * 100_000 : low,
+        excerpt: hit.excerpt,
+      };
+    }
+    const unit = au ?? bu;
+    const lpa = /lpa|lakh/i.test(hit.text) && !unit ? "lpa" : unit;
+    const low = amount(a, lpa);
+    return { low, high: b ? amount(b, bu ?? lpa) : low, excerpt: hit.excerpt };
+  };
+  const stipend = range(monthly);
+  const ctc = range(yearly);
+  return {
+    stipend,
+    ctc: ctc ? { ...ctc, fixed: /\bfixed|base\b/i.test(ctc.excerpt) } : null,
+  };
+}
+
+function pay(text: string, facts: Facts): EligibilityCheck[] {
+  const found = readPay(text);
+  const out: EligibilityCheck[] = [];
+  const one = (
+    key: "stipend" | "ctc",
+    label: string,
+    range: { low: number; high: number; excerpt: string } | null,
+    mine: number | null,
+    per: string,
+  ) => {
+    if (!range) return;
+    const shown =
+      range.low === range.high
+        ? rupees(range.low)
+        : `${rupees(range.low)} to ${rupees(range.high)}`;
+    if (mine === null)
+      out.push(
+        check(key, label, "preference", `${shown} ${per}.`, {
+          excerpt: range.excerpt,
+        }),
+      );
+    else
+      out.push(
+        check(
+          key,
+          label,
+          range.high >= mine ? "satisfied" : "preference",
+          `${shown} ${per}. Your minimum is ${rupees(mine)}.`,
+          { excerpt: range.excerpt },
+        ),
