@@ -34,3 +34,18 @@ async function fromHackerNews(): Promise<Board[]> {
   }>(
     "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6",
   );
+  const thread = threads.hits.find((hit) => /who is hiring/i.test(hit.title));
+  if (!thread) return [];
+  const posts = await getJson<{ hits: Array<{ comment_text?: string }> }>(
+    `https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_${thread.objectID}&hitsPerPage=1000`,
+  );
+  const found: Board[] = [];
+  for (const post of posts.hits) {
+    const text = decodeEntities(post.comment_text ?? "");
+    for (const [url] of text.matchAll(/https?:\/\/[^\s"'<>)]+/g)) {
+      try {
+        const board = readJobAddress(url).board;
+        if (board) found.push({ ...board, via: "Hacker News, Who is hiring" });
+      } catch {
+        // Not a usable link.
+      }
