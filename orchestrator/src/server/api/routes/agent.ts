@@ -79,3 +79,13 @@ function parse<T>(
       result.error.issues[0]?.message ?? "Check the form",
       result.error.issues,
     );
+  return result.data;
+}
+/** Messages thrown by the agent are written for the user, so show them. */
+async function attempt<T>(work: () => T | Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    throw badRequest(
+      error instanceof Error ? error.message : "That did not work",
+    );
