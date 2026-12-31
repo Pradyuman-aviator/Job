@@ -57,7 +57,7 @@
   text-decoration-color: currentColor;
 }
 .ja ::placeholder {
-  color: #5d747b;
+  color: var(--soft);
   opacity: 1;
 }
 .ja :focus-visible {
