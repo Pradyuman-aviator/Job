@@ -169,8 +169,8 @@ export function Shell({
     </li>
   );
   return (
-    <div className="ja">
-      <nav className="ja-nav" aria-label="Job" data-open={open}>
+    <div className="ja-frame">
+      <nav className="ja ja-nav" aria-label="Job" data-open={open}>
         <div>
           <Link className="ja-brand" to="/">
             Job
