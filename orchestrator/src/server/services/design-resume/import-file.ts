@@ -16,6 +16,11 @@ import {
 import { ClaudeCliClient } from "@server/services/llm/claude-cli/client";
 import { CodexClient } from "@server/services/llm/codex/client";
 import { GeminiCliClient } from "@server/services/llm/gemini-cli/client";
+import {
+  buildNativeChatRequest,
+  ollamaStrategy,
+  usesNativeChat,
+} from "@server/services/llm/providers/ollama";
 import type { JsonSchemaDefinition } from "@server/services/llm/types";
 import { resolveLlmRuntimeSettings } from "@server/services/modelSelection";
 import { normalizeReactiveResumeV5Document } from "@server/services/rxresume/document";
@@ -1641,36 +1646,43 @@ async function extractWithTextChatCompletions(args: {
   documentText: string;
   requestId: string | undefined;
 }): Promise<string> {
-  const url = resolveChatCompletionsUrl(
-    args.baseUrl || getDefaultChatCompletionsBaseUrl(args.provider),
-    args.provider,
+  const messages = [
+    { role: "system" as const, content: SYSTEM_PROMPT },
+    {
+      role: "user" as const,
+      content: buildDocumentTextPrompt(
+        args.documentText,
+        args.fileName,
+        args.mediaType,
+      ),
+    },
+  ];
+  const baseUrl =
+    args.baseUrl || getDefaultChatCompletionsBaseUrl(args.provider);
+  // The local Qwen needs Ollama's own address: there it can be told not to
+  // think at length, and to read more than 4,096 tokens.
+  const native =
+    args.provider === "ollama" && usesNativeChat(args.model)
+      ? buildNativeChatRequest({
+          baseUrl: baseUrl.replace(/\/v1(?:\/chat\/completions)?\/?$/, ""),
+          model: args.model,
+          messages,
+        })
+      : null;
+  const response = await fetch(
+    native?.url ?? resolveChatCompletionsUrl(baseUrl, args.provider),
+    {
+      method: "POST",
+      headers: buildHeaders({
+        apiKey: args.apiKey,
+        provider: args.provider,
+      }),
+      body: JSON.stringify(
+        native?.body ?? { model: args.model, stream: false, messages },
+      ),
+      signal: AbortSignal.timeout(LOCAL_CHAT_COMPLETIONS_TIMEOUT_MS()),
+    },
   );
-  const response = await fetch(url, {
-    method: "POST",
-    headers: buildHeaders({
-      apiKey: args.apiKey,
-      provider: args.provider,
-    }),
-    body: JSON.stringify({
-      model: args.model,
-      stream: false,
-      messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT,
-        },
-        {
-          role: "user",
-          content: buildDocumentTextPrompt(
-            args.documentText,
-            args.fileName,
-            args.mediaType,
-          ),
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(LOCAL_CHAT_COMPLETIONS_TIMEOUT_MS()),
-  });
 
   if (!response.ok) {
     const detail = parseErrorMessage(await getResponseDetail(response));
@@ -1686,7 +1698,9 @@ async function extractWithTextChatCompletions(args: {
   }
 
   const payload = await response.json();
-  const text = extractChatCompletionText(payload);
+  const text = native
+    ? ollamaStrategy.extractText(payload)
+    : extractChatCompletionText(payload);
   if (!text) {
     throw upstreamError(
       `${args.provider} returned an empty response for resume import.`,
