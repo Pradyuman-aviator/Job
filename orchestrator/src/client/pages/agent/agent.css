@@ -544,6 +544,12 @@ body:has(.ja) {
 .ja-empty .ja-actions {
   margin-top: 1rem;
 }
+.ja-empty .ja-actions > .ja-form {
+  flex: 1 1 100%;
+}
+.ja details + .ja-empty {
+  margin-top: 1.6rem;
+}
 .ja-meter {
   height: 0.6rem;
   border: 1.5px solid var(--ink);
