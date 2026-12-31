@@ -515,3 +515,22 @@ function location(
     {
       excerpt: post.location,
     },
+  );
+}
+
+const CITY_ALIASES: string[][] = [
+  ["bengaluru", "bangalore"],
+  ["gurugram", "gurgaon"],
+  ["mumbai", "navi mumbai"],
+  ["delhi", "new delhi", "ncr", "noida", "gurugram", "gurgaon"],
+];
+export function sameCity(location: string, city: string): boolean {
+  const place = location.toLowerCase();
+  const name = city.trim().toLowerCase();
+  if (!name) return false;
+  if (place.includes(name)) return true;
+  return CITY_ALIASES.some((group) =>
+    group[0] === name || (group.length === 2 && group.includes(name))
+      ? group.some((alias) => place.includes(alias))
+      : false,
+  );
