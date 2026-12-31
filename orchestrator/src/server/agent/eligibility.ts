@@ -345,7 +345,7 @@ export function readYears(
     )
       continue;
     if (
-      /\b(our|we have|we've|company|founded|for over|past|last|graduat\w+ within|within)\b/i.test(
+      /\b(we have|we've|founded|for over|past|last|within)\b/i.test(
         around.slice(0, 90),
       )
     )
