@@ -284,3 +284,29 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
   if (!title || !employer || !description)
     return { status: "needs_text", reason, title, employer, location };
 
+  const id = newId();
+  const deadlineAt = read.deadlineAt ?? null;
+  insert("agent_openings", {
+    id,
+    tenant_id: tenant(),
+    key: address.key,
+    source_id: null,
+    source_kind: kind,
+    source_label: "Added by you",
+    employer,
+    requisition_id: read.requisitionId ?? address.jobId,
+    title,
+    location,
+    url: address.url,
+    apply_url: applyUrl,
+    description,
+    posted_at: read.postedAt ?? null,
+    first_seen_at: nowIso(),
+    verified_at: read.description ? nowIso() : null,
+    deadline_at: deadlineAt,
+    state: read.description ? "open" : "unconfirmed",
+    route: "manual",
+    material: materialOf({ title, location, description, deadlineAt }),
+  });
+  return { status: "added", id };
+}
