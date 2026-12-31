@@ -46,3 +46,10 @@ describe("reading a LinkedIn result", () => {
     expect(score("Recruiter")).toBeGreaterThan(score("Engineer"));
   });
 
+  it.each([
+    ["someone who left", "Raj Paul - Talent Leader | Ex-Acme"],
+    ["someone elsewhere", "Raj Paul - Recruiter at Globex"],
+    ["a title that is not a name", "Senior Recruiter | US IT - LinkedIn"],
+  ])("drops %s", (_what, title) =>
+    expect(readLinkedInHit(hit(title), "Acme")).toBeNull());
+
