@@ -181,7 +181,16 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     sheetSource: source,
     intro: {
       text,
-      findings: checkClaims(text, proof, listed),
+      findings: checkClaims(
+        text,
+        proof,
+        listed,
+        [
+          opening.title,
+          opening.employer,
+          opening.requisitionId?.slice(0, 12) ?? "",
+        ].filter(Boolean),
+      ),
       to: contact?.name ?? null,
     },
     interview: interviewQuestions(evidence, lead),
