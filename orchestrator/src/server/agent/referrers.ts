@@ -735,3 +735,15 @@ export function startReferrers(id: string): ReferrerSearch {
         people: before,
         notes: [...result.notes, "The people from the last search are kept."],
       };
+    writeKv(keyOf(id), { at: nowIso(), ...result });
+    running = null;
+  })();
+  return readReferrers(id);
+}
+
+/** You sent it. The person joins your People list, with one follow-up date. */
+export function noteReferrerMessaged(id: string, name: string): void {
+  const opening = getOpening(id);
+  const person = readKv<Saved | null>(keyOf(id), null)?.people.find(
+    (item) => item.name === name,
+  );
