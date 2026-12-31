@@ -24,3 +24,12 @@ type Message = {
   tool_calls?: ToolCall[];
   tool_name?: string;
 };
+export type Tool = { name: string; description?: string; inputSchema: Json };
+export type Toolbox = {
+  tools: Tool[];
+  call(name: string, input: Json): Promise<{ ok: boolean; text: string }>;
+  close(): Promise<void>;
+};
+export type Step = { tool: string; input: string; ok: boolean };
+export type Chat = (body: Json) => Promise<Message>;
+
