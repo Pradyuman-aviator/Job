@@ -107,7 +107,10 @@ export async function openCrawler(
         status?: string;
       };
       return {
-        ok: !result.isError,
+        // A page that could not be read must not pass for one with no jobs.
+        ok:
+          !result.isError &&
+          !["failed", "needs_user", "unknown"].includes(status ?? ""),
         text: parts.map((part) => part.text ?? "").join("\n"),
       };
     },
