@@ -204,3 +204,19 @@ agentRouter.post(
           ? dayInIndia(new Date(Date.now() + 3 * 86_400_000))
           : null,
     });
+    if (decision) logEvent("decision", id, decision);
+    ok(res, null);
+  }),
+);
+agentRouter.post(
+  "/openings/:id/submission",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        state: z.enum(["preparing", "submitted", "confirmed", "uncertain"]),
+        receipt: z.string().trim().max(500).optional(),
+        note: z.string().trim().max(1000).optional(),
+        checkedNotReceived: z.boolean().optional(),
+      }),
+      req,
+    );
