@@ -1,0 +1,70 @@
+/** Reads a due time out of an email, and says which time zone it used. */
+const ZONES: Record<string, string> = {
+  ist: "Asia/Kolkata",
+  utc: "UTC",
+  gmt: "UTC",
+  pst: "-08:00",
+  pdt: "-07:00",
+  pt: "America/Los_Angeles",
+  est: "-05:00",
+  edt: "-04:00",
+  et: "America/New_York",
+  cet: "+01:00",
+  cest: "+02:00",
+  bst: "+01:00",
+  sgt: "Asia/Singapore",
+};
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+
+export type Due = { at: string; text: string; zone: string };
+
+function offsetMinutes(zone: string, at: Date): number {
+  const fixed = zone.match(/^([+-])(\d\d):(\d\d)$/);
+  if (fixed)
+    return (
+      (fixed[1] === "-" ? -1 : 1) * (Number(fixed[2]) * 60 + Number(fixed[3]))
+    );
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+    })
+      .formatToParts(at)
+      .map((part) => [part.type, Number(part.value)]),
+  );
+  const local = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+  );
+  return Math.round(
+    (local - Math.floor(at.getTime() / 60_000) * 60_000) / 60_000,
+  );
+}
+
+export function readDeadline(text: string, receivedAt: string): Due | null {
+  const received = new Date(receivedAt);
+  const relative = text.match(
+    /\b(?:with ?in|in|next|expires? (?:in|after)|valid for)\s+(?:the next\s+)?(\d{1,3})\s*(hours?|hrs?|days?|minutes?|mins?)\b/i,
+  );
+  const due =
+    /\b(?:by|before|until|till|due|deadline|expires?|closes?|complete|valid)\b/i;
+  if (relative && due.test(text)) {
+    const amount = Number(relative[1]);
+    const unit = /^h/i.test(relative[2])
+      ? 3_600_000
+      : /^d/i.test(relative[2])
+        ? 86_400_000
+        : 60_000;
+    return {
+      at: new Date(received.getTime() + amount * unit).toISOString(),
+      text: relative[0],
+      zone: "counted from when the email arrived",
+    };
