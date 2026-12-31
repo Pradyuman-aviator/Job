@@ -78,3 +78,12 @@ export async function fillPage(
       skip("Attach the file yourself");
       continue;
     }
+    if (["checkbox", "radio", "password"].includes(info.type)) {
+      skip("Yours to choose");
+      continue;
+    }
+    const read = readQuestion(info.label, employer, location);
+    if (read.personal || read.consent) {
+      skip("Private or consent question");
+      continue;
+    }
