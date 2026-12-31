@@ -261,7 +261,7 @@ export function checkByRules(
     else if (agreed === null)
       doubts.push({ ...field, saved: saved?.value ?? null });
   }
-  return issues;
+  return { issues, doubts };
 }
 
 export async function checkForm(
