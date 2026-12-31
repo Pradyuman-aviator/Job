@@ -40,3 +40,10 @@ function Field({
   return (
     <input {...common} type="text" inputMode={number ? "numeric" : undefined} />
   );
+}
+
+const UNIT: Partial<Record<IntentDefinition["unit"], string>> = {
+  inr_per_month: "Rupees a month",
+  inr_per_year: "Rupees a year",
+  days: "Days",
+};
