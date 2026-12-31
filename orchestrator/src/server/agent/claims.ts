@@ -17,3 +17,18 @@ const words = (text: string) =>
       .map((word) => word.replace(/[.-]+$/, "").replace(/(?:ing|ed|es|s)$/, ""))
       .filter((word) => word.length > 2 && !COMMON.has(word)),
   );
+const numbers = (text: string) =>
+  (
+    text.match(
+      /(?<![\w#/])\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b|x\b|×|ms\b|k\b|m\b)?/gi,
+    ) ?? []
+  )
+    .map((value) =>
+      value
+        .toLowerCase()
+        .replace(/[,\s]/g, "")
+        .replace("percent", "%")
+        .replace("×", "x"),
+    )
+    .filter((value) => !/^20[1-3]\d$/.test(value));
+
