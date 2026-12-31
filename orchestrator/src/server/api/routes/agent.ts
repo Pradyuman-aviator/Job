@@ -99,3 +99,166 @@ const opening = (id: string) => {
 };
 const param = (req: Request, name = "id") => String(req.params[name]);
 
+agentRouter.get(
+  "/today",
+  asyncRoute(async (_req, res) => ok(res, buildToday())),
+);
+agentRouter.post(
+  "/review-minute",
+  asyncRoute(async (_req, res) => {
+    logEvent("review_minute", null);
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/scan",
+  asyncRoute(async (_req, res) => ok(res, scanStatus())),
+);
+agentRouter.post(
+  "/scan",
+  asyncRoute(async (_req, res) => {
+    void runScan(false);
+    ok(res, scanStatus(), 202);
+  }),
+);
+
+agentRouter.get(
+  "/openings",
+  asyncRoute(async (req, res) => {
+    const view = String(req.query.view ?? "possible");
+    const search = String(req.query.q ?? "")
+      .toLowerCase()
+      .trim();
+    const list = evaluateAll(
+      undefined,
+      view === "closed" ? "state='closed'" : undefined,
+    )
+      .filter((item) => {
+        if (view === "off") return item.fit.family === "off";
+        if (item.fit.family === "off") return false;
+        if (view === "excluded") return item.verdict === "excluded";
+        if (view === "pursuing") return item.opening.decision === "pursue";
+        if (view === "skipped") return item.opening.decision === "skip";
+        if (view === "closed") return true;
+        return item.verdict !== "excluded" && item.opening.decision !== "skip";
+      })
+      .filter(
+        ({ opening: item }) =>
+          !search ||
+          `${item.title} ${item.employer} ${item.location}`
+            .toLowerCase()
+            .includes(search),
+      )
+      .sort((a, b) => b.priority - a.priority);
+    ok(res, { total: list.length, items: list.slice(0, 150) });
+  }),
+);
+agentRouter.post(
+  "/openings",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        url: z.string().trim().url("Paste the full job link").max(3000),
+        title: z.string().trim().max(300).optional(),
+        employer: z.string().trim().max(200).optional(),
+        location: z.string().trim().max(300).optional(),
+        description: z.string().trim().max(60_000).optional(),
+      }),
+      req,
+    );
+    ok(res, await attempt(() => addLink(input)));
+  }),
+);
+agentRouter.get(
+  "/openings/:id",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    ok(res, {
+      evaluated: evaluateOne(found.id),
+      description: found.description,
+      contacts: listContacts(found.employer),
+      submission: getSubmission(found.id),
+    });
+  }),
+);
+agentRouter.get(
+  "/openings/:id/packet",
+  asyncRoute(async (req, res) =>
+    ok(res, await buildPacket(opening(param(req)).id)),
+  ),
+);
+agentRouter.post(
+  "/openings/:id/decision",
+  asyncRoute(async (req, res) => {
+    const { decision } = parse(
+      z.object({ decision: z.enum(["pursue", "later", "skip"]).nullable() }),
+      req,
+    );
+    const { id } = opening(param(req));
+    patch("agent_openings", id, {
+      decision,
+      decided_at: decision ? nowIso() : null,
+      later_until:
+        decision === "later"
+          ? dayInIndia(new Date(Date.now() + 3 * 86_400_000))
+          : null,
+    });
+    if (decision) logEvent("decision", id, decision);
+    ok(res, null);
+  }),
+);
+agentRouter.post(
+  "/openings/:id/submission",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        state: z.enum(["preparing", "submitted", "confirmed", "uncertain"]),
+        receipt: z.string().trim().max(500).optional(),
+        note: z.string().trim().max(1000).optional(),
+        checkedNotReceived: z.boolean().optional(),
+      }),
+      req,
+    );
+    const { id } = opening(param(req));
+    const packet = await buildPacket(id);
+    await attempt(() =>
+      setSubmission(id, input.state, {
+        ...input,
+        snapshot: JSON.stringify(packet?.sheet ?? []),
+      }),
+    );
+    ok(res, getSubmission(id));
+  }),
+);
+agentRouter.post(
+  "/openings/:id/studio",
+  asyncRoute(async (req, res) =>
+    ok(res, { jobId: await sendToJobOps(opening(param(req)).id) }),
+  ),
+);
+agentRouter.post(
+  "/openings/:id/fill",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    const sent = getSubmission(found.id);
+    if (sent && sent.state !== "preparing")
+      throw badRequest(`This application is already marked ${sent.state}.`);
+    ok(
+      res,
+      await attempt(() =>
+        openAndFill(
+          found.applyUrl,
+          listAnswers(),
+          found.employer,
+          found.location,
+        ),
+      ),
+    );
+  }),
+);
+agentRouter.get(
+  "/submissions",
+  asyncRoute(async (_req, res) => ok(res, listSubmissions())),
+);
+
