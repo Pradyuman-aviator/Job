@@ -197,7 +197,10 @@ describe("eligibility", () => {
       );
     expect(read("Minimum CGPA of 7.5 required")?.state).toBe("satisfied");
     expect(read("Minimum GPA 3.5/4.0")?.state).toBe("conflict");
-    expect(read("60% throughout")).toMatchObject({ state: "missing", needsAnswer: "percentage" });
+    expect(read("60% throughout")).toMatchObject({
+      state: "missing",
+      needsAnswer: "percentage",
+    });
   });
 });
 
