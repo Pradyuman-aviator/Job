@@ -291,7 +291,7 @@ export function evaluateOne(id: string): EvaluatedOpening | null {
   if (!row) return null;
   return (
     evaluateAll(
-      readContext(),
+      { ...readContext(), hidden: new Set() },
       "id=? OR (employer=? AND state<>'closed')",
       id,
       String(row.employer),
