@@ -314,6 +314,49 @@ export function OpeningsPage() {
             onChange={(event) => update({ q: event.target.value })}
           />
         </label>
+        <div className="ja-row">
+          <label>
+            Pay
+            <select
+              value={pay}
+              onChange={(event) =>
+                update({ pay: event.target.value, min: "", unstated: "" })
+              }
+            >
+              <option value="">Any pay</option>
+              <option value="stipend">Monthly stipend</option>
+              <option value="ctc">Yearly pay</option>
+            </select>
+          </label>
+          {pay ? (
+            <label key={pay}>
+              {pay === "ctc"
+                ? "At least, in lakh rupees a year"
+                : "At least, in rupees a month"}
+              <input
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                placeholder={pay === "ctc" ? "12" : "25000"}
+                defaultValue={min}
+                onChange={(event) => update({ min: event.target.value })}
+              />
+            </label>
+          ) : null}
+        </div>
+        {pay ? (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={unstated === "1"}
+              onChange={(event) =>
+                update({ unstated: event.target.checked ? "1" : "" })
+              }
+            />
+            Also show jobs that do not state this pay
+          </label>
+        ) : null}
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add an unwanted border and legend. */}
         <div className="ja-tabs" role="group" aria-label="Show">
           {VIEWS.map(([value, label]) => (
