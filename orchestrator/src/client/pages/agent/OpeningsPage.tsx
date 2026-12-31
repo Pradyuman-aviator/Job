@@ -390,6 +390,11 @@ export function OpeningsPage() {
                 ? `. Showing the first ${query.data.items.length}.`
                 : ""}
             </p>
+            {pay && query.data.unstated > 0 ? (
+              <p className="small soft">
+                {noPay}. {unstated ? "They are shown too." : "Left out."}
+              </p>
+            ) : null}
             <ul className="ja-list">
               {query.data.items.map((item) => (
                 <Row key={item.opening.id} item={item} />
@@ -414,6 +419,7 @@ function Row({ item }: { item: EvaluatedOpening }) {
         </h3>
         <p className="small">
           {opening.employer}, {opening.location || "place not stated"}
+          {payLine(item) ? `. ${payLine(item)}` : ""}
         </p>
         <p className="small soft">
           {excluded ? excluded.detail : (item.why[0] ?? item.nextAction)}
