@@ -152,6 +152,28 @@ describe("eligibility", () => {
     );
     expect(find(checks, "degree")?.state).toBe("excluded");
   });
+  it("does not read a skill as a degree", () => {
+    for (const line of [
+      "You must have strong software engineering practices.",
+      "1-3 years in security engineering or software engineering is required.",
+      "Must know computer science fundamentals.",
+    ])
+      expect(
+        find(
+          checkEligibility(post("Engineer", line), facts, DEFAULT_RULES),
+          "degree",
+        ),
+      ).toMatchObject({ state: "missing", needsAnswer: null });
+    const both = checkEligibility(
+      post(
+        "Engineer",
+        "Must have strong software engineering practices.\nB.E. or B.Tech in Computer Science preferred.",
+      ),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(both, "degree")).toMatchObject({ state: "conflict" });
+  });
   it("reads places", () => {
     expect(readPlace("Bengaluru")).toBe("india");
     expect(readPlace("Remote, India")).toBe("india");
