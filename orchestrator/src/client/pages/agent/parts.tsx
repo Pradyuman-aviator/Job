@@ -237,3 +237,11 @@ const DECISIONS = [
   ["skip", "Skip"],
 ] as const;
 
+export function Decide({ item }: { item: EvaluatedOpening }) {
+  const { id, decision, title } = item.opening;
+  const act = useAct(
+    (next: string | null) =>
+      send("POST", `/openings/${id}/decision`, { decision: next }),
+    (_result, next) =>
+      next === "later" ? "Saved. It comes back in 3 days." : null,
+  );
