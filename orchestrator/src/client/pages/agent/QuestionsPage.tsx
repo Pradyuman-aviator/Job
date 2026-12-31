@@ -224,3 +224,21 @@ function AddAnswer({
       </div>
     </details>
   );
+}
+
+function Saved({
+  item,
+  definition,
+}: {
+  item: SavedAnswer;
+  definition?: IntentDefinition;
+}) {
+  const [editing, setEditing] = useState(false);
+  const remove = useAct(
+    () =>
+      send("DELETE", "/answers", {
+        intent: item.intent,
+        context: item.context,
+      }),
+    "Answer deleted",
+  );
