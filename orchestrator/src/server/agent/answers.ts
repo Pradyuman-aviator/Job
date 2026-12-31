@@ -475,3 +475,15 @@ export function buildSheet(
         value: null,
         note: "No saved answer matches this wording.",
       };
+    const saved = answers.find(
+      (item) => item.intent === read.intent && item.context === read.context,
+    );
+    if (!saved)
+      return {
+        ...base,
+        status: "needs_you",
+        value: null,
+        note: read.context
+          ? `Not answered for ${read.context}.`
+          : "Not answered yet.",
+      };
