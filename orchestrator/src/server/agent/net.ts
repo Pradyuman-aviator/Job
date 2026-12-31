@@ -37,27 +37,11 @@ for (const [net, bits] of [
 
 /** IPv6 forms that carry an IPv4 address inside are refused as a whole. */
 export function isPrivateAddress(address: string): boolean {
-  const ip = address.toLowerCase().replace(/^::ffff:/, "");
-  if (isIP(ip) === 4) {
-    const [a, b] = ip.split(".").map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      a >= 224 ||
-      (a === 100 && b >= 64 && b < 128) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b < 32) ||
-      (a === 192 && b === 168)
-    );
-  }
-  return (
-    ip === "::" ||
-    ip === "::1" ||
-    /^f[cd]/.test(ip) ||
-    /^fe[89ab]/.test(ip) ||
-    ip.startsWith("::ffff")
-  );
+  const kind = isIP(address);
+  if (kind === 0) return true;
+  return kind === 4
+    ? PRIVATE_V4.check(address, "ipv4")
+    : PRIVATE_V6.check(address, "ipv6");
 }
 
 async function assertPublic(url: URL): Promise<void> {
