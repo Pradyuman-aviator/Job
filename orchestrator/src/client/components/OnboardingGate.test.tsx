@@ -39,17 +39,9 @@ describe("OnboardingGate", () => {
     expect(await screen.findByText("page")).toBeInTheDocument();
   });
 
-    render(
-      <MemoryRouter initialEntries={["/overview"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route path="/overview" element={<div>overview</div>} />
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
+  it("sends a new install to create its account", async () => {
+    account(true);
+    visit("/overview");
     expect(await screen.findByText("onboarding")).toBeInTheDocument();
   });
 
