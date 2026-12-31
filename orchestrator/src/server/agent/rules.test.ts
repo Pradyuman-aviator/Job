@@ -437,7 +437,11 @@ describe("reading outside text", () => {
 \begin{itemize}\small\item{\textbf{Languages:} Java, Python \\ \textbf{Tools:} Docker}\end{itemize}
 \end{document}`);
     expect(resume.items).toEqual([
-      { group: "Portal | Java, SQL", text: "Fixed 2 bugs in /api/studies.", url: "https://example.com/pr" },
+      {
+        group: "Portal | Java, SQL",
+        text: "Fixed 2 bugs in /api/studies.",
+        url: "https://example.com/pr",
+      },
     ]);
     expect(resume.listed.sort()).toEqual(["Docker", "Java", "Python"]);
   });
