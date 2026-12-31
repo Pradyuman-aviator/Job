@@ -268,3 +268,17 @@ describe("deadlines and email", () => {
     expect(readDeadline("Complete it by 3 January 2027, 5:00 PM PST", at)?.at).toBe("2027-01-04T01:00:00.000Z");
     expect(readDeadline("Complete it by Jan 3, 2027 at 5:00 PM IST", at)?.at).toBe("2027-01-03T11:30:00.000Z");
   });
+  it("says so when no zone was written", () => {
+    const due = readDeadline("Deadline: 3 January", at);
+    expect(due?.at).toBe("2027-01-03T18:29:00.000Z");
+    expect(due?.zone).toContain("none was written");
+  });
+  it("does not pick between two applications at one employer", () => {
+    const job = (id: string, title: string) =>
+      ({ id, employer: "Juspay", title, requisitionId: id, location: "" }) as never;
+    const jobs = [job("DEV-BE02", "Backend Engineer"), job("DEV-BE04", "Backend Engineer")];
+    const vague = matchOpenings("Juspay online assessment for Backend Engineer", jobs);
+    expect(vague.openingId).toBeNull();
+    expect(vague.candidates).toHaveLength(2);
+    expect(matchOpenings("Juspay assessment, DEV-BE04", jobs).openingId).toBe("DEV-BE04");
+  });
