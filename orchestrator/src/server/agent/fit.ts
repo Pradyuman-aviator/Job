@@ -153,3 +153,122 @@ export const DOMAINS: Record<
   },
 };
 
+const CORE =
+  /\b(software|sde|swe|sdet|developer|programmer|full[- ]?stack|back[- ]?end|front[- ]?end|web engineer|mobile engineer|android|ios engineer|platform engineer|devops|site reliability|sre|infrastructure engineer|cloud engineer|systems? engineer|data engineer|machine learning|ml engineer|ai engineer|applied ai|deep learning|research engineer|(?:ai|ml|llm|nlp|speech|computer vision) (?:\w+ )?(?:engineer|intern|scientist|researcher)|forward deployed engineer|quality engineer|test engineer|qa engineer|automation engineer|member of technical staff|engineering intern|technology intern|tech intern|kernel|compiler|firmware|embedded)\b/i;
+const ADJACENT =
+  /\b(developer (?:advocate|relations|experience)|devrel|technical support engineer|support engineer|solutions? engineer|solutions? architect|integration engineer|implementation engineer|technical writer|documentation engineer|data scientist|data analyst|data science|analytics engineer|product analyst|security (?:engineer|researcher|analyst|consultant)|penetration|bioinformatics|computational|geospatial|gis|bim|simulation|robotics|open source|community engineer|technical (?:associate|consultant|program)|research (?:intern|associate|assistant)|quantitative|product engineer|prompt engineer|hardware engineer|network engineer)\b/i;
+const NOT_SOFTWARE =
+  /\b(sales|account (?:executive|manager)|recruit\w*|talent|hr\b|people (?:ops|partner)|finance|accountant|legal|counsel|marketing|payroll|procurement|facilities|customer success|business development|video editor|content|copywriter|office|executive assistant|insurance|collections|kirana|telecall\w*|driver|nurse|teacher)\b/i;
+
+export function readFamily(title: string): {
+  family: RoleFamily;
+  reason: string;
+} {
+  const adjacent = title.match(ADJACENT);
+  const core = title.match(CORE);
+  if (
+    NOT_SOFTWARE.test(title) &&
+    !/\b(software|developer|engineer)\b/i.test(title)
+  )
+    return { family: "off", reason: "Not a technical role" };
+  if (
+    /\b(sales|pre-?sales|customer) (?:development|success)?\s*engineer\b/i.test(
+      title,
+    )
+  )
+    return { family: "off", reason: "Sales or customer role" };
+  if (
+    core &&
+    !(adjacent && /support|solutions?|advocate|writer/i.test(adjacent[0]))
+  )
+    return { family: "core", reason: "Software role" };
+  if (adjacent)
+    return {
+      family: "adjacent",
+      reason: `Near software: ${adjacent[0].toLowerCase()}`,
+    };
+  return {
+    family: "off",
+    reason: "Title is not software or a neighbouring role",
+  };
+}
+
+export function skillsIn(text: string): string[] {
+  return Object.entries(SKILLS)
+    .filter(([, pattern]) => pattern.test(text))
+    .map(([name]) => name);
+}
+export function domainsIn(text: string): string[] {
+  return Object.entries(DOMAINS)
+    .filter(([, domain]) => domain.proof.test(text))
+    .map(([name]) => name);
+}
+
+/** Splits required skills from ones listed as a bonus. */
+function requirements(
+  description: string,
+): Array<{ skill: string; required: boolean }> {
+  const bonus = description.search(
+    /\b(?:nice[- ]to[- ]have|good[- ]to[- ]have|bonus|preferred (?:qualifications|skills)|plus points|brownie points|it'?s a plus)\b/i,
+  );
+  const must = bonus > 200 ? description.slice(0, bonus) : description;
+  const needed = new Set(skillsIn(must));
+  return skillsIn(description).map((skill) => ({
+    skill,
+    required: needed.has(skill),
+  }));
+}
+
+export function scoreFit(
+  title: string,
+  description: string,
+  proof: ProofItem[],
+  listed: string[],
+): RoleFit {
+  const { family, reason } = readFamily(title);
+  const usable = proof.filter((item) => item.status === "confirmed");
+  const skills = requirements(description).map(({ skill, required }) => ({
+    skill,
+    required,
+    proofIds: usable
+      .filter((item) => item.skills.includes(skill))
+      .map((item) => item.id),
+    listed: listed.includes(skill),
+  }));
+  const text = `${title}\n${description}`;
+  const mine = new Set(usable.flatMap((item) => item.domains));
+  const domains = Object.entries(DOMAINS)
+    .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
+    .map(([name]) => name);
+
+  let got = 0;
+  let total = 0;
+  for (const item of skills) {
+    const weight = item.required ? 1 : 0.4;
+    total += weight;
+    got += weight * (item.proofIds.length > 0 ? 1 : item.listed ? 0.5 : 0);
+  }
+  // A small prior stops a posting naming one skill from looking perfect.
+  const cover = got / (total + 1.5);
+  const score =
+    cover +
+    Math.min(domains.length, 2) * 0.12 +
+    (readLevel(title) === "early" ? 0.1 : 0) -
+    (family === "adjacent" ? 0.05 : 0);
+  let band: FitBand = "weak";
+  if (description.length < 300 || skills.length === 0) band = "unread";
+  else if (score >= 0.62) band = "strong";
+  else if (score >= 0.42) band = "good";
+  else if (score >= 0.25) band = "stretch";
+  return {
+    family,
+    familyReason: reason,
+    band,
+    score: Math.round(score * 1000) / 1000,
+    skills,
+    domains,
+  };
+}
+
+export const titleKey = (employer: string, title: string) =>
+  `${employer.toLowerCase().trim()}|${normalizeTitle(title)}`;
