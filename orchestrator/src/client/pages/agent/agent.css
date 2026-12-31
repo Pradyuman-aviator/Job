@@ -510,7 +510,7 @@
 }
 .ja-form {
   display: grid;
-  gap: 0.9rem;
+  gap: 1.15rem;
 }
 .ja-row {
   display: flex;
