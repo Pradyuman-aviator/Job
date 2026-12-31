@@ -188,3 +188,30 @@ export function buildToday(context: Context = readContext()): TodayBrief {
       ((item.dueAt !== null && item.dueAt < soon) ||
         ["interview", "offer", "assessment"].includes(item.kind)),
   );
+  const questions = pendingQuestions(list);
+  const sources = listSources();
+  const uncertain = submissions.filter((item) => item.state === "uncertain");
+  return {
+    generatedAt: now,
+    queue,
+    waiting,
+    changed,
+    urgent,
+    questionCount: questions.length,
+    uncertain,
+    plan: makePlan({
+      urgent: urgent.length,
+      uncertain: uncertain.length,
+      questions: questions.length,
+      queue,
+      waiting,
+    }),
+    scan: scanStatus(),
+    setup: {
+      answers: SETUP_INTENTS.filter(
+        (intent) =>
+          !questions.some((item) => item.intent === intent && !item.context),
+      ).length,
+      proof: listProof().filter((item) => item.status === "confirmed").length,
+      sources: sources.length,
+    },
