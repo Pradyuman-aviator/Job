@@ -247,16 +247,20 @@ describe("the filled form", () => {
     expect(result.issues.map((item) => item.label)).toEqual(["Email", "City"]);
   });
 
-  it("adds what Qwen notices and ignores fields that do not exist", async () => {
-    const ask: Chat = async () => ({
-      role: "assistant",
-      content: JSON.stringify({
-        problems: [
-          { field: 1, problem: "Names Globex, not Acme" },
-          { field: 9, problem: "Nothing" },
-        ],
-      }),
-    });
+  it("asks Qwen only about fields the rules cannot judge", async () => {
+    const asked: string[] = [];
+    const ask: Chat = async (body) => {
+      asked.push(JSON.stringify(body));
+      return {
+        role: "assistant",
+        content: JSON.stringify({
+          field1: "written_for_another_company",
+          field2: "contradicts_saved_answer",
+          field3: "written_for_another_company",
+          field9: "does_not_answer_the_question",
+        }),
+      };
+    };
     const result = await checkForm(
       [field("Why us?", "I admire Globex")],
       answers,
