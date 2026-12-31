@@ -169,3 +169,15 @@ export function evaluate(
     minutes: 2,
     connections,
   };
+}
+
+export function loadOpenings(
+  where = "state<>'closed'",
+  ...values: string[]
+): Array<{ opening: Opening; material: string }> {
+  return all(
+    `SELECT * FROM agent_openings WHERE tenant_id=? AND (${where})`,
+    tenant(),
+    ...values,
+  ).map((row) => ({ opening: toOpening(row), material: String(row.material) }));
+}
