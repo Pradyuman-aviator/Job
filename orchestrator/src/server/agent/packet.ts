@@ -60,3 +60,15 @@ async function readQuestions(
     source:
       "Usual questions. This employer's form could not be read in advance",
   };
+}
+
+const plainGroup = (group: string) => group.split("|")[0].trim();
+const lower = (text: string) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+/** First full thought of a proof item, short enough for a message. */
+function shortClaim(text: string): string {
+  const first = text.split(/;\s|\.\s|:\s(?=[A-Z/])/)[0].replace(/[.;:]$/, "");
+  return first.length <= 190
+    ? first
+    : `${first.slice(0, first.lastIndexOf(",", 190) > 60 ? first.lastIndexOf(",", 190) : first.lastIndexOf(" ", 190))}`;
+}
