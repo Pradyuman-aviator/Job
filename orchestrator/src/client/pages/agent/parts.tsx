@@ -58,3 +58,10 @@ export const STATE: Record<CheckState, string> = {
   conflict: "Unclear",
   excluded: "Does not meet it",
 };
+export const BAND: Record<FitBand, string> = {
+  strong: "Strong",
+  good: "Good",
+  stretch: "Stretch",
+  weak: "Little proof yet",
+  unread: "Not enough text",
+};
