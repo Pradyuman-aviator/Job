@@ -166,3 +166,14 @@ describe("role fit", () => {
     expect(readFamily("Engineering Recruiter").family).toBe("off");
     expect(readFamily("Sales Development Representative").family).toBe("off");
   });
+  it("does not confuse similar names", () => {
+    expect(skillsIn("JavaScript and React")).toEqual(["JavaScript", "React"]);
+    expect(skillsIn("You will go far with us")).not.toContain("Go");
+    expect(skillsIn("Backend in Go, Rust")).toEqual(expect.arrayContaining(["Go", "Rust"]));
+  });
+  it("counts only confirmed proof", () => {
+    const text = `Python and Kubernetes. ${"We build tools for developers. ".repeat(15)}`;
+    const item = (status: ProofItem["status"]) => [{ ...proof("p", "Python tool on Kubernetes"), status }];
+    expect(scoreFit("Engineer", text, item("confirmed"), []).skills[0].proofIds).toHaveLength(1);
+    expect(scoreFit("Engineer", text, item("unconfirmed"), []).skills[0].proofIds).toHaveLength(0);
+  });
