@@ -724,8 +724,13 @@
 .ja-entry-art .ja-brand {
   font-size: 3rem;
 }
-.ja-entry-art p:last-child {
-  font: 500 1.35rem / 1.35 var(--head);
+.ja-entry-art .ja-doodle {
+  width: min(100%, 32rem);
+}
+.ja-entry-art > p:last-child {
+  font-size: 1.4rem;
+  font-weight: 550;
+  line-height: 1.4;
   max-width: 30ch;
 }
 .ja-entry-form {
