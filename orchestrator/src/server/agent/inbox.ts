@@ -69,3 +69,15 @@ const applied = () =>
     tenant(),
   ).map(toOpening);
 
+export function addEmail(input: {
+  subject: string;
+  body: string;
+  receivedAt: string;
+  externalId?: string | null;
+}): string | null {
+  if (input.externalId) {
+    const old = get(
+      "SELECT id FROM agent_inbox WHERE tenant_id=? AND external_id=?",
+      tenant(),
+      input.externalId,
+    );
