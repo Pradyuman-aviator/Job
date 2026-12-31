@@ -9,7 +9,17 @@ import type {
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { copy, send, useAct, useAgent } from "./api";
-import { ago, Decide, day, Facts, Head, Loading, plural, STATE } from "./parts";
+import {
+  ago,
+  Decide,
+  day,
+  Facts,
+  GhostNote,
+  Head,
+  Loading,
+  plural,
+  STATE,
+} from "./parts";
 import { MessageBox, Referrers } from "./Referrals";
 
 type Detail = {
@@ -38,6 +48,7 @@ export function OpeningPage() {
         <div className="ja-stack">
           <div className="ja-sheet">
             <Facts item={item} />
+            <GhostNote item={item} />
             <div className="ja-foot">
               <Decide item={item} />
               <a
