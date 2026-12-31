@@ -304,8 +304,24 @@
   height: 2.5rem;
   font-size: 1.25rem;
 }
-.ja-block dt {
-  font-size: 0.8rem;
+.ja-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.3rem;
+}
+.ja-facts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.55rem;
+  align-items: center;
+  max-width: 21rem;
+}
+.ja-facts .ja-icon {
+  grid-row: span 2;
+}
+.ja-facts dt {
+  font-size: 0.85rem;
+  line-height: 1.2;
   color: var(--soft);
 }
 .ja-block dd {
