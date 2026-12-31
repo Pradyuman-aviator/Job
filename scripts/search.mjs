@@ -59,3 +59,13 @@ const find = (folder, name) =>
     .map((entry) => join(folder, String(entry)))
     .find((path) => path.endsWith(name));
 
+async function install(home) {
+  const file = FILES[`${process.platform}-${process.arch}`];
+  if (!file) throw new Error("there is no version for this computer");
+  console.log("Setting up web search in the background. Only once.");
+  const uvHome = join(home, "uv");
+  await getArchive(
+    `https://github.com/astral-sh/uv/releases/download/${UV}/${file[0]}`,
+    uvHome,
+    { sha256: file[1] },
+  );
