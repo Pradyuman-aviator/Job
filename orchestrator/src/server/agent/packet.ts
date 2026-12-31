@@ -11,6 +11,7 @@ import { buildSheet, listAnswers } from "./answers";
 import { checkClaims } from "./claims";
 import { evaluateOne } from "./evaluate";
 import { feedFor } from "./feeds";
+import { listMatches, matchQuestions } from "./matching";
 import { listContacts } from "./people";
 import { listedSkills, listProof } from "./proof";
 import { getOpening, getSource } from "./scan";
