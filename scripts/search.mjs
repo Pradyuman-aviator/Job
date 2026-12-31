@@ -106,3 +106,27 @@ async function install(home) {
     );
   writeFileSync(join(home, "ready"), COMMIT);
 }
+const pythonIn = (home) =>
+  windows
+    ? join(home, "env", "Scripts", "python.exe")
+    : join(home, "env", "bin", "python");
+
+/**
+ * Starts web search beside the app and returns a function that stops it.
+ * The app never waits for it, and works without it.
+ */
+export function startSearch(root, dataDir) {
+  let child = null;
+  let stopped = false;
+  const own = process.env.WEBCRAWLER_SEARXNG_URL?.trim();
+  if (own || process.env.WEB_SEARCH === "off") return () => undefined;
+  const port = process.env.WEB_SEARCH_PORT || "8899";
+  const url = `http://127.0.0.1:${port}`;
+  process.env.WEBCRAWLER_SEARXNG_URL = url;
+  const work = async () => {
+    const up = await fetch(`${url}/healthz`, {
+      signal: AbortSignal.timeout(1_500),
+    }).then(
+      (response) => response.ok,
+      () => false,
+    );
