@@ -189,3 +189,12 @@
 .ja-title h2 a {
   text-decoration: none;
 }
+.ja-title h2 a:hover {
+  text-decoration: underline;
+}
+.ja-block {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr));
+  border-block: 1px solid var(--rule);
+  overflow: hidden;
+}
