@@ -25,3 +25,10 @@ describe("reading who works there from one line", () => {
     ["Loves tea", false],
   ])("%s", (line, expected) => expect(worksNow(line, "Acme")).toBe(expected));
 });
+
+describe("reading a LinkedIn result", () => {
+  it("keeps a recruiter who works there now", () => {
+    const person = readLinkedInHit(
+      hit("Asha Rao - Talent Acquisition at Acme | LinkedIn"),
+      "Acme",
+    );
