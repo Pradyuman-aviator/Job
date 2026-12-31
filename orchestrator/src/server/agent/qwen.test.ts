@@ -10,3 +10,16 @@ const box = (reply = PAGE): Toolbox & { call: ReturnType<typeof vi.fn> } => ({
   call: vi.fn(async () => ({ ok: true, text: reply })),
   close: async () => undefined,
 });
+const callTool = (name: string, input: object) => ({
+  role: "assistant" as const,
+  content: "",
+  tool_calls: [{ function: { name, arguments: { ...input } } }],
+});
+const say = (content: string) => ({ role: "assistant" as const, content });
+/** Plays back fixed replies and records what the model was sent. */
+function script(...replies: Array<Awaited<ReturnType<Chat>>>) {
+  const sent: Array<Record<string, unknown>> = [];
+  const ask: Chat = async (body) => {
+    sent.push(structuredClone(body));
+    return replies[Math.min(sent.length, replies.length) - 1];
+  };
