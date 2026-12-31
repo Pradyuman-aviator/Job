@@ -187,3 +187,14 @@ export function readFamily(title: string): {
       family: "adjacent",
       reason: `Near software: ${adjacent[0].toLowerCase()}`,
     };
+  return {
+    family: "off",
+    reason: "Title is not software or a neighbouring role",
+  };
+}
+
+export function skillsIn(text: string): string[] {
+  return Object.entries(SKILLS)
+    .filter(([, pattern]) => pattern.test(text))
+    .map(([name]) => name);
+}
