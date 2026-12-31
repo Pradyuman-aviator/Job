@@ -154,3 +154,16 @@ agentRouter.get(
     ok(res, { total: list.length, items: list.slice(0, 150) });
   }),
 );
+agentRouter.post(
+  "/openings",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        url: z.string().trim().url("Paste the full job link").max(3000),
+        title: z.string().trim().max(300).optional(),
+        employer: z.string().trim().max(200).optional(),
+        location: z.string().trim().max(300).optional(),
+        description: z.string().trim().max(60_000).optional(),
+      }),
+      req,
+    );
