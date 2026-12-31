@@ -407,3 +407,19 @@ function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
           : "No years of experience stated.",
         { resolveBy: level === "early" ? "nobody" : "employer" },
       ),
+    );
+  }
+  return out;
+}
+
+function location(
+  post: Posting,
+  facts: Facts,
+  rules: AgentRules,
+): EligibilityCheck {
+  const label = "Location";
+  const place = readPlace(post.location);
+  const limited = find(
+    post.description,
+    /\b(?:must (?:be|reside|live|work)|only (?:open to|considering|accept\w*|hir\w+)|residents? of|located in|based in|authori[sz]ed to work in|eligible to work in)\b[^.\n]{0,60}\b(united states|u\.?s\.?a?\b|canada|united kingdom|uk|europe|eu\b|germany|australia|singapore|latam|brazil)/i,
+  );
