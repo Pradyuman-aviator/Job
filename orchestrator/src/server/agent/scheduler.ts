@@ -55,8 +55,12 @@ const olderThan = (at: string | null, limit: number) =>
 
 export function startAgentScheduler(): void {
   const tick = () => {
+    // A source added by an update is read at once.
     // Compares clock times, so hours asleep count as time passed.
-    if (olderThan(scanStatus().finishedAt, SCAN_EVERY))
+    if (
+      !readKv("seeded_freehire", false) ||
+      olderThan(scanStatus().finishedAt, SCAN_EVERY)
+    )
       void runScan(
         olderThan(
           readKv<string | null>("last_discovery", null),
