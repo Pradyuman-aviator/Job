@@ -433,7 +433,12 @@ agentRouter.post(
       }),
       req,
     );
-    const about = input.openingId ? jobWords(opening(input.openingId)) : [];
+    const { openingId, referralId } = input;
+    const about = openingId
+      ? jobWords(opening(openingId))
+      : referralId
+        ? await attempt(() => referralWords(referralId))
+        : [];
     ok(res, checkClaims(input.text, listProof(), listedSkills(), about));
   }),
 );
