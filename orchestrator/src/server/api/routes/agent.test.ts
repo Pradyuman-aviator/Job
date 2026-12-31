@@ -60,6 +60,16 @@ describe.sequential("Job Agent", () => {
       error: json.error?.message,
     };
   }
+  async function confirmProof() {
+    await call("POST", "/proof", {
+      text: "Shipped Python services to Kubernetes",
+      group: "Work",
+    });
+    const { items } = (
+      await call<{ items: Array<{ id: string }> }>("GET", "/proof")
+    ).data;
+    await call("PATCH", `/proof/${items[0].id}`, { status: "confirmed" });
+  }
   const list = async (view = "possible") =>
     (await call<{ items: EvaluatedOpening[] }>("GET", `/openings?view=${view}`))
       .data.items;
@@ -152,6 +162,11 @@ describe.sequential("Job Agent", () => {
       }),
     );
     await scan.recordScan(source, many);
+    // Nothing is confirmed yet, so this is a preview that uses no jobs up.
+    const preview = (await call<TodayBrief>("GET", "/today")).data;
+    expect(preview.queue).toHaveLength(5);
+    expect(preview.queue[0].opening.firstShownOn).toBeNull();
+    await confirmProof();
     const first = (await call<TodayBrief>("GET", "/today")).data.queue;
     expect(first).toHaveLength(10);
     const same = (await call<TodayBrief>("GET", "/today")).data.queue;
