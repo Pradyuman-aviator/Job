@@ -761,3 +761,12 @@ function RulesForm() {
     setDraft(all);
     preview.mutate(all, { onSuccess: setChange });
   };
+  const names = (list: RuleChange["added"]) => (
+    <ul className="small">
+      {list.slice(0, 15).map((job) => (
+        <li key={job.id}>
+          <Link to={`/openings/${job.id}`}>{job.title}</Link>, {job.employer}
+        </li>
+      ))}
+    </ul>
+  );
