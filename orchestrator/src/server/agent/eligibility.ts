@@ -763,3 +763,18 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
               resolveBy: facts.bond ? "nobody" : "you",
               needsAnswer: facts.bond ? null : "bond",
             },
+          ),
+    );
+  const ppo = find(
+    text,
+    /\b(?:PPO|pre[- ]placement offer|full[- ]time (?:offer|conversion|opportunity)|convert\w* to full[- ]time)\b[^.\n]{0,80}/i,
+  );
+  if (ppo)
+    out.push(
+      check(
+        "ppo",
+        "Full-time offer",
+        "preference",
+        "Mentions a possible full-time offer. This is not a promise.",
+        { excerpt: ppo.excerpt },
+      ),
