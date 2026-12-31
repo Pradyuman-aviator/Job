@@ -18,7 +18,12 @@ import { Shell } from "./parts";
 import { QuestionsPage } from "./QuestionsPage";
 import { TodayPage } from "./TodayPage";
 
-export function AgentRoutes() {
+/**
+ * `location` is the address this screen was opened for. While a page fades out
+ * the browser is already at the next address; reading that one here would send
+ * the person straight back to Today.
+ */
+export function AgentRoutes({ location }: { location: Location }) {
   const { appMode, isPending } = useContext(AppModeContext);
   if (isPending) return null;
   if (appMode === "hosted") return <Navigate to="/jobs/ready" replace />;
