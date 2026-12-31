@@ -1,3 +1,4 @@
+import { hasAuthenticatedSession } from "@client/api";
 import { useContext } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppModeContext } from "@/client/components/layout";
