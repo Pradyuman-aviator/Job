@@ -87,3 +87,11 @@ export function pendingQuestions(
       affects: [],
       staleValue: saved?.value ?? null,
     };
+    if (wording && !entry.wordings.includes(wording))
+      entry.wordings.push(wording);
+    if (item && !entry.affects.some((other) => other.id === item.opening.id))
+      entry.affects.push({
+        id: item.opening.id,
+        title: item.opening.title,
+        employer: item.opening.employer,
+      });
