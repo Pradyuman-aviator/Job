@@ -59,7 +59,8 @@ export async function findTypst(root) {
     console.log("Getting Typst, which makes the resume PDFs. Only once.");
     await getArchive(
       `https://github.com/typst/typst/releases/download/v${VERSION}/${asset}`,
-      { signal: AbortSignal.timeout(180_000) },
+      folder,
+      { sha256 },
     );
     if (!response.ok) throw new Error(`the download said ${response.status}`);
     const bytes = Buffer.from(await response.arrayBuffer());
