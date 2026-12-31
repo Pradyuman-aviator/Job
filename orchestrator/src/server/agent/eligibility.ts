@@ -55,3 +55,16 @@ export function readPlace(location: string): Place {
       .replace(/[^a-z]/gi, "");
     return rest ? "elsewhere" : "remote_unstated";
   }
+  if (GLOBAL.test(location)) return "remote_open";
+  return location.trim() ? "elsewhere" : "remote_unstated";
+}
+
+type Found = { text: string; excerpt: string; match: RegExpMatchArray };
+function find(text: string, pattern: RegExp): Found | null {
+  const match = text.match(pattern);
+  if (!match || match.index === undefined) return null;
+  return {
+    text: match[0],
+    excerpt: excerptAt(text, match.index, match[0].length),
+    match,
+  };
