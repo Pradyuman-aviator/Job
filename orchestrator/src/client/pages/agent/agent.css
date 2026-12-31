@@ -303,3 +303,15 @@
 .ja label .soft {
   font-weight: 400;
 }
+.ja input:not([type="checkbox"]):not([type="file"]),
+.ja textarea,
+.ja select {
+  font: inherit;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid #7d959a;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+}
