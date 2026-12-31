@@ -56,3 +56,15 @@ CREATE TABLE IF NOT EXISTS agent_contacts (
   last_contact_at TEXT, follow_up_on TEXT,
   UNIQUE (tenant_id, name, company)
 );
+CREATE TABLE IF NOT EXISTS agent_submissions (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, opening_id TEXT NOT NULL,
+  state TEXT NOT NULL, at TEXT NOT NULL, receipt TEXT, note TEXT NOT NULL,
+  snapshot TEXT NOT NULL, UNIQUE (tenant_id, opening_id)
+);
+CREATE TABLE IF NOT EXISTS agent_inbox (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, kind TEXT NOT NULL,
+  subject TEXT NOT NULL, body TEXT NOT NULL, received_at TEXT NOT NULL,
+  due_at TEXT, due_text TEXT, due_zone TEXT, opening_id TEXT,
+  candidates TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+  external_id TEXT, UNIQUE (tenant_id, external_id)
+);
