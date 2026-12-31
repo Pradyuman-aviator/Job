@@ -5,7 +5,7 @@ import type {
   Packet,
   Submission,
 } from "@shared/agent-types";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { send, useAct, useAgent } from "./api";
