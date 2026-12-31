@@ -494,7 +494,7 @@ agentRouter.post(
     const board = await attempt(() => readJobAddress(url).board);
     if (!board)
       throw badRequest(
-        "This careers page is not on Greenhouse, Lever, Ashby or SmartRecruiters. Add single job links instead.",
+        "This careers page is not on Greenhouse, Lever or Ashby. Add single job links instead.",
       );
     const token =
       board.kind === "smartrecruiters"
