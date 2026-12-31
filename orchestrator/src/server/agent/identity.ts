@@ -7,3 +7,23 @@ export type JobAddress = {
   board: { kind: SourceKind; token: string } | null;
   jobId: string | null;
 };
+
+const TRACKING =
+  /^(utm_.*|ref|refid|referrer|source|src|gh_src|lever-source.*|lever-origin|fbclid|gclid|trk|trackingid|mc_[ce]id|igshid|_hs.*)$/i;
+
+/** Drops tracking parameters and keeps the ones that name the job. */
+export function canonicalUrl(raw: string): string {
+  const url = new URL(raw.trim());
+  if (url.protocol !== "https:" && url.protocol !== "http:")
+    throw new Error("Only web links are supported");
+  url.protocol = "https:";
+  url.hash = /job|req/i.test(url.hash) ? url.hash : "";
+  url.hostname = url.hostname.toLowerCase();
+  url.username = "";
+  url.password = "";
+  for (const name of [...url.searchParams.keys()])
+    if (TRACKING.test(name)) url.searchParams.delete(name);
+  url.searchParams.sort();
+  url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+  return url.toString();
+}
