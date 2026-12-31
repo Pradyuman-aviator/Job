@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/shantell-sans/full.css";
 @source "./";
 @plugin "@tailwindcss/typography";
 
@@ -44,7 +45,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: Barlow, sans-serif;
+  --font-sans: "Shantell Sans Variable", "Comic Neue", sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
   --font-serif: Georgia, serif;
   --radius: 0.5rem;
@@ -64,126 +65,177 @@
   --shadow-2xs: var(--shadow-2xs);
   --spacing: var(--spacing);
   --letter-spacing: var(--letter-spacing);
-  --shadow-offset-y: var(--shadow-offset-y);
-  --shadow-offset-x: var(--shadow-offset-x);
-  --shadow-spread: var(--shadow-spread);
-  --shadow-blur: var(--shadow-blur);
-  --shadow-opacity: var(--shadow-opacity);
-  --color-shadow-color: var(--shadow-color);
   --color-destructive-foreground: var(--destructive-foreground);
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: #20201e;
-  --foreground: oklch(28.815% 0.01599 96.892);
-  --card: oklch(0.9818 0.0054 95.0986);
-  --card-foreground: oklch(0.1908 0.002 106.5859);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2671 0.0196 98.939);
-  --primary: oklch(0.6916 0.1719 40.93);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.9245 0.0138 92.9892);
-  --secondary-foreground: oklch(0.4334 0.0177 98.6048);
-  --muted: oklch(0.9341 0.0153 90.239);
-  --muted-foreground: oklch(0.6059 0.0075 97.4233);
-  --accent: oklch(0.9245 0.0138 92.9892);
-  --accent-foreground: oklch(0.2671 0.0196 98.939);
-  --destructive: oklch(0.1908 0.002 106.5859);
-  --border: oklch(0.8847 0.0069 97.3627);
-  --input: oklch(0.7621 0.0156 98.3528);
-  --ring: oklch(0.6171 0.1375 39.0427);
-  --chart-1: oklch(0.5583 0.1276 42.9956);
-  --chart-2: oklch(0.6898 0.1581 290.4107);
-  --chart-3: oklch(0.8816 0.0276 93.128);
-  --chart-4: oklch(0.8822 0.0403 298.1792);
-  --chart-5: oklch(0.5608 0.1348 42.0584);
-  --sidebar: oklch(0.9663 0.008 98.8792);
-  --sidebar-foreground: oklch(0.359 0.0051 106.6524);
-  --sidebar-primary: oklch(0.6171 0.1375 39.0427);
-  --sidebar-primary-foreground: oklch(0.9881 0 0);
-  --sidebar-accent: oklch(0.9245 0.0138 92.9892);
-  --sidebar-accent-foreground: oklch(0.325 0 0);
-  --sidebar-border: oklch(0.9401 0 0);
-  --sidebar-ring: oklch(0.7731 0 0);
-  --destructive-foreground: oklch(1 0 0);
-  --shadow-color: oklch(0 0 0);
-  --shadow-opacity: 0.1;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-offset-x: 0;
-  --shadow-offset-y: 1px;
+  color-scheme: light;
+  --paper: #eaf5fc;
+  --sheet: #ffffff;
+  --ink: #2a2540;
+  --soft: #575370;
+  --line: #bccbdb;
+  --hot: #b3261a;
+  --ok: #1d7332;
+  --hold: #8f4c00;
+  --on-colour: #2a2540;
+  --hover: #d6ecfa;
+  --ground: url("/doodles/day/ground.webp");
+  --rule: url("/doodles/day/rule.webp");
+  --under: url("/doodles/day/under.webp");
+  --edge-card: url("/doodles/day/edge-card.webp");
+  --edge-chip: url("/doodles/day/edge-chip.webp");
+  --edge-field: url("/doodles/day/edge-field.webp");
+  --edge-yellow: url("/doodles/day/edge-yellow.webp");
+  --edge-sky: url("/doodles/day/edge-sky.webp");
+  --edge-green: url("/doodles/day/edge-green.webp");
+  --edge-pink: url("/doodles/day/edge-pink.webp");
+  --edge-dash: url("/doodles/day/edge-dash.webp");
+  --edge-red: url("/doodles/day/edge-red.webp");
+  --edge-orange: url("/doodles/day/edge-orange.webp");
+  --icon-tick: url("/doodles/day/icon/tick.webp");
+  --icon-ask: url("/doodles/day/icon/ask.webp");
+  --icon-cross: url("/doodles/day/icon/cross.webp");
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: #ffc928;
+  --primary-foreground: var(--on-colour);
+  --secondary: #8fd0f5;
+  --secondary-foreground: var(--on-colour);
+  --muted: #dcecf7;
+  --muted-foreground: var(--soft);
+  --accent: var(--hover);
+  --accent-foreground: var(--ink);
+  --destructive: var(--hot);
+  --destructive-foreground: #ffffff;
+  --border: var(--line);
+  --input: #7d86a0;
+  --ring: #3b86e0;
+  --chart-1: #e8452f;
+  --chart-2: #3b86e0;
+  --chart-3: #37a34a;
+  --chart-4: #8d5bc9;
+  --chart-5: #f5871f;
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-colour);
+  --sidebar-accent: var(--hover);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--ring);
+  --radius: 0.75rem;
   --letter-spacing: 0em;
   --spacing: 0.25rem;
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
   --tracking-normal: 0em;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 0 3px 0 rgb(42 37 64 / 0.12);
+  --shadow-lg: 0 4px 0 rgb(42 37 64 / 0.14);
+  --shadow-xl: 0 5px 0 rgb(42 37 64 / 0.14);
+  --shadow-2xl: 0 6px 0 rgb(42 37 64 / 0.16);
 }
 
+/* The old pages use pale tints as text, which only read on a dark page. */
+:root:not(.dark) {
+  --color-amber-50: #5e3200;
+  --color-amber-100: #6b3a00;
+  --color-amber-200: #7a4300;
+  --color-amber-300: #8a4b00;
+  --color-amber-400: #945200;
+  --color-yellow-200: #6b4a00;
+  --color-yellow-300: #755200;
+  --color-yellow-400: #7f5900;
+  --color-orange-200: #7f3300;
+  --color-orange-300: #8f3c00;
+  --color-orange-400: #9d4300;
+  --color-emerald-100: #0f4d2c;
+  --color-emerald-200: #135a34;
+  --color-emerald-300: #17673c;
+  --color-emerald-400: #1a7043;
+  --color-green-200: #135a2a;
+  --color-green-300: #176730;
+  --color-green-400: #1b7237;
+  --color-teal-300: #0c6660;
+  --color-teal-400: #0e6f68;
+  --color-cyan-300: #0b5f75;
+  --color-cyan-400: #0d6880;
+  --color-sky-200: #0b4f7a;
+  --color-sky-300: #0c5a8a;
+  --color-sky-400: #0e649a;
+  --color-blue-200: #1d448c;
+  --color-blue-300: #214f9f;
+  --color-blue-400: #2558b0;
+  --color-indigo-300: #3d3f9f;
+  --color-indigo-400: #4547b0;
+  --color-violet-300: #57389c;
+  --color-violet-400: #6040ab;
+  --color-purple-300: #65348f;
+  --color-purple-400: #703a9e;
+  --color-fuchsia-300: #86287f;
+  --color-pink-300: #94265c;
+  --color-pink-400: #a12a65;
+  --color-rose-100: #6f1024;
+  --color-rose-200: #80142b;
+  --color-rose-300: #931a33;
+  --color-rose-400: #a31e3a;
+  --color-red-200: #801a13;
+  --color-red-300: #941f17;
+  --color-red-400: #a6251b;
+}
+
+/* Night is the same drawing in chalk on a board. */
 .dark {
-  --background: #20201e;
-  --foreground: oklch(0.8074 0.0142 93.0137);
-  --card: oklch(0.2679 0.0036 106.6427);
-  --card-foreground: oklch(0.9818 0.0054 95.0986);
-  --popover: oklch(0.3085 0.0035 106.6039);
-  --popover-foreground: oklch(0.9211 0.004 106.4781);
-  --primary: oklch(0.6916 0.1719 40.93);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.9818 0.0054 95.0986);
-  --secondary-foreground: oklch(0.3085 0.0035 106.6039);
-  --muted: oklch(0.2213 0.0038 106.707);
-  --muted-foreground: oklch(0.7713 0.0169 99.0657);
-  --accent: oklch(0.213 0.0078 95.4245);
-  --accent-foreground: oklch(0.9663 0.008 98.8792);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --border: oklch(0.3618 0.0101 106.8928);
-  --input: oklch(0.4336 0.0113 100.2195);
-  --ring: oklch(0.6724 0.1308 38.7559);
-  --chart-1: oklch(0.6916 0.1719 40.93);
-  --chart-2: oklch(0.6898 0.1581 290.4107);
-  --chart-3: oklch(0.213 0.0078 95.4245);
-  --chart-4: oklch(0.3074 0.0516 289.323);
-  --chart-5: oklch(0.5608 0.1348 42.0584);
-  --sidebar: oklch(0.2357 0.0024 67.7077);
-  --sidebar-foreground: oklch(0.8074 0.0142 93.0137);
-  --sidebar-primary: oklch(0.325 0 0);
-  --sidebar-primary-foreground: oklch(0.9881 0 0);
-  --sidebar-accent: oklch(0.168 0.002 106.6177);
-  --sidebar-accent-foreground: oklch(0.8074 0.0142 93.0137);
-  --sidebar-border: oklch(0.9401 0 0);
-  --sidebar-ring: oklch(0.7731 0 0);
-  --destructive-foreground: oklch(1 0 0);
-  --radius: 0.5rem;
-  --shadow-color: oklch(0 0 0);
-  --shadow-opacity: 0.1;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-offset-x: 0;
-  --shadow-offset-y: 1px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl:
-    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  color-scheme: dark;
+  --paper: #26342f;
+  --sheet: #2f403a;
+  --ink: #f5f1e6;
+  --soft: #c5d0c7;
+  --line: #55695f;
+  --hot: #ffb0a0;
+  --ok: #a9e8ae;
+  --hold: #ffcf9a;
+  --on-colour: #1c2622;
+  --hover: #3b5047;
+  --ground: url("/doodles/night/ground.webp");
+  --rule: url("/doodles/night/rule.webp");
+  --under: url("/doodles/night/under.webp");
+  --edge-card: url("/doodles/night/edge-card.webp");
+  --edge-chip: url("/doodles/night/edge-chip.webp");
+  --edge-field: url("/doodles/night/edge-field.webp");
+  --edge-yellow: url("/doodles/night/edge-yellow.webp");
+  --edge-sky: url("/doodles/night/edge-sky.webp");
+  --edge-green: url("/doodles/night/edge-green.webp");
+  --edge-pink: url("/doodles/night/edge-pink.webp");
+  --edge-dash: url("/doodles/night/edge-dash.webp");
+  --edge-red: url("/doodles/night/edge-red.webp");
+  --edge-orange: url("/doodles/night/edge-orange.webp");
+  --icon-tick: url("/doodles/night/icon/tick.webp");
+  --icon-ask: url("/doodles/night/icon/ask.webp");
+  --icon-cross: url("/doodles/night/icon/cross.webp");
+
+  --primary: #ffe27a;
+  --secondary: #a9dcf0;
+  --muted: #2b3b35;
+  --destructive-foreground: var(--on-colour);
+  --input: #8fa398;
+  --ring: #8fc4ff;
+  --chart-1: #ff9a86;
+  --chart-2: #8fc4ff;
+  --chart-3: #9fe0a4;
+  --chart-4: #cdb2f5;
+  --chart-5: #ffbd80;
+  --shadow-md: 0 3px 0 rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 4px 0 rgb(0 0 0 / 0.25);
+  --shadow-xl: 0 5px 0 rgb(0 0 0 / 0.25);
+  --shadow-2xl: 0 6px 0 rgb(0 0 0 / 0.3);
 }
 
 @layer base {
@@ -195,7 +247,78 @@
     font-family: var(--font-sans);
     @apply bg-background text-foreground antialiased;
     letter-spacing: var(--tracking-normal);
+    font-variation-settings:
+      "INFM" 0,
+      "BNCE" 0;
   }
+
+  /* The drawn page sits behind everything and never scrolls. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--paper) var(--ground) center / cover;
+  }
+
+  h1,
+  h2 {
+    font-variation-settings:
+      "INFM" 60,
+      "BNCE" 14;
+  }
+}
+
+/* Hand-drawn edges. The outset puts the line on the box's own edge, so nothing moves. */
+:where(
+    .edge-card,
+    .edge-chip,
+    .edge-field,
+    .edge-red,
+    .edge-yellow,
+    .edge-sky,
+    .edge-green,
+    .edge-pink,
+    .border:is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl)
+  ) {
+  border: 1px solid transparent;
+  border-image: var(--edge-field) 48 / 20px / 10px stretch;
+}
+.edge-chip {
+  border-image-source: var(--edge-chip);
+}
+.edge-card,
+.border:is(.rounded-xl, .rounded-2xl) {
+  border-image-source: var(--edge-card);
+}
+.edge-red,
+.border[class*="border-destructive"],
+.border[class*="border-red-"],
+.border[class*="border-rose-"] {
+  border-image-source: var(--edge-red);
+}
+.border[class*="border-amber-"],
+.border[class*="border-orange-"] {
+  border-image-source: var(--edge-orange);
+}
+.border.border-dashed {
+  border-image-source: var(--edge-dash);
+}
+:where(.edge-yellow, .edge-sky, .edge-green, .edge-pink) {
+  border-image: var(--edge-yellow) 48 fill / 20px / 10px stretch;
+}
+.edge-sky {
+  border-image-source: var(--edge-sky);
+}
+.edge-green {
+  border-image-source: var(--edge-green);
+}
+.edge-pink {
+  border-image-source: var(--edge-pink);
+}
+/* Yellow is a crayon fill. As text on white paper it needs a darker pencil. */
+:root:not(.dark) .text-primary {
+  color: #7a5200;
 }
 
 /* Page transition animations */
