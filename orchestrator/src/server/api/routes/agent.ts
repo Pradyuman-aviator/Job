@@ -220,3 +220,11 @@ agentRouter.post(
       }),
       req,
     );
+    const { id } = opening(param(req));
+    const packet = await buildPacket(id);
+    await attempt(() =>
+      setSubmission(id, input.state, {
+        ...input,
+        snapshot: JSON.stringify(packet?.sheet ?? []),
+      }),
+    );
