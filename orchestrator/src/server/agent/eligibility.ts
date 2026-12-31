@@ -294,3 +294,10 @@ function cgpa(text: string, facts: Facts): EligibilityCheck | null {
     `Asks for ${need} out of ${scale}. You have ${facts.cgpa}.`,
     { excerpt: hit.excerpt },
   );
+}
+
+function backlogs(text: string, facts: Facts): EligibilityCheck | null {
+  const hit = find(
+    text,
+    /\b(?:no|without|zero)\s+(?:active |current |standing |pending )?(?:backlogs?|arrears?)\b/i,
+  );
