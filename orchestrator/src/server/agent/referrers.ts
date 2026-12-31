@@ -83,3 +83,12 @@ type Repo = {
   fork: boolean;
   archived: boolean;
 };
+type Commit = { author: { login: string; type: string } | null };
+type Person = {
+  login: string;
+  name: string | null;
+  company: string | null;
+  bio: string | null;
+  location: string | null;
+  html_url: string;
+};
