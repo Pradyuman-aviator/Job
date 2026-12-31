@@ -65,3 +65,13 @@ export function checkClaims(
       { sentence, ok: false, reason, proofId },
     ];
 
+    const blocked = best(
+      proof.filter((item) => item.status === "blocked" && hasFigures(item)),
+    );
+    if (figures.length > 0) {
+      const match = best(confirmed.filter(hasFigures));
+      if (!match || match.score < 2) {
+        if (blocked && blocked.score >= 2)
+          return bad("You blocked this claim.", blocked.item.id);
+        return bad(`No confirmed proof contains ${figures.join(", ")}.`);
+      }
