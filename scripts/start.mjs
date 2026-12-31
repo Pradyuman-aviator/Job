@@ -142,7 +142,10 @@ server.on("exit", (code) => {
   process.exit(code ?? 0);
 });
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
-  process.on(signal, () => server.kill());
+  process.on(signal, () => {
+    stopSearch();
+    server.kill();
+  });
 
 const waiting = setInterval(async () => {
   if (!(await isUp())) return;
