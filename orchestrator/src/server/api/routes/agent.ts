@@ -62,3 +62,10 @@ import { getJobOpsAppConfig } from "@server/config/app-mode";
 import { type Request, Router } from "express";
 import { z } from "zod";
 
+export const agentRouter = Router();
+
+// Personal answers and contacts belong on this laptop, not on a shared host.
+agentRouter.use((_req, _res, next) =>
+  next(getJobOpsAppConfig().appMode === "hosted" ? notFound() : undefined),
+);
+
