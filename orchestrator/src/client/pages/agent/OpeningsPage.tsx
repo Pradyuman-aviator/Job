@@ -294,7 +294,7 @@ export function OpeningsPage() {
         {!query.data ? (
           <Loading query={query} />
         ) : query.data.items.length === 0 ? (
-          <Empty art="look" title="Nothing here yet">
+          <Empty art="ask" title="Nothing here yet">
             {q
               ? "No opening matches this search. Try fewer words."
               : "Jobs appear here after employers are checked or you decide on them."}
