@@ -13,6 +13,12 @@ import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
 import { compareRules, evaluateAll, evaluateOne } from "@server/agent/evaluate";
 import { feedFor } from "@server/agent/feeds";
 import { checkOpenForm, openAndFill } from "@server/agent/fill";
+import {
+  employerKey,
+  hiddenKeys,
+  hideEmployer,
+  listHidden,
+} from "@server/agent/hidden";
 import { readJobAddress } from "@server/agent/identity";
 import {
   addEmail,
@@ -224,7 +230,12 @@ agentRouter.get(
         );
       })
       .sort((a, b) => b.priority - a.priority);
-    ok(res, { total: list.length, items: list.slice(0, 150), unstated });
+    ok(res, {
+      total: list.length,
+      items: list.slice(0, 150),
+      unstated,
+      hidden: listHidden().length,
+    });
   }),
 );
 agentRouter.post(
@@ -249,6 +260,7 @@ agentRouter.get(
     const found = opening(param(req));
     ok(res, {
       evaluated: evaluateOne(found.id),
+      hidden: hiddenKeys().has(employerKey(found.employer)),
       description: found.description,
       contacts: listKnown(found.employer),
       submission: getSubmission(found.id),
@@ -655,6 +667,21 @@ const rulesSchema = z
     coachOn: z.boolean(),
   })
   .partial();
+agentRouter.get(
+  "/hidden",
+  asyncRoute(async (_req, res) => ok(res, listHidden())),
+);
+agentRouter.post(
+  "/hidden",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({ employer: text(200), hidden: z.boolean() }),
+      req,
+    );
+    ok(res, await attempt(() => hideEmployer(input.employer, input.hidden)));
+  }),
+);
+
 agentRouter.get(
   "/rules",
   asyncRoute(async (_req, res) => ok(res, getRules())),
