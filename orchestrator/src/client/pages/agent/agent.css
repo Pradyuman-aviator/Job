@@ -718,8 +718,8 @@
 .ja-entry-art {
   padding: 2.4rem clamp(1.2rem, 5vw, 5rem);
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 1rem;
+  justify-items: start;
+  gap: 1.6rem;
 }
 .ja-entry-art img {
   width: min(100%, 33rem);
