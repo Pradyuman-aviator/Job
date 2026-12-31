@@ -168,3 +168,13 @@ describe("finding people to ask", () => {
     ]);
     expect(notes.join(" ")).toContain("not read to the end");
   });
+
+  it("does not trust an organisation that only shares the name", () => {
+    expect(isEmployersOrg(org, "Acme")).toBe(true);
+    expect(
+      isEmployersOrg({ ...org, blog: "https://a-fan.example" }, "Acme"),
+    ).toBe(false);
+    expect(
+      isEmployersOrg({ ...org, name: "Acme Fans", login: "fans" }, "Acme"),
+    ).toBe(false);
+  });
