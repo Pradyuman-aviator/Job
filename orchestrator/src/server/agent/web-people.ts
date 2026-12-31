@@ -106,3 +106,12 @@ export function readLinkedInHit(
       source: { label: "Their LinkedIn post", url },
       score: 7 + need(said),
     };
+  }
+  return null;
+}
+const leftThere = (line: string, employer: string) =>
+  new RegExp(
+    `\\b(?:ex|former(?:ly)?|previously)\\b[\\s:-]*${words(employer)}\\b`,
+    "i",
+  ).test(line);
+
