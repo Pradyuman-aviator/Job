@@ -402,6 +402,18 @@ function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
       ),
     );
   } else {
+    const open = find(
+      post.description,
+      /\b(?:freshers?|new grads?|recent graduates?|no (?:prior|previous) (?:work )?experience)\b[^.\n]{0,80}/i,
+    );
+    if (open && level === "open") {
+      out.push(
+        check("experience", "Experience", "satisfied", "Open to freshers.", {
+          excerpt: open.excerpt,
+        }),
+      );
+      return out;
+    }
     out.push(
       check(
         "experience",
