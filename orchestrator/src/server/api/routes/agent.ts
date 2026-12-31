@@ -320,3 +320,11 @@ agentRouter.post(
     ok(res, checkClaims(input.text, listProof(), listedSkills()));
   }),
 );
+const link = z.string().trim().url("Use a full link").max(2000).nullable();
+agentRouter.post(
+  "/proof",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({ group: text(200), text: text(1000), url: link.default(null) }),
+      req,
+    );
