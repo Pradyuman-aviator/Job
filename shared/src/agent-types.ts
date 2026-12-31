@@ -198,3 +198,68 @@ export type ProofItem = {
   origin: string;
 };
 
+export type ClaimFinding = {
+  sentence: string;
+  ok: boolean;
+  reason: string;
+  proofId: string | null;
+};
+
+export type SheetRow = {
+  question: string;
+  required: boolean;
+  intent: string | null;
+  status: "ready" | "needs_you" | "yours_to_tick";
+  value: string | null;
+  note: string;
+};
+
+export type Packet = {
+  openingId: string;
+  evidence: Array<{ need: string; required: boolean; proof: ProofItem | null }>;
+  resumeEdits: Array<{ change: string; because: string }>;
+  leadProof: ProofItem[];
+  sheet: SheetRow[];
+  sheetSource: string;
+  intro: { text: string; findings: ClaimFinding[]; to: string | null } | null;
+  interview: string[];
+};
+
+export type Contact = {
+  id: string;
+  name: string;
+  company: string;
+  role: string;
+  relation: string;
+  url: string | null;
+  source: string;
+  lastContactAt: string | null;
+  followUpOn: string | null;
+};
+
+export type SubmissionState =
+  | "preparing"
+  | "submitted"
+  | "confirmed"
+  | "uncertain";
+
+export type Submission = {
+  id: string;
+  openingId: string;
+  employer: string;
+  title: string;
+  location: string;
+  state: SubmissionState;
+  at: string;
+  receipt: string | null;
+  note: string;
+};
+
+export type InboxKind =
+  | "assessment"
+  | "interview"
+  | "offer"
+  | "rejection"
+  | "receipt"
+  | "other";
+
