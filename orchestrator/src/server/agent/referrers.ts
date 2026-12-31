@@ -23,3 +23,12 @@ import { getOpening } from "./scan";
 import { nowIso, readKv, writeKv } from "./store";
 import { normalizeName } from "./text";
 
+const MOST = 5;
+const GITHUB = "https://api.github.com";
+
+export type Found = Omit<
+  Referrer,
+  "message" | "findings" | "linkedin" | "messagedAt"
+> & {
+  score: number;
+};
