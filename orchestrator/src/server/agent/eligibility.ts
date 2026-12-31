@@ -339,7 +339,7 @@ export function readYears(
         .at(-1) ?? "";
     const around = lead + match[0];
     if (
-      !/experience|exp\b|working|hands[- ]on|building|professional|industry|software|engineering|development/i.test(
+      !/experience|exp\b|working|hands[- ]on|expertise|proficien\w+|must[- ]have|building|professional|industry|software|engineering|development/i.test(
         around,
       )
     )
