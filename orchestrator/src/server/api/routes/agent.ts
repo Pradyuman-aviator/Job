@@ -426,7 +426,11 @@ agentRouter.post(
   "/proof/claims",
   asyncRoute(async (req, res) => {
     const input = parse(
-      z.object({ text: text(10_000), openingId: text(100).optional() }),
+      z.object({
+        text: text(10_000),
+        openingId: text(100).optional(),
+        referralId: text(100).optional(),
+      }),
       req,
     );
     const about = input.openingId ? jobWords(opening(input.openingId)) : [];
