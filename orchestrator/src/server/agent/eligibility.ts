@@ -236,3 +236,17 @@ function cgpa(text: string, facts: Facts): EligibilityCheck | null {
       text,
       /\b(\d(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?))?\s*\+?\s*(?:and above\s*)?c?gpa\b/i,
     );
+  const percent = find(
+    text,
+    /\b([5-9]\d)\s*%\s*(?:and above|or above|throughout|aggregate|marks|in (?:x|10th|12th|graduation))/i,
+  );
+  if (!points && !percent) return null;
+  const label = "Marks";
+  if (percent && !points)
+    return check(
+      "cgpa",
+      label,
+      "missing",
+      `Asks for ${percent.match[1]}%. A CGPA is not converted to a percentage without your college's rule.`,
+      { excerpt: percent.excerpt, resolveBy: "you", needsAnswer: "percentage" },
+    );
