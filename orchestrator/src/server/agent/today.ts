@@ -154,6 +154,7 @@ export function buildToday(context: Context = readContext()): TodayBrief {
     hasProof ? context.rules.dailyLimit : PREVIEW,
     hasProof,
   );
+  // Without proof this is only a preview, so it must not use jobs up.
   inTransaction(() => {
     for (const item of fresh) {
       patch("agent_openings", item.opening.id, { first_shown_on: day });
