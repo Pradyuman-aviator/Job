@@ -50,3 +50,14 @@ const post = {
   location: "Remote",
   description: POSTING,
 };
+
+describe("postings the rules could not settle", () => {
+  it("keeps a point only when its quote is there and supports it", () => {
+    const good = checkReading(
+      {
+        ...nothing,
+        degree_quote: "students of every engineering background",
+        degree_rule: "any_branch",
+        place_quote: "This remote role is for people in Canada",
+        india_allowed: "no",
+      },
