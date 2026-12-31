@@ -1,5 +1,3 @@
-import { useDemoInfo } from "@client/hooks/useDemoInfo";
-import { useKeyboardAvailability } from "@client/hooks/useKeyboardAvailability";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -24,8 +22,6 @@ export function useOrchestratorUiState({
       ? window.matchMedia("(min-width: 1024px)").matches
       : false,
   );
-  const hasKeyboard = useKeyboardAvailability();
-  const demoInfo = useDemoInfo();
 
   useEffect(() => {
     if (!selectedJobId) {
@@ -54,15 +50,6 @@ export function useOrchestratorUiState({
     }
   }, [isDesktop, isDetailDrawerOpen]);
 
-  useEffect(() => {
-    if (demoInfo?.demoMode) return;
-    if (!hasKeyboard) return;
-    const hasSeen = localStorage.getItem("has-seen-keyboard-shortcuts");
-    if (!hasSeen) {
-      setIsHelpDialogOpen(true);
-    }
-  }, [demoInfo?.demoMode, hasKeyboard]);
-
   const openDetailDrawerForMobile = useCallback(() => {
     if (!isDesktop) {
       setIsDetailDrawerOpen(true);
@@ -81,9 +68,6 @@ export function useOrchestratorUiState({
 
   const onHelpDialogOpenChange = useCallback((open: boolean) => {
     setIsHelpDialogOpen(open);
-    if (!open) {
-      localStorage.setItem("has-seen-keyboard-shortcuts", "true");
-    }
   }, []);
 
   const isAnyModalOpen =
