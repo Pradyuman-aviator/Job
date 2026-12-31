@@ -136,3 +136,98 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+export function Head({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="ja-head">
+      <div>
+        <h1>{title}</h1>
+        {children ? <p>{children}</p> : null}
+      </div>
+      {action}
+    </header>
+  );
+}
+
+export function Loading({
+  query,
+}: {
+  query: { error: unknown; refetch: () => unknown };
+}) {
+  if (!query.error) return <p className="soft">Loading</p>;
+  return (
+    <div className="ja-note">
+      <p>
+        {query.error instanceof Error
+          ? query.error.message
+          : "This page could not load."}
+      </p>
+      <button type="button" onClick={() => void query.refetch()}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function Empty({
+  art,
+  title,
+  children,
+  action,
+}: {
+  art: "look" | "stamp" | "letter" | "line";
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="ja-empty">
+      <img src={`/doodles/${art}.webp`} alt="" width={720} height={720} />
+      <div>
+        <h2>{title}</h2>
+        <p>{children}</p>
+        {action ? <div className="ja-actions">{action}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+export function TitleBlock({ item }: { item: EvaluatedOpening }) {
+  const { opening, checks } = item;
+  const pay = checks.find(
+    (check) => check.key === "stipend" || check.key === "ctc",
+  );
+  const facts: Array<[string, ReactNode]> = [
+    ["Employer", opening.employer],
+    ["Place", opening.location || "Not stated"],
+    ["Pay", pay ? pay.detail.split(/\.\s|\.$/)[0] : "Not stated"],
+    ["Role fit", BAND[item.fit.band]],
+    ["Posted", day(opening.postedAt)],
+    opening.deadlineAt
+      ? [
+          "Closes",
+          <span key="due" className="hot">
+            {until(opening.deadlineAt)}
+          </span>,
+        ]
+      : ["Last checked", ago(opening.verifiedAt)],
+  ];
+  return (
+    <dl className="ja-block">
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
