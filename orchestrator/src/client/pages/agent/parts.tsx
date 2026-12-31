@@ -236,7 +236,7 @@ export function Head({
         {children ? <p>{children}</p> : null}
         {action ? <div className="ja-actions">{action}</div> : null}
       </div>
-      {action}
+      {art ? <Doodle scene={art} /> : null}
     </header>
   );
 }
