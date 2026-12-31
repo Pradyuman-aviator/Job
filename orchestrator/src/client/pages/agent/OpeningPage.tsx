@@ -184,3 +184,234 @@ export function OpeningPage() {
   );
 }
 
+const SAID: Record<Submission["state"], string> = {
+  preparing: "You are preparing this application.",
+  submitted: "Sent. Waiting for the employer to confirm it.",
+  confirmed: "The employer confirmed they received it.",
+  uncertain:
+    "You are not sure it went through. Check your email and the employer's site before trying again.",
+};
+
+function SubmissionBox({
+  item,
+  submission,
+}: {
+  item: EvaluatedOpening;
+  submission: Submission | null;
+}) {
+  const { id, applyUrl } = item.opening;
+  const act = useAct((body: Record<string, unknown>) =>
+    send("POST", `/openings/${id}/submission`, body),
+  );
+  const state = submission?.state;
+  const button = (
+    label: string,
+    body: Record<string, unknown>,
+    main = false,
+  ) => (
+    <button
+      type="button"
+      className={main ? "main" : undefined}
+      disabled={act.isPending}
+      onClick={() => act.mutate(body)}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <section className={state === "uncertain" ? "ja-note" : undefined}>
+      <h2>Your application</h2>
+      <p>
+        {state ? SAID[state] : "Not started. You always press Submit yourself."}
+      </p>
+      {submission?.receipt ? (
+        <p className="small soft">Receipt: {submission.receipt}</p>
+      ) : null}
+      <div className="ja-actions" style={{ marginTop: "0.7rem" }}>
+        {!state || state === "preparing" ? (
+          <>
+            <a
+              className="btn main"
+              href={applyUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                if (!state) act.mutate({ state: "preparing" });
+              }}
+            >
+              Open the form
+            </a>
+            {button("I submitted it", { state: "submitted" })}
+            {button("Not sure it went", { state: "uncertain" })}
+          </>
+        ) : null}
+        {state === "submitted"
+          ? button("They confirmed it", { state: "confirmed" })
+          : null}
+        {state === "uncertain" ? (
+          <>
+            {button("It was received", { state: "confirmed" }, true)}
+            {button("Checked, not received", {
+              state: "preparing",
+              checkedNotReceived: true,
+            })}
+          </>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+type FillReport = {
+  filled: string[];
+  left: Array<{ label: string; reason: string }>;
+};
+
+function PacketView({ id }: { id: string }) {
+  const navigate = useNavigate();
+  const query = useAgent<Packet>(`/openings/${id}/packet`);
+  const [report, setReport] = useState<FillReport | null>(null);
+  const fill = useAct(
+    () => send<FillReport>("POST", `/openings/${id}/fill`),
+    "Form filled. Check it, then submit it yourself.",
+  );
+  const studio = useAct(() =>
+    send<{ jobId: string }>("POST", `/openings/${id}/studio`),
+  );
+  const packet = query.data;
+  if (!packet) return <Loading query={query} />;
+  const ready = packet.sheet.filter((row) => row.status === "ready").length;
+  return (
+    <>
+      <section>
+        <h2>Your proof for this job</h2>
+        {packet.evidence.length === 0 ? (
+          <p className="soft">
+            The posting names no skill this app recognises.
+          </p>
+        ) : (
+          <ul className="ja-list">
+            {packet.evidence.map((row) => (
+              <li key={row.need} className="ja-item">
+                <div>
+                  <h3>{row.need}</h3>
+                  <p className="small">
+                    {row.proof
+                      ? row.proof.text
+                      : "No confirmed proof. Do not claim it."}
+                  </p>
+                </div>
+                <span className="soft small">
+                  {row.required ? "Asked for" : "Bonus"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {packet.resumeEdits.length > 0 ? (
+        <section>
+          <h2>Resume changes for this job</h2>
+          <p className="soft">
+            Your existing sentences stay as you wrote them.
+          </p>
+          <ul className="ja-list">
+            {packet.resumeEdits.map((edit) => (
+              <li key={edit.change}>
+                <strong>{edit.change}.</strong> {edit.because}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section>
+        <button
+          type="button"
+          disabled={studio.isPending}
+          onClick={() =>
+            studio.mutate(undefined, {
+              onSuccess: ({ jobId }) => navigate(`/job/${jobId}`),
+            })
+          }
+        >
+          Tailor the resume in JobOps
+        </button>
+        <p className="small soft">
+          Optional. Tailoring there needs an AI model.
+        </p>
+      </section>
+      <section>
+        <h2>Answer sheet</h2>
+        <p className="soft">
+          {packet.sheetSource}. {ready} of{" "}
+          {plural(packet.sheet.length, "answer")} ready.
+        </p>
+        <ul className="ja-list">
+          {packet.sheet.map((row) => (
+            <li key={row.question} className="ja-item">
+              <div>
+                <h3>
+                  {row.question.replace(/\*$/, "")}
+                  {row.required ? "" : " (optional)"}
+                </h3>
+                {row.value ? <p>{row.value}</p> : null}
+                <p className="small soft">{row.note}</p>
+              </div>
+              {row.value ? (
+                <button
+                  type="button"
+                  onClick={() => void copy(row.value ?? "", "Answer")}
+                >
+                  Copy
+                </button>
+              ) : row.status === "needs_you" && row.intent ? (
+                <Link to="/questions">Answer</Link>
+              ) : (
+                <span className="soft small">You fill this</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="ja-actions" style={{ marginTop: "0.8rem" }}>
+          <button
+            type="button"
+            disabled={fill.isPending}
+            onClick={() => fill.mutate(undefined, { onSuccess: setReport })}
+          >
+            {fill.isPending
+              ? "Filling the form"
+              : "Fill the simple fields for me"}
+          </button>
+        </div>
+        <p className="small soft">
+          Opens a separate Chrome window. It stops before Submit, and leaves
+          CAPTCHAs, pay and private questions to you.
+        </p>
+        {report ? (
+          <output className="ja-note">
+            Filled {plural(report.filled.length, "field")}.
+            {report.left.length > 0
+              ? ` Left for you: ${report.left.map((row) => row.label).join(", ")}.`
+              : ""}
+          </output>
+        ) : null}
+      </section>
+      {packet.intro ? <Intro intro={packet.intro} /> : null}
+      <section>
+        <h2>Practise these</h2>
+        {packet.interview.length === 0 ? (
+          <p className="soft">
+            Confirm some proof to get questions about your own work.
+          </p>
+        ) : (
+          <ul className="ja-list">
+            {packet.interview.map((question) => (
+              <li key={question}>{question}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
