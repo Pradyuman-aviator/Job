@@ -22,3 +22,12 @@ const raw = (jobId: string, change: Partial<RawOpening> = {}): RawOpening => ({
   updatedToken: null,
   ...change,
 });
+
+describe.sequential("Job Agent", () => {
+  let server: Server;
+  let baseUrl: string;
+  let closeDb: () => void;
+  let tempDir: string;
+  let scan: typeof import("@server/agent/scan");
+  let source: import("@server/agent/scan").SourceRow;
+
