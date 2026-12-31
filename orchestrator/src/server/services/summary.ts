@@ -17,6 +17,7 @@ import {
   renderPromptTemplate,
 } from "./prompt-templates";
 import { filterProfileProjectsForAi } from "./resumeProjects";
+import { keepToResume, resumeTitles } from "./tailoring-truth";
 import {
   getWritingStyle,
   stripKeywordLimitFromConstraints,
@@ -44,7 +45,7 @@ const TAILORING_SCHEMA: JsonSchemaDefinition = {
     properties: {
       headline: {
         type: "string",
-        description: "Job title headline matching the JD exactly",
+        description: "One of the titles the profile already has",
       },
       summary: {
         type: "string",
@@ -52,7 +53,7 @@ const TAILORING_SCHEMA: JsonSchemaDefinition = {
       },
       skills: {
         type: "array",
-        description: "Skills sections with keywords tailored to the job",
+        description: "Skills from the profile, most relevant to the job first",
         items: {
           type: "object",
           properties: {
@@ -187,11 +188,11 @@ export async function generateTailoring(
 
   return {
     success: true,
-    data: {
-      summary,
-      headline,
-      skills,
-    },
+    data: keepToResume(
+      { summary, headline, skills },
+      aiProfile,
+      stripHtmlTags(jobDescription),
+    ),
   };
 }
 
@@ -238,7 +239,7 @@ async function buildTailoringPrompt(
   const relevantProfile = {
     basics: {
       name: profile.basics?.name,
-      label: profile.basics?.label, // Original headline
+      titles: resumeTitles(profile),
       summary: profile.basics?.summary,
     },
     skills: profile.sections?.skills,
