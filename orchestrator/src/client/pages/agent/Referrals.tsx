@@ -222,3 +222,27 @@ function College({ saved }: { saved: string }) {
     (college: string) => send("PUT", "/college", { college }),
     "College saved",
   );
+  return (
+    <details open={!saved}>
+      <summary>{saved ? "Change your college" : "Add your college"}</summary>
+      <form
+        className="ja-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          save.mutate(String(form.get("college") ?? ""));
+        }}
+      >
+        <label>
+          College name, or its LinkedIn page link
+          <input name="college" defaultValue={saved} maxLength={200} />
+          <span className="small soft">
+            Used only for the alumni link. The page link gives closer results.
+          </span>
+        </label>
+        <button type="submit" disabled={save.isPending}>
+          Save college
+        </button>
+      </form>
+    </details>
+  );
