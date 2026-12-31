@@ -55,3 +55,16 @@ export function texToText(tex: string): string {
         /\\(?:textbf|textit|emph|texttt|underline|small|scshape)\{([^{}]*)\}/g,
         "$1",
       );
+  return text
+    .replace(/\$\|\$/g, " | ")
+    .replace(/\\sim/g, "~")
+    .replace(/\\times/g, "x")
+    .replace(/\\([%&#_$])/g, "$1")
+    .replace(/\\[a-zA-Z]+\*?(?:\[[^\]]*\])?/g, " ")
+    .replace(/\\\\(?:\[[^\]]*\])?/g, " ")
+    .replace(/``|''/g, '"')
+    .replace(/[{}$]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([.,;:)])/g, "$1")
+    .trim();
+}
