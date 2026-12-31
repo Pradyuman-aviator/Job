@@ -451,3 +451,20 @@ agentRouter.post(
       }),
       req,
     );
+    const board = await attempt(() => readJobAddress(url).board);
+    if (!board)
+      throw badRequest(
+        "This careers page is not on Greenhouse, Lever, Ashby or SmartRecruiters. Add single job links instead.",
+      );
+    const token =
+      board.kind === "smartrecruiters"
+        ? new URL(url).pathname.split("/").filter(Boolean)[0]
+        : board.token;
+    // Read it before saving, so a wrong link never becomes a silent source.
+    await attempt(() => feedFor(board.kind).list(token));
+    const id = addSource(board.kind, token, prettify(token), "you");
+    const source = getSource(id);
+    const added = source ? await scanSource(source) : 0;
+    ok(res, { id, added }, 201);
+  }),
+);
