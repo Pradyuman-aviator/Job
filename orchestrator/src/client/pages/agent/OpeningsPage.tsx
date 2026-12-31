@@ -13,3 +13,11 @@ const VIEWS: Array<[string, string]> = [
   ["off", "Other roles"],
 ];
 
+type AddResult = {
+  status: "added" | "known" | "needs_text";
+  id?: string;
+  reason?: string;
+  title?: string;
+  employer?: string;
+  location?: string;
+};
