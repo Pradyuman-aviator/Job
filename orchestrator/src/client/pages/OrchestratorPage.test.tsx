@@ -1711,7 +1711,7 @@ describe("OrchestratorPage", () => {
     });
   });
 
-  it("toggles the help dialog with shortcut", async () => {
+  it("opens the help dialog only with its shortcut", async () => {
     window.matchMedia = createMatchMedia(
       true,
     ) as unknown as typeof window.matchMedia;
