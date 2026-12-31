@@ -6,23 +6,20 @@ import { OnboardingGate } from "./OnboardingGate";
 
 vi.mock("@/client/api", () => ({ getAuthBootstrapStatus: vi.fn() }));
 
-vi.mock("@client/hooks/useOnboardingStatus", () => ({
-  useOnboardingStatus: vi.fn(),
-}));
-
-vi.mock("@client/hooks/useSettings", () => ({
-  useSettings: () => ({
-    error: null,
-  }),
-}));
-
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+const account = (setupRequired: boolean) =>
+  vi.mocked(getAuthBootstrapStatus).mockResolvedValue({
+    setupRequired,
+  } as never);
+const visit = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <OnboardingGate />
+      <Routes>
+        <Route path="/" element={<div>today</div>} />
+        <Route path="/onboarding" element={<div>onboarding</div>} />
+        <Route path="*" element={<div>page</div>} />
+      </Routes>
+    </MemoryRouter>,
   );
 };
 
