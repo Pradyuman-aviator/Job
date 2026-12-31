@@ -72,7 +72,7 @@ export function TodayPage() {
   const waiting = brief ? running || !brief.scan.finishedAt : false;
   const { refetch } = query;
   useEffect(() => {
-    if (!running) return;
+    if (!waiting) return;
     const timer = window.setInterval(() => void refetch(), 4_000);
     return () => window.clearInterval(timer);
   }, [running, refetch]);
