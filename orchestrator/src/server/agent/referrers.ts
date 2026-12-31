@@ -1,11 +1,12 @@
 /**
- * People you do not know who may refer you. Only public pages are read:
- * GitHub's open API, and the employer's own team page and blog. Every person
- * needs a page that ties them to the employer. The app drafts; you send.
+ * People you do not know who may refer you, from public pages only: a web
+ * search, GitHub's open API, and the employer's own team page and blog. Every
+ * person needs a page that ties them to the employer. The app drafts; you send.
  */
 import type {
   Opening,
   ProofItem,
+  Referrals,
   Referrer,
   ReferrerSearch,
 } from "@shared/agent-types";
@@ -19,11 +20,20 @@ import { addContact, listContacts, markMessaged, STRANGER } from "./people";
 import { getParts } from "./pipeline";
 import { listedSkills, listProof } from "./proof";
 import { type Chat, chat, openToolbox, type Toolbox, wasSeen } from "./qwen";
-import { getOpening } from "./scan";
-import { nowIso, readKv, writeKv } from "./store";
+import { getOpening, toOpening } from "./scan";
+import { all, newId, nowIso, readKv, tenant, writeKv } from "./store";
 import { normalizeName } from "./text";
+import {
+  HIRES,
+  type Hit,
+  peopleQueries,
+  readLinkedInHit,
+  type WebSearch,
+  worksNow,
+} from "./web-people";
 
-const MOST = 5;
+const MOST = 10;
+const MOST_HIRING = 4;
 const GITHUB = "https://api.github.com";
 
 export type Found = Omit<
@@ -364,10 +374,20 @@ const isName = (name: string, employer: string) =>
   /^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]*){1,3}$/u.test(name) &&
   !normalizeName(name).includes(normalizeName(employer));
 
+type Kind = "team" | "post" | "web";
+const ASKS: Record<Kind, (employer: string) => string> = {
+  team: (employer) =>
+    `List the people this page shows as working at ${employer}. Leave out customers, investors, advisers and people quoted from other companies.`,
+  post: (employer) =>
+    `Who wrote this post on the ${employer} blog? List only the named authors, not people the post talks about.`,
+  web: (employer) =>
+    `List the people this page says work at ${employer} now. Leave out people who left, and everyone from other companies.`,
+};
+
 async function namesOn(
   page: WebPage,
   employer: string,
-  kind: "team" | "post",
+  kind: Kind,
   ask: Chat,
 ): Promise<Array<{ name: string; role: string }>> {
   const reply = await ask({
@@ -379,11 +399,7 @@ async function namesOn(
       },
       {
         role: "user",
-        content: `${
-          kind === "team"
-            ? `List the people this page shows as working at ${employer}. Leave out customers, investors, advisers and people quoted from other companies.`
-            : `Who wrote this post on the ${employer} blog? List only the named authors, not people the post talks about.`
-        } Copy each name and job title exactly as written. Use an empty role when none is given. List nobody when no person is named.
+        content: `${ASKS[kind](employer)} Copy each name and job title exactly as written. Use an empty role when none is given. List nobody when no person is named.
 
 ${page.title}
 ${page.text}`,
@@ -529,6 +545,108 @@ export async function peopleOnSite(
   };
 }
 
+/* The whole web */
+
+/** The search engine on this computer, reached through WebCrawler. */
+export const searchThrough =
+  (toolbox: Toolbox): WebSearch =>
+  async (query) => {
+    const result = await toolbox.call("search_web", { query, limit: 20 });
+    if (!result.ok) throw new Error(clip(result.text, 200));
+    return (JSON.parse(result.text) as { results?: Hit[] }).results ?? [];
+  };
+
+export async function peopleOnWeb(
+  job: Job,
+  toolbox: Toolbox,
+  ask: Chat,
+  onStep: (now: string) => void = () => undefined,
+  wait = 1_500,
+): Promise<{ people: Found[]; note: string | null }> {
+  const search = searchThrough(toolbox);
+  const need = skillsIn(`${job.title}\n${job.description}`);
+  const shared = (line: string) =>
+    Math.min(2, skillsIn(line).filter((skill) => need.includes(skill)).length);
+  const people: Found[] = [];
+  const pages = new Map<string, Hit>();
+  let answered = 0;
+  let trouble = "";
+  for (const [i, query] of peopleQueries(job.employer, job.title).entries()) {
+    // Search engines are asked slowly, one question at a time.
+    if (i > 0) await new Promise((done) => setTimeout(done, wait));
+    onStep(`Searching the web: ${query}`);
+    let hits: Hit[];
+    try {
+      hits = await search(query);
+      answered += 1;
+    } catch (error) {
+      trouble = error instanceof Error ? error.message : "";
+      continue;
+    }
+    for (const hit of hits) {
+      const person = readLinkedInHit(hit, job.employer, shared);
+      if (person) {
+        const { source, ...rest } = person;
+        people.push({ ...rest, sources: [source] });
+      } else if (
+        !/linkedin\.com|facebook\.com|instagram\.com|glassdoor|ambitionbox|naukri|indeed\./i.test(
+          hostOf(hit.url),
+        ) &&
+        normalizeName(`${hit.title} ${hit.snippet}`).includes(
+          normalizeName(job.employer),
+        )
+      )
+        pages.set(hit.url, hit);
+    }
+  }
+  if (answered === 0)
+    return {
+      people,
+      note: `The web search did not answer. ${trouble}`.trim(),
+    };
+  for (const hit of [...pages.values()]
+    .sort(
+      (a, b) =>
+        Number(worksNow(b.snippet, job.employer)) -
+        Number(worksNow(a.snippet, job.employer)),
+    )
+    .slice(0, 3)) {
+    onStep(`Reading ${hit.url}`);
+    const page = await readPage(toolbox, hit.url);
+    if (!page) continue;
+    const named = await namesOn(page, job.employer, "web", ask);
+    const names = named.map((item) => item.name).filter(Boolean);
+    const flat = page.text.replace(/[*_#[\]()]/g, " ").replace(/\s+/g, " ");
+    for (const { name, role } of named) {
+      if (!isName(name, job.employer)) continue;
+      const beside = roleBeside(page.text, name, role, job.employer, names);
+      const at = flat.indexOf(name);
+      // The employer must stand close to the name, not just on the same page.
+      if (
+        beside === null ||
+        !worksNow(flat.slice(Math.max(0, at - 60), at + 260), job.employer)
+      )
+        continue;
+      people.push({
+        name,
+        about: beside,
+        why: `A public page says they work at ${job.employer}. Check that they still do`,
+        hook: `the page “${clip(page.title || hit.title, 60)}”`,
+        sources: [
+          { label: clip(page.title || hostOf(page.url), 70), url: page.url },
+        ],
+        score: roleScore(beside) + shared(beside),
+      });
+    }
+  }
+  return {
+    people,
+    note: people.length
+      ? null
+      : `The web search showed nobody it could tie to ${job.employer}.`,
+  };
+}
+
 /** One entry a person, best first. A short list is never padded. */
 export function pickBest(people: Found[], most = MOST): Found[] {
   const byName = new Map<string, Found>();
@@ -544,7 +662,9 @@ export function pickBest(people: Found[], most = MOST): Found[] {
     byName.set(key, {
       ...first,
       about: first.about || second.about,
-      why: first.why === second.why ? first.why : `${first.why}. ${second.why}`,
+      why: first.why.includes(second.why)
+        ? first.why
+        : `${first.why}. ${second.why}`,
       sources: [...first.sources, ...second.sources].filter(
         (source, i, list) =>
           list.findIndex((other) => other.url === source.url) === i,
@@ -552,7 +672,14 @@ export function pickBest(people: Found[], most = MOST): Found[] {
       score: first.score + Math.min(second.score, 2),
     });
   }
-  return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, most);
+  // Colleagues give referrals and recruiters read them, so show both.
+  let hiring = 0;
+  const extra: Found[] = [];
+  const best: Found[] = [];
+  for (const person of [...byName.values()].sort((a, b) => b.score - a.score))
+    if (HIRES.test(person.about) && ++hiring > MOST_HIRING) extra.push(person);
+    else best.push(person);
+  return [...best, ...extra].slice(0, most);
 }
 
 /* The message and the links you open yourself */
@@ -568,7 +695,7 @@ export function alumniLink(employer: string, college: string): string {
 }
 
 export function draftToStranger(
-  opening: Opening,
+  opening: Pick<Opening, "title" | "employer"> & { url: string | null },
   lead: ProofItem[],
   person: Pick<Referrer, "name" | "hook">,
 ): string {
@@ -578,57 +705,162 @@ export function draftToStranger(
     : "";
   return [
     `Hi${first},`,
-    `We have not met. I found you through ${person.hook}. I am applying for ${opening.title} at ${opening.employer}.`,
+    `We have not met. I found you through ${person.hook}. ${opening.url ? `I am applying for ${opening.title} at ${opening.employer}` : `I am looking for ${opening.title ? `${opening.title} work` : "a role"} at ${opening.employer}`}.`,
     ...claimLines(lead),
     "If this looks like a fit, would you be open to referring me, or telling me who to ask? If not, no problem at all.",
-    `The job: ${opening.url}`,
+    ...(opening.url ? [`The job: ${opening.url}`] : []),
   ].join("\n\n");
 }
 
-/* One search at a time, only for a job you chose */
+/* One search at a time, for a job or a company you chose */
 
 type Saved = { at: string; people: Found[]; notes: string[] };
+type Company = { id: string; employer: string; title: string };
+type Target = Job & {
+  id: string;
+  url: string | null;
+  lead: ProofItem[];
+  words: string[];
+};
 const keyOf = (id: string) => `referrers:${id}`;
+const COMPANIES = "referral_companies";
+const companies = () => readKv<Company[]>(COMPANIES, []);
 let running: { id: string; now: string } | null = null;
 
 export const getCollege = () => readKv<string>("college", "");
 export const saveCollege = (college: string) => writeKv("college", college);
 
-export function readReferrers(id: string): ReferrerSearch {
+function targetOf(id: string): Target {
   const opening = getOpening(id);
-  if (!opening) throw new Error("This job is not on this laptop");
+  if (opening)
+    return {
+      id,
+      title: opening.title,
+      employer: opening.employer,
+      description: opening.description,
+      url: opening.url,
+      lead: leadProof(id),
+      words: jobWords(opening),
+    };
+  const company = companies().find((item) => item.id === id);
+  if (!company) throw new Error("This search is not on this laptop");
+  const need = skillsIn(company.title);
+  return {
+    ...company,
+    description: "",
+    url: null,
+    lead: listProof()
+      .filter((item) => item.status === "confirmed")
+      .map((item) => ({
+        item,
+        shared: item.skills.filter((skill) => need.includes(skill)).length,
+      }))
+      .sort((a, b) => b.shared - a.shared)
+      .slice(0, 2)
+      .map(({ item }) => item),
+    words: [company.employer, company.title].filter(Boolean),
+  };
+}
+
+/** Words that name what the message is about. They are not claims about you. */
+export const referralWords = (id: string): string[] => targetOf(id).words;
+
+export function readReferrers(id: string): ReferrerSearch {
+  const target = targetOf(id);
   const saved = readKv<Saved | null>(keyOf(id), null);
   const college = getCollege();
-  const lead = leadProof(id);
   const proof = listProof();
   const skills = listedSkills();
   const asked = new Map(
-    listContacts(opening.employer).map((item) => [
+    listContacts(target.employer).map((item) => [
       normalizeName(item.name),
       item.lastContactAt,
     ]),
   );
   return {
+    employer: target.employer,
+    title: target.title,
     running: running?.id === id,
     now: running?.id === id ? running.now : null,
     at: saved?.at ?? null,
     notes: saved?.notes ?? [],
     college,
-    alumni: college ? alumniLink(opening.employer, college) : null,
+    alumni: college ? alumniLink(target.employer, college) : null,
     people: (saved?.people ?? []).map(({ score: _score, ...person }) => {
-      const message = draftToStranger(opening, lead, person);
+      const message = draftToStranger(target, target.lead, person);
       return {
         ...person,
-        linkedin: search(`${person.name} ${opening.employer}`),
+        linkedin:
+          person.sources.find((source) =>
+            /linkedin\.com\/in\//.test(source.url),
+          )?.url ?? search(`${person.name} ${target.employer}`),
         message,
         messagedAt: asked.get(normalizeName(person.name)) ?? null,
         findings: checkClaims(message, proof, skills, [
-          ...jobWords(opening),
+          ...target.words,
           person.hook,
         ]),
       };
     }),
   };
+}
+
+/** The search engine needs a moment to start, and may be off. */
+export const searchIsOn = async (): Promise<boolean> => {
+  const address = process.env.WEBCRAWLER_SEARXNG_URL;
+  if (!address) return false;
+  return fetch(new URL("/healthz", address), {
+    signal: AbortSignal.timeout(2_000),
+  }).then(
+    (response) => response.ok,
+    () => false,
+  );
+};
+
+/** Everything on the Referrals page: your searches, and jobs you may search. */
+export async function listReferrals(): Promise<Referrals> {
+  const row = (item: { id: string; employer: string; title: string }) => {
+    const saved = readKv<Saved | null>(keyOf(item.id), null);
+    return {
+      id: item.id,
+      employer: item.employer,
+      title: item.title,
+      at: saved?.at ?? null,
+      found: saved?.people.length ?? 0,
+      running: running?.id === item.id,
+    };
+  };
+  return {
+    webSearch: await searchIsOn(),
+    searches: companies().map(row),
+    jobs: all(
+      "SELECT * FROM agent_openings WHERE tenant_id=? AND decision='pursue' ORDER BY employer, title",
+      tenant(),
+    )
+      .map(toOpening)
+      .map(row),
+  };
+}
+
+export function addCompany(employer: string, title: string): string {
+  const list = companies();
+  const same = list.find(
+    (item) =>
+      normalizeName(item.employer) === normalizeName(employer) &&
+      normalizeName(item.title) === normalizeName(title),
+  );
+  if (same) return same.id;
+  const id = newId();
+  writeKv(COMPANIES, [{ id, employer, title }, ...list].slice(0, 100));
+  return id;
+}
+export function removeCompany(id: string): void {
+  if (running?.id === id) throw new Error("Wait for this search to finish.");
+  writeKv(
+    COMPANIES,
+    companies().filter((item) => item.id !== id),
+  );
+  writeKv(keyOf(id), null);
 }
 
 export async function findReferrers(
@@ -639,6 +871,9 @@ export async function findReferrers(
     ask: Chat;
     notMe?: string;
     siteOf?: (employer: string) => Promise<string>;
+    /** Is the search engine on this computer running? */
+    web?: boolean;
+    wait?: number;
   },
   onStep: (now: string) => void = () => undefined,
 ): Promise<{ people: Found[]; notes: string[] }> {
@@ -658,9 +893,25 @@ export async function findReferrers(
   let { site } = github;
   if (!tools.toolbox)
     notes.push(
-      "Team pages and blogs were not read, because WebCrawler is off.",
+      "The web, team pages and blogs were not read, because WebCrawler is off.",
     );
   else {
+    if (tools.web) {
+      try {
+        const found = await peopleOnWeb(
+          job,
+          tools.toolbox,
+          tools.ask,
+          onStep,
+          tools.wait,
+        );
+        people.push(...found.people);
+        if (found.note) notes.push(found.note);
+      } catch (error) {
+        notes.push(`The web search did not finish. ${reason(error)}`);
+      }
+    } else
+      notes.push("The web was not searched, because the search engine is off.");
     try {
       site ||= (await tools.siteOf?.(job.employer).catch(() => "")) ?? "";
       if (!site)
@@ -691,12 +942,7 @@ const siteOf = async (employer: string) =>
   );
 
 export function startReferrers(id: string): ReferrerSearch {
-  const opening = getOpening(id);
-  if (!opening) throw new Error("This job is not on this laptop");
-  if (opening.decision !== "pursue")
-    throw new Error(
-      "Choose Pursue first. People are looked up only for those.",
-    );
+  const target = targetOf(id);
   if (running)
     throw new Error("Another search for people is running. Wait for it.");
   const mine = { id, now: "Starting" };
@@ -709,8 +955,9 @@ export function startReferrers(id: string): ReferrerSearch {
       const github =
         listAnswers().find((item) => item.intent === "github")?.value ?? "";
       result = await findReferrers(
-        opening,
+        target,
         {
+          web: await searchIsOn(),
           read: readGitHub,
           toolbox,
           ask: chat,
@@ -743,20 +990,20 @@ export function startReferrers(id: string): ReferrerSearch {
 
 /** You sent it. The person joins your People list, with one follow-up date. */
 export function noteReferrerMessaged(id: string, name: string): void {
-  const opening = getOpening(id);
+  const target = targetOf(id);
   const person = readKv<Saved | null>(keyOf(id), null)?.people.find(
     (item) => item.name === name,
   );
-  if (!opening || !person) throw new Error("This person is not in the list");
+  if (!person) throw new Error("This person is not in the list");
   addContact({
     name,
-    company: opening.employer,
+    company: target.employer,
     role: person.about,
     relation: STRANGER,
     url: person.sources[0].url,
     source: person.sources[0].label,
   });
-  const contact = listContacts(opening.employer).find(
+  const contact = listContacts(target.employer).find(
     (item) => item.name === name,
   );
   if (contact) markMessaged(contact.id);
