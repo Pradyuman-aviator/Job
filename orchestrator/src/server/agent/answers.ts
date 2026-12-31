@@ -41,3 +41,10 @@ export const INTENTS: IntentDefinition[] = [
     "list",
     120,
   ),
+  def(
+    "relocate",
+    "Would you relocate for a job?",
+    "Applies to cities outside your list.",
+    "yes_no",
+    120,
+  ),
