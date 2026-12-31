@@ -8,3 +8,12 @@ import { evaluateAll, loadOpenings } from "./evaluate";
 import { countEvents, get, readKv, tenant, writeKv } from "./store";
 import { dayInIndia } from "./today";
 
+export function weekStart(at = new Date()): string {
+  const day = new Date(`${dayInIndia(at)}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+}
+
+export type Goals = CoachState["goals"];
+const GOALS: Goals = { applications: 5, messages: 3, practice: 2 };
+
