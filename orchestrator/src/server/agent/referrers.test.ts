@@ -61,3 +61,67 @@ const PAGES: Record<string, unknown> = {
   "/users/Visitor": person("Visitor", null),
   "/users/Mover": person("Mover", "Globex"),
 };
+const read: Read = async <T>(path: string) => {
+  if (path.startsWith("/repos/acme/engine/commits"))
+    return [
+      by("Ravi"),
+      by("Ravi"),
+      by("Visitor"),
+      by("Mover"),
+      by("acme-ci[bot]", "Bot"),
+    ] as T;
+  if (path.startsWith("/repos/")) return [] as T;
+  if (!(path in PAGES)) throw new Error("Not on GitHub");
+  return PAGES[path] as T;
+};
+const site: Record<string, { text: string; links?: string[][] }> = {
+  "https://acme.example": {
+    text: "Home",
+    links: [["Our team", "https://acme.example/team"]],
+  },
+  "https://acme.example/team": {
+    text: "Asha Rao Talent Partner. Kiran Dev, CTO at Globex: we love Acme.",
+  },
+};
+const toolbox: Toolbox = {
+  tools: [],
+  close: async () => undefined,
+  call: async (_name, input) => {
+    const page = site[String(input.url)];
+    return page
+      ? {
+          ok: true,
+          text: JSON.stringify({
+            url: input.url,
+            title: "Acme team",
+            text: page.text,
+            links: (page.links ?? []).map(([text, url]) => ({ text, url })),
+          }),
+        }
+      : { ok: false, text: "" };
+  },
+};
+const ask: Chat = async () => ({
+  role: "assistant",
+  content: JSON.stringify({
+    people: [
+      { name: "Asha Rao", role: "Talent Partner" },
+      { name: "Kiran Dev", role: "CTO" },
+      { name: "Invented Person", role: "Recruiter" },
+    ],
+  }),
+});
+
+describe("finding people to ask", () => {
+  it("keeps only people a public page ties to the employer", async () => {
+    const { people, notes } = await findReferrers(job, { read, toolbox, ask });
+    expect(people.map((item) => item.name).sort()).toEqual([
+      "Asha Rao",
+      "Meena Example",
+      "Ravi Example",
+    ]);
+    expect(notes).toEqual([]);
+    for (const found of people)
+      expect(found.sources[0].url).toMatch(/^https:\/\//);
+    expect(JSON.stringify(people)).not.toContain("meena@");
+  });
