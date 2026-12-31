@@ -363,45 +363,50 @@ export function OpeningCard({ item }: { item: EvaluatedOpening }) {
           <p>{opening.employer}</p>
         </div>
       </div>
-      <TitleBlock item={item} />
-      <div className="ja-body">
-        {opening.changeNote && opening.changedAt ? (
-          <p className="ja-note">
-            Changed {ago(opening.changedAt).toLowerCase()}. {opening.changeNote}
-          </p>
-        ) : null}
-        {item.why.length > 0 ? (
-          <ul className="ja-why">
-            {item.why.slice(0, 4).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        ) : null}
-        {item.blockers.length > 0 ? (
-          <div>
-            <h3>Still unknown</h3>
-            <ul className="ja-why unknown">
-              {item.blockers.slice(0, 3).map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {item.siblings.length > 0 ? (
-          <p className="small">
-            Also open in{" "}
-            {item.siblings.slice(0, 4).map((other, index) => (
-              <span key={other.id}>
-                {index > 0 ? ", " : ""}
-                <Link to={`/openings/${other.id}`}>
-                  {other.location || "another place"}
-                </Link>
-              </span>
-            ))}
-            . Each city is a separate application.
-          </p>
-        ) : null}
-      </div>
+      <Facts item={item} />
+      {opening.changeNote && opening.changedAt ? (
+        <p className="ja-note">
+          Changed {ago(opening.changedAt).toLowerCase()}. {opening.changeNote}
+        </p>
+      ) : null}
+      {item.why.length + item.blockers.length > 0 ? (
+        <div className="ja-reasons">
+          {item.why.length > 0 ? (
+            <div>
+              <h3>Why it fits</h3>
+              <ul className="ja-why">
+                {item.why.slice(0, 4).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {item.blockers.length > 0 ? (
+            <div>
+              <h3>Still unknown</h3>
+              <ul className="ja-why unknown">
+                {item.blockers.slice(0, 3).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {item.siblings.length > 0 ? (
+        <p className="small">
+          Also open in{" "}
+          {item.siblings.slice(0, 4).map((other, index) => (
+            <span key={other.id}>
+              {index > 0 ? ", " : ""}
+              <Link to={`/openings/${other.id}`}>
+                {other.location || "another place"}
+              </Link>
+            </span>
+          ))}
+          . Each city is a separate application.
+        </p>
+      ) : null}
       <div className="ja-foot">
         <Decide item={item} />
         <span className="push soft small">
