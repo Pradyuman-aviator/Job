@@ -251,6 +251,74 @@
       "INFM" 0,
       "BNCE" 0;
   }
+
+  /* The drawn page sits behind everything and never scrolls. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--paper) var(--ground) center / cover;
+  }
+
+  h1,
+  h2 {
+    font-variation-settings:
+      "INFM" 60,
+      "BNCE" 14;
+  }
+}
+
+/* Hand-drawn edges. The outset puts the line on the box's own edge, so nothing moves. */
+:where(
+    .edge-card,
+    .edge-chip,
+    .edge-field,
+    .edge-red,
+    .edge-yellow,
+    .edge-sky,
+    .edge-green,
+    .edge-pink,
+    .border:is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl)
+  ) {
+  border: 1px solid transparent;
+  border-image: var(--edge-field) 48 / 20px / 10px stretch;
+}
+.edge-chip {
+  border-image-source: var(--edge-chip);
+}
+.edge-card,
+.border:is(.rounded-xl, .rounded-2xl) {
+  border-image-source: var(--edge-card);
+}
+.edge-red,
+.border[class*="border-destructive"],
+.border[class*="border-red-"],
+.border[class*="border-rose-"] {
+  border-image-source: var(--edge-red);
+}
+.border[class*="border-amber-"],
+.border[class*="border-orange-"] {
+  border-image-source: var(--edge-orange);
+}
+.border.border-dashed {
+  border-image-source: var(--edge-dash);
+}
+:where(.edge-yellow, .edge-sky, .edge-green, .edge-pink) {
+  border-image: var(--edge-yellow) 48 fill / 20px / 10px stretch;
+}
+.edge-sky {
+  border-image-source: var(--edge-sky);
+}
+.edge-green {
+  border-image-source: var(--edge-green);
+}
+.edge-pink {
+  border-image-source: var(--edge-pink);
+}
+/* Yellow is a crayon fill. As text on white paper it needs a darker pencil. */
+:root:not(.dark) .text-primary {
+  color: #7a5200;
 }
 
 /* Page transition animations */
