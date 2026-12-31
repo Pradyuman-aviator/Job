@@ -273,7 +273,9 @@ function Saved({
           {item.context ? ` (${item.context})` : ""}
         </p>
         <h3>
-          {item.value}
+          {item.unit === "month" || item.unit === "date"
+            ? longDate(item.value)
+            : item.value}
           {UNIT[item.unit] ? ` ${UNIT[item.unit]?.toLowerCase()}` : ""}
         </h3>
         <p className="small soft">
