@@ -487,3 +487,21 @@ agentRouter.patch(
       z.object({ state: z.enum(["watching", "paused"]) }),
       req,
     );
+    patch("agent_sources", param(req), { state });
+    ok(res, null);
+  }),
+);
+
+const rulesSchema = z
+  .object({
+    maxYears: z.number().int().min(0).max(10),
+    allowSenior: z.boolean(),
+    includeRemoteUnstated: z.boolean(),
+    dailyLimit: z.number().int().min(3).max(10),
+    coachOn: z.boolean(),
+  })
+  .partial();
+agentRouter.get(
+  "/rules",
+  asyncRoute(async (_req, res) => ok(res, getRules())),
+);
