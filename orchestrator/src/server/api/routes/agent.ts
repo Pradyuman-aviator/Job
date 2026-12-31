@@ -496,10 +496,7 @@ agentRouter.post(
       throw badRequest(
         "This careers page is not on Greenhouse, Lever or Ashby. Add single job links instead.",
       );
-    const token =
-      board.kind === "smartrecruiters"
-        ? new URL(url).pathname.split("/").filter(Boolean)[0]
-        : board.token;
+    const { token } = board;
     // Read it before saving, so a wrong link never becomes a silent source.
     await attempt(() => feedFor(board.kind).list(token));
     const id = addSource(board.kind, token, prettify(token), "you");
