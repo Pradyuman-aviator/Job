@@ -462,8 +462,19 @@ describe("reading outside text", () => {
     ).toBe("Hello");
   });
   it("parses quoted CSV and refuses private addresses", () => {
-    expect(parseCsv('a,"b, ""c"""\r\nd,e')).toEqual([["a", 'b, "c"'], ["d", "e"]]);
-    for (const ip of ["127.0.0.1", "10.1.1.1", "192.168.0.2", "169.254.169.254", "::1", "fd00::1", "::ffff:127.0.0.1"])
+    expect(parseCsv('a,"b, ""c"""\r\nd,e')).toEqual([
+      ["a", 'b, "c"'],
+      ["d", "e"],
+    ]);
+    for (const ip of [
+      "127.0.0.1",
+      "10.1.1.1",
+      "192.168.0.2",
+      "169.254.169.254",
+      "::1",
+      "fd00::1",
+      "::ffff:127.0.0.1",
+    ])
       expect(isPrivateAddress(ip)).toBe(true);
     expect(isPrivateAddress("140.82.121.4")).toBe(false);
   });
