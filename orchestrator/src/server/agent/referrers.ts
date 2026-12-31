@@ -32,7 +32,8 @@ import {
   worksNow,
 } from "./web-people";
 
-const MOST = 5;
+const MOST = 10;
+const MOST_HIRING = 4;
 const GITHUB = "https://api.github.com";
 
 export type Found = Omit<
