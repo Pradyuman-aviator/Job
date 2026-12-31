@@ -623,8 +623,10 @@
   display: grid;
   grid-template-columns: 1.7rem minmax(0, 1fr) auto;
   gap: 0 0.4rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+}
+.ja-plan > li:last-child {
+  padding-bottom: 0;
 }
 .ja-plan li::before {
   content: counter(step);
