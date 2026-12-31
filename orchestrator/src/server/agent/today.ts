@@ -273,3 +273,13 @@ function makePlan(input: {
       minutes: Math.min(8, input.queue.length),
       link: "/#queue",
     });
+  const next = input.waiting[0];
+  if (next)
+    add({
+      title: `Finish ${next.opening.employer}`,
+      detail: next.nextAction,
+      minutes: 5,
+      link: `/openings/${next.opening.id}`,
+    });
+  return steps;
+}
