@@ -36,7 +36,7 @@ export function AgentRoutes({ location }: { location: Location }) {
     );
   return (
     <Shell>
-      <Routes>
+      <Routes location={location}>
         <Route path="/" element={<TodayPage />} />
         <Route path="/openings" element={<OpeningsPage />} />
         <Route path="/openings/:id" element={<OpeningPage />} />
