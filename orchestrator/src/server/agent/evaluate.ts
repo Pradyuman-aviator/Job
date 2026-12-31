@@ -96,7 +96,12 @@ export function evaluate(
   let known = cache.get(key);
   if (!known) {
     known = {
-      checks: checkEligibility(opening, context.facts, context.rules),
+      checks: applyReading(
+        checkEligibility(opening, context.facts, context.rules),
+        reading?.reading,
+        context.facts,
+        context.rules.maxYears,
+      ),
       fit: scoreFit(
         opening.title,
         opening.description,
