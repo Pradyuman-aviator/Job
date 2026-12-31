@@ -75,3 +75,13 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
     String.raw`\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+${month}|${month}\s+(\d{1,2})(?:st|nd|rd|th)?)\b,?\s*(20\d\d)?`,
     "gi",
   );
+  for (const match of text.matchAll(date)) {
+    const around = text.slice(
+      Math.max(0, match.index - 90),
+      match.index + match[0].length + 45,
+    );
+    if (!due.test(around)) continue;
+    const day = Number(match[1] ?? match[4]);
+    const monthIndex = MONTHS.indexOf(
+      (match[2] ?? match[3]).toLowerCase().slice(0, 3),
+    );
