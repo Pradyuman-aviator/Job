@@ -351,3 +351,11 @@ export function readYears(
     if (!best || years > best.years)
       best = { years, excerpt: excerptAt(text, match.index, match[0].length) };
   }
+  return best;
+}
+
+const EARLY =
+  /\b(intern(?:ship)?|graduate|new grad|fresher|freshers|entry[- ]level|early career|campus|trainee|apprentice|junior|jr\.?|sde[- ]?(?:1|i)\b|engineer[- ]?(?:1|i)\b|associate (?:software|developer|engineer))\b/i;
+const SENIOR =
+  /\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect|distinguished|fellow|chief|(?:sde|engineer|developer|swe)[- ]?(?:2|3|4|ii|iii|iv)|sme)\b/i;
+
