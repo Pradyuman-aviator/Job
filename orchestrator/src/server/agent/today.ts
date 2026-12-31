@@ -160,3 +160,24 @@ export function buildToday(context: Context = readContext()): TodayBrief {
       item.opening.laterUntil &&
       item.opening.laterUntil <= day,
   );
+  const queue = [
+    ...returned,
+    ...shownToday.filter(
+      (item) => !item.opening.decision && item.verdict !== "excluded",
+    ),
+    ...fresh,
+  ].sort((a, b) => b.priority - a.priority);
+  const waiting = list
+    .filter(
+      (item) =>
+        item.opening.decision === "pursue" && !sent.has(item.opening.id),
+    )
+    .sort((a, b) => b.priority - a.priority);
+  const recent = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const changed = possible.filter(
+    (item) =>
+      (item.opening.changedAt ?? "") > recent &&
+      item.opening.firstShownOn &&
+      item.opening.firstShownOn !== day &&
+      item.opening.decision !== "skip",
+  );
