@@ -73,3 +73,15 @@ export function readCoach(): CoachState {
   const wanted = evaluateAll().filter(
     (item) => item.verdict !== "excluded" && item.fit.family === "core",
   );
+  for (const item of wanted)
+    for (const skill of item.fit.skills)
+      if (skill.required && skill.proofIds.length === 0 && !skill.listed)
+        gaps.set(skill.skill, (gaps.get(skill.skill) ?? 0) + 1);
+  const ids = new Set(wanted.map((item) => item.opening.id));
+  const count = (where: string) =>
+    Number(
+      get(
+        `SELECT COUNT(*) n FROM agent_openings WHERE tenant_id=? AND ${where}`,
+        tenant(),
+      )?.n ?? 0,
+    );
