@@ -95,3 +95,11 @@ describe("eligibility", () => {
     expect(find(checks, "gradBatch")).toMatchObject({ state: "excluded", excerpt: expect.stringContaining("2027 batch") });
     expect(verdictOf(checks)).toBe("excluded");
   });
+  it("asks for the graduation month instead of guessing it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "Open to 2028 graduates."),
+      { ...facts, gradMonth: null },
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "gradBatch")).toMatchObject({ state: "missing", needsAnswer: "grad_month" });
+  });
