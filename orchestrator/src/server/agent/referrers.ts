@@ -385,3 +385,105 @@ async function namesOn(
             : `Who wrote this post on the ${employer} blog? List only the named authors, not people the post talks about.`
         } Copy each name and job title exactly as written. Use an empty role when none is given. List nobody when no person is named.
 
+${page.title}
+${page.text}`,
+      },
+    ],
+    format: {
+      type: "object",
+      properties: {
+        people: {
+          type: "array",
+          maxItems: 25,
+          items: {
+            type: "object",
+            properties: { name: { type: "string" }, role: { type: "string" } },
+            required: ["name", "role"],
+          },
+        },
+      },
+      required: ["people"],
+    },
+  });
+  return (JSON.parse(reply.content) as { people: [] }).people;
+}
+
+export async function peopleOnSite(
+  job: Job,
+  site: string,
+  toolbox: Toolbox,
+  ask: Chat,
+  onStep: (now: string) => void = () => undefined,
+): Promise<{ people: Found[]; note: string | null }> {
+  onStep(`Opening ${site}`);
+  const home = await readPage(toolbox, `https://${site}`);
+  if (!home) return { people: [], note: `${site} could not be read.` };
+  const base = hostOf(home.url);
+  const own = (link: string) => {
+    const host = hostOf(link);
+    return host === base || host.endsWith(`.${base}`) || host === site;
+  };
+  const pathOf = (link: string) => new URL(link).pathname;
+  const links = home.links.filter((link) => own(link.url));
+  const team = links
+    .filter((link) => TEAM.test(pathOf(link.url)))
+    .map((link) => link.url);
+  if (team.length === 0)
+    team.push(`https://${base}/about`, `https://${base}/team`);
+  const blog =
+    links.find(
+      (link) => /engineering|tech/i.test(link.url) && BLOG.test(link.url),
+    ) ?? links.find((link) => BLOG.test(link.url));
+
+  const pages: Array<{ page: WebPage; kind: "team" | "post" }> = [];
+  // Two addresses may lead to the same page.
+  const add = (page: WebPage | null, kind: "team" | "post") => {
+    if (page && !pages.some((item) => item.page.url === page.url))
+      pages.push({ page, kind });
+  };
+  for (const url of [...new Set(team)].slice(0, 2)) {
+    onStep(`Reading ${url}`);
+    const page = await readPage(toolbox, url);
+    add(page, "team");
+  }
+  // An About page often links to the page that has the names.
+  const deeper = pages
+    .flatMap(({ page }) => page.links)
+    .find(
+      (link) =>
+        own(link.url) &&
+        /\b(?:team|people|leadership)\/?$/i.test(pathOf(link.url)) &&
+        !pages.some(({ page }) => page.url === link.url),
+    );
+  if (deeper) {
+    onStep(`Reading ${deeper.url}`);
+    const page = await readPage(toolbox, deeper.url);
+    add(page, "team");
+  }
+  onStep("Looking for the blog");
+  const index = await readPage(toolbox, blog?.url ?? `https://${base}/blog`);
+  if (index) {
+    const need = skillsIn(`${job.title}\n${job.description}`);
+    const root = pathOf(index.url).replace(/\/$/, "");
+    const posts = index.links
+      .filter(
+        (link) =>
+          own(link.url) &&
+          link.text.length > 18 &&
+          pathOf(link.url).length > root.length + 8 &&
+          !/\/(?:tags?|categor\w+|authors?|page)\//.test(link.url),
+      )
+      .map((link) => ({
+        link,
+        shared: skillsIn(link.text).filter((skill) => need.includes(skill))
+          .length,
+      }))
+      .sort((a, b) => b.shared - a.shared);
+    const urls = [...new Set(posts.map(({ link }) => link.url))].slice(0, 3);
+    for (const url of urls) {
+      onStep(`Reading ${url}`);
+      const page = await readPage(toolbox, url);
+      add(page, "post");
+    }
+  }
+
