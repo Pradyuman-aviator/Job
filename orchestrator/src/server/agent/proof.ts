@@ -170,7 +170,7 @@ function parseText(text: string): ParsedResume {
       items.push({
         group: group || section,
         text: bullet[1].trim(),
-        url: bullet[1].match(/https?:\/\/\S+/)?.[0] ?? null,
+        url: link?.[1] ?? bullet[1].match(/https?:\/\/\S+/)?.[0] ?? groupUrl,
       });
     else if (previous && previous.group === group && /^[a-z(]/.test(line))
       previous.text += ` ${line}`;
