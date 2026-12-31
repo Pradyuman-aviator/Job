@@ -29,3 +29,21 @@ const STATES: Array<[Submission["state"], string]> = [
   ["confirmed", "Confirmed by the employer"],
 ];
 
+export function ApplicationsPage() {
+  const query = useAgent<Submission[]>("/submissions");
+  if (!query.data) return <Loading query={query} />;
+  const list = query.data;
+  return (
+    <>
+      <Head title="Applications">
+        What you sent, and what still needs checking.
+      </Head>
+      {list.length === 0 ? (
+        <Empty
+          art="letter"
+          title="Nothing sent yet"
+          action={
+            <Link className="btn main" to="/">
+              Go to today's list
+            </Link>
+          }
