@@ -730,6 +730,41 @@ let running: { id: string; now: string } | null = null;
 export const getCollege = () => readKv<string>("college", "");
 export const saveCollege = (college: string) => writeKv("college", college);
 
+function targetOf(id: string): Target {
+  const opening = getOpening(id);
+  if (opening)
+    return {
+      id,
+      title: opening.title,
+      employer: opening.employer,
+      description: opening.description,
+      url: opening.url,
+      lead: leadProof(id),
+      words: jobWords(opening),
+    };
+  const company = companies().find((item) => item.id === id);
+  if (!company) throw new Error("This search is not on this laptop");
+  const need = skillsIn(company.title);
+  return {
+    ...company,
+    description: "",
+    url: null,
+    lead: listProof()
+      .filter((item) => item.status === "confirmed")
+      .map((item) => ({
+        item,
+        shared: item.skills.filter((skill) => need.includes(skill)).length,
+      }))
+      .sort((a, b) => b.shared - a.shared)
+      .slice(0, 2)
+      .map(({ item }) => item),
+    words: [company.employer, company.title].filter(Boolean),
+  };
+}
+
+/** Words that name what the message is about. They are not claims about you. */
+export const referralWords = (id: string): string[] => targetOf(id).words;
+
 export function readReferrers(id: string): ReferrerSearch {
   const opening = getOpening(id);
   if (!opening) throw new Error("This job is not on this laptop");
