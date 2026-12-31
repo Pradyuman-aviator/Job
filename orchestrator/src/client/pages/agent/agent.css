@@ -287,3 +287,11 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.ja button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.ja button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
