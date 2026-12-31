@@ -123,6 +123,7 @@ run("Checking the database.", process.execPath, [
 
 const typst = await findTypst(root);
 if (typst) process.env.TYPST_BIN = typst;
+const stopSearch = startSearch(root, process.env.DATA_DIR);
 
 const log = join(process.env.DATA_DIR, "server.log");
 console.log("Starting.");
