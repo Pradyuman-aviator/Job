@@ -1646,9 +1646,42 @@ async function extractWithTextChatCompletions(args: {
   documentText: string;
   requestId: string | undefined;
 }): Promise<string> {
-  const url = resolveChatCompletionsUrl(
-    args.baseUrl || getDefaultChatCompletionsBaseUrl(args.provider),
-    args.provider,
+  const messages = [
+    { role: "system" as const, content: SYSTEM_PROMPT },
+    {
+      role: "user" as const,
+      content: buildDocumentTextPrompt(
+        args.documentText,
+        args.fileName,
+        args.mediaType,
+      ),
+    },
+  ];
+  const baseUrl =
+    args.baseUrl || getDefaultChatCompletionsBaseUrl(args.provider);
+  // The local Qwen needs Ollama's own address: there it can be told not to
+  // think at length, and to read more than 4,096 tokens.
+  const native =
+    args.provider === "ollama" && usesNativeChat(args.model)
+      ? buildNativeChatRequest({
+          baseUrl: baseUrl.replace(/\/v1(?:\/chat\/completions)?\/?$/, ""),
+          model: args.model,
+          messages,
+        })
+      : null;
+  const response = await fetch(
+    native?.url ?? resolveChatCompletionsUrl(baseUrl, args.provider),
+    {
+      method: "POST",
+      headers: buildHeaders({
+        apiKey: args.apiKey,
+        provider: args.provider,
+      }),
+      body: JSON.stringify(
+        native?.body ?? { model: args.model, stream: false, messages },
+      ),
+      signal: AbortSignal.timeout(LOCAL_CHAT_COMPLETIONS_TIMEOUT_MS()),
+    },
   );
   const response = await fetch(url, {
     method: "POST",
