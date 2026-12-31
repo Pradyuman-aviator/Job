@@ -175,3 +175,10 @@ ${typed.map((field, i) => `${i + 1}. ${field.label}: ${field.value.slice(0, 600)
                 field: { type: "integer", minimum: 1, maximum: typed.length },
                 problem: { type: "string" },
               },
+              required: ["field", "problem"],
+            },
+          },
+        },
+        required: ["problems"],
+      },
+    });
