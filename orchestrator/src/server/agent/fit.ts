@@ -211,3 +211,64 @@ function requirements(
   const bonus = description.search(
     /\b(?:nice[- ]to[- ]have|good[- ]to[- ]have|bonus|preferred (?:qualifications|skills)|plus points|brownie points|it'?s a plus)\b/i,
   );
+  const must = bonus > 200 ? description.slice(0, bonus) : description;
+  const needed = new Set(skillsIn(must));
+  return skillsIn(description).map((skill) => ({
+    skill,
+    required: needed.has(skill),
+  }));
+}
+
+export function scoreFit(
+  title: string,
+  description: string,
+  proof: ProofItem[],
+  listed: string[],
+): RoleFit {
+  const { family, reason } = readFamily(title);
+  const usable = proof.filter((item) => item.status === "confirmed");
+  const skills = requirements(description).map(({ skill, required }) => ({
+    skill,
+    required,
+    proofIds: usable
+      .filter((item) => item.skills.includes(skill))
+      .map((item) => item.id),
+    listed: listed.includes(skill),
+  }));
+  const text = `${title}\n${description}`;
+  const mine = new Set(usable.flatMap((item) => item.domains));
+  const domains = Object.entries(DOMAINS)
+    .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
+    .map(([name]) => name);
+
+  let got = 0;
+  let total = 0;
+  for (const item of skills) {
+    const weight = item.required ? 1 : 0.4;
+    total += weight;
+    got += weight * (item.proofIds.length > 0 ? 1 : item.listed ? 0.5 : 0);
+  }
+  // A small prior stops a posting naming one skill from looking perfect.
+  const cover = got / (total + 1.5);
+  const score =
+    cover +
+    Math.min(domains.length, 2) * 0.12 +
+    (readLevel(title) === "early" ? 0.1 : 0) -
+    (family === "adjacent" ? 0.05 : 0);
+  let band: FitBand = "weak";
+  if (description.length < 300 || skills.length === 0) band = "unread";
+  else if (score >= 0.62) band = "strong";
+  else if (score >= 0.42) band = "good";
+  else if (score >= 0.25) band = "stretch";
+  return {
+    family,
+    familyReason: reason,
+    band,
+    score: Math.round(score * 1000) / 1000,
+    skills,
+    domains,
+  };
+}
+
+export const titleKey = (employer: string, title: string) =>
+  `${employer.toLowerCase().trim()}|${normalizeTitle(title)}`;
