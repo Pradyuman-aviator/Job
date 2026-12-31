@@ -68,6 +68,9 @@ export const OnboardingGate: React.FC = () => {
     return <Navigate to="/onboarding" replace />;
   }
 
+  // The agent works without a model or a JobOps resume.
+  if (isAgentPath(location.pathname)) return null;
+
   return <OnboardingRedirect pathname={location.pathname} />;
 };
 
