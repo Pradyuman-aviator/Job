@@ -990,7 +990,7 @@ export function startReferrers(id: string): ReferrerSearch {
 
 /** You sent it. The person joins your People list, with one follow-up date. */
 export function noteReferrerMessaged(id: string, name: string): void {
-  const opening = getOpening(id);
+  const target = targetOf(id);
   const person = readKv<Saved | null>(keyOf(id), null)?.people.find(
     (item) => item.name === name,
   );
