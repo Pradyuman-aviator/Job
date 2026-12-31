@@ -187,3 +187,11 @@ agentRouter.get(
   asyncRoute(async (req, res) =>
     ok(res, await buildPacket(opening(param(req)).id)),
   ),
+);
+agentRouter.post(
+  "/openings/:id/decision",
+  asyncRoute(async (req, res) => {
+    const { decision } = parse(
+      z.object({ decision: z.enum(["pursue", "later", "skip"]).nullable() }),
+      req,
+    );
