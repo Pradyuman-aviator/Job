@@ -750,3 +750,14 @@ function RulesForm() {
   const preview = useAct((body: Partial<AgentRules>) =>
     send<RuleChange>("POST", "/rules/preview", body),
   );
+  const save = useAct(
+    (body: Partial<AgentRules>) => send<RuleChange>("PUT", "/rules", body),
+    "Rules saved",
+  );
+  if (!query.data) return <Loading query={query} />;
+  const rules = { ...query.data, ...draft };
+  const set = (next: Partial<AgentRules>) => {
+    const all = { ...draft, ...next };
+    setDraft(all);
+    preview.mutate(all, { onSuccess: setChange });
+  };
