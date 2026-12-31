@@ -400,3 +400,10 @@ ${page.text}`,
             properties: { name: { type: "string" }, role: { type: "string" } },
             required: ["name", "role"],
           },
+        },
+      },
+      required: ["people"],
+    },
+  });
+  return (JSON.parse(reply.content) as { people: [] }).people;
+}
