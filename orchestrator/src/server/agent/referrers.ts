@@ -514,3 +514,73 @@ export async function peopleOnSite(
             label: clip(page.title || pathOf(page.url), 70),
             url: page.url,
           },
+        ],
+        score,
+      });
+    }
+  }
+  return {
+    people,
+    note: people.length
+      ? null
+      : pages.length
+        ? `${plural(pages.length, "page")} on ${site} read. No useful name was found.`
+        : `The team page and blog on ${site} could not be read.`,
+  };
+}
+
+/** One entry a person, best first. A short list is never padded. */
+export function pickBest(people: Found[], most = MOST): Found[] {
+  const byName = new Map<string, Found>();
+  for (const person of people) {
+    const key = normalizeName(person.name);
+    const known = byName.get(key);
+    if (!known) {
+      byName.set(key, { ...person });
+      continue;
+    }
+    const [first, second] =
+      known.score >= person.score ? [known, person] : [person, known];
+    byName.set(key, {
+      ...first,
+      about: first.about || second.about,
+      why: first.why === second.why ? first.why : `${first.why}. ${second.why}`,
+      sources: [...first.sources, ...second.sources].filter(
+        (source, i, list) =>
+          list.findIndex((other) => other.url === source.url) === i,
+      ),
+      score: first.score + Math.min(second.score, 2),
+    });
+  }
+  return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, most);
+}
+
+/* The message and the links you open yourself */
+
+const search = (words: string) =>
+  `https://www.linkedin.com/search/results/people/?${new URLSearchParams({ keywords: words })}`;
+/** Opens in your own browser. This app never reads LinkedIn. */
+export function alumniLink(employer: string, college: string): string {
+  const school = college.match(/linkedin\.com\/school\/([\w%-]+)/i)?.[1];
+  return school
+    ? `https://www.linkedin.com/school/${school}/people/?${new URLSearchParams({ keywords: employer })}`
+    : search(`${employer} ${college}`);
+}
+
+export function draftToStranger(
+  opening: Opening,
+  lead: ProofItem[],
+  person: Pick<Referrer, "name" | "hook">,
+): string {
+  // A single word may be a username, and nobody is greeted by one.
+  const first = /^\p{L}[\p{L}'’.-]+ \p{L}/u.test(person.name)
+    ? ` ${person.name.split(" ")[0]}`
+    : "";
+  return [
+    `Hi${first},`,
+    `We have not met. I found you through ${person.hook}. I am applying for ${opening.title} at ${opening.employer}.`,
+    ...claimLines(lead),
+    "If this looks like a fit, would you be open to referring me, or telling me who to ask? If not, no problem at all.",
+    `The job: ${opening.url}`,
+  ].join("\n\n");
+}
