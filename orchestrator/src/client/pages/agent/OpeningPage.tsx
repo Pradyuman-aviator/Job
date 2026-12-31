@@ -1,6 +1,7 @@
 import type {
   Contact,
   EvaluatedOpening,
+  FormCheck,
   Packet,
   Submission,
 } from "@shared/agent-types";
@@ -265,6 +266,7 @@ function SubmissionBox({
 type FillReport = {
   filled: string[];
   left: Array<{ label: string; reason: string }>;
+  check?: FormCheck;
 };
 
 function PacketView({ id }: { id: string }) {
@@ -274,6 +276,9 @@ function PacketView({ id }: { id: string }) {
   const fill = useAct(
     () => send<FillReport>("POST", `/openings/${id}/fill`),
     "Form filled. Check it, then submit it yourself.",
+  );
+  const recheck = useAct(() =>
+    send<FormCheck>("POST", `/openings/${id}/check-form`),
   );
   const studio = useAct(() =>
     send<{ jobId: string }>("POST", `/openings/${id}/studio`),
@@ -382,6 +387,19 @@ function PacketView({ id }: { id: string }) {
               ? "Filling the form"
               : "Fill the simple fields for me"}
           </button>
+          {report ? (
+            <button
+              type="button"
+              disabled={recheck.isPending}
+              onClick={() =>
+                recheck.mutate(undefined, {
+                  onSuccess: (check) => setReport({ ...report, check }),
+                })
+              }
+            >
+              {recheck.isPending ? "Checking the form" : "Check the form again"}
+            </button>
+          ) : null}
         </div>
         <p className="small soft">
           Opens a separate Chrome window. It stops before Submit, and leaves
@@ -393,6 +411,7 @@ function PacketView({ id }: { id: string }) {
             {report.left.length > 0
               ? ` Left for you: ${report.left.map((row) => row.label).join(", ")}.`
               : ""}
+            {report.check ? <CheckResult check={report.check} /> : null}
           </output>
         ) : null}
       </section>
@@ -411,6 +430,29 @@ function PacketView({ id }: { id: string }) {
           </ul>
         )}
       </section>
+    </>
+  );
+}
+
+function CheckResult({ check }: { check: FormCheck }) {
+  const who = check.qwen ? "The rules and Qwen" : "The rules";
+  return (
+    <>
+      <p>
+        {who} looked at {plural(check.fields, "filled field")}.{" "}
+        {check.issues.length === 0
+          ? "Nothing stood out. Read it once yourself, then press Submit."
+          : "Look at these before you press Submit:"}
+      </p>
+      {check.issues.length > 0 ? (
+        <ul>
+          {check.issues.map((issue) => (
+            <li key={issue.label}>
+              <strong>{issue.label}</strong>: {issue.problem}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </>
   );
 }
