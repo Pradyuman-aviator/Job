@@ -100,3 +100,15 @@ export async function openCrawler(
     },
     close: () => client.close(),
   };
+}
+
+/** Null when the crawler is not installed or does not start. */
+export async function openToolbox(): Promise<Toolbox | null> {
+  const dir = crawlerDir();
+  if (!dir) return null;
+  try {
+    return await openCrawler(process.execPath, ["dist/cli.js", "stdio"], dir);
+  } catch (error) {
+    logger.warn("WebCrawler did not start", { error: sanitizeUnknown(error) });
+    return null;
+  }
