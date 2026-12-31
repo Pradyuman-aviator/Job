@@ -191,3 +191,10 @@ export function evaluateAll(
   const list = loadOpenings(where, ...values).map(({ opening, material }) =>
     evaluate(opening, material, context),
   );
+  const groups = new Map<string, typeof list>();
+  for (const item of list) {
+    const key = titleKey(item.opening.employer, item.opening.title);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
