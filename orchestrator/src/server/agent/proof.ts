@@ -172,7 +172,15 @@ function parseText(text: string): ParsedResume {
         text: bullet[1].trim(),
         url: link?.[1] ?? bullet[1].match(/https?:\/\/\S+/)?.[0] ?? groupUrl,
       });
-    else if (previous && previous.group === group && /^[a-z(]/.test(line))
+      naming = false;
+    } else if (/^education$/i.test(section))
+      items.push({ group: "Education", text: line, url: null });
+    else if (
+      previous &&
+      !naming &&
+      previous.group === group &&
+      /^[a-z(]/.test(line)
+    )
       previous.text += ` ${line}`;
     else if (section !== "Resume") group = line;
   }
