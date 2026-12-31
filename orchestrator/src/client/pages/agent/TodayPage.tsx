@@ -221,3 +221,18 @@ export function TodayPage() {
       </div>
     </>
   );
+}
+
+function CoachNote({ waiting }: { waiting: number }) {
+  return (
+    <section>
+      <h2>One small step</h2>
+      <p className="small">
+        {waiting > 0
+          ? "Open one application and do only the first part. Starting is the hard bit."
+          : "Decide when tomorrow's 15 minutes will be. "}
+        {waiting === 0 ? <Link to="/coach">Set a time</Link> : null}
+      </p>
+    </section>
+  );
+}
