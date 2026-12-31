@@ -253,3 +253,16 @@ export function updateProof(
     row.source_url = change.sourceUrl;
     row.link_status = "unchecked";
   }
+  if (change.text) {
+    const current = get(
+      "SELECT grp FROM agent_proof WHERE id=? AND tenant_id=?",
+      id,
+      tenant(),
+    );
+    const full = `${current?.grp ?? ""}\n${change.text}`;
+    row.text = change.text;
+    row.skills = JSON.stringify(skillsIn(full));
+    row.domains = JSON.stringify(domainsIn(full));
+    // Edited words are a new claim, so they need approval again.
+    if (!change.status) row.status = "unconfirmed";
+  }
