@@ -82,3 +82,19 @@ const site: Record<string, { text: string; links?: string[][] }> = {
   "https://acme.example/team": {
     text: "Asha Rao Talent Partner. Kiran Dev, CTO at Globex: we love Acme.",
   },
+};
+const toolbox: Toolbox = {
+  tools: [],
+  close: async () => undefined,
+  call: async (_name, input) => {
+    const page = site[String(input.url)];
+    return page
+      ? {
+          ok: true,
+          text: JSON.stringify({
+            url: input.url,
+            title: "Acme team",
+            text: page.text,
+            links: (page.links ?? []).map(([text, url]) => ({ text, url })),
+          }),
+        }
