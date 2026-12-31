@@ -355,3 +355,21 @@ agentRouter.delete(
     ok(res, null);
   }),
 );
+
+agentRouter.get(
+  "/people",
+  asyncRoute(async (_req, res) => ok(res, listContacts())),
+);
+agentRouter.post(
+  "/people",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        name: text(200),
+        company: text(200),
+        role: z.string().trim().max(200).optional(),
+        relation: z.string().trim().max(200).optional(),
+        url: link.optional(),
+      }),
+      req,
+    );
