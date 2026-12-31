@@ -397,9 +397,21 @@ describe("deadlines and email", () => {
   });
   it("does not pick between two applications at one employer", () => {
     const job = (id: string, title: string) =>
-      ({ id, employer: "Juspay", title, requisitionId: id, location: "" }) as never;
-    const jobs = [job("DEV-BE02", "Backend Engineer"), job("DEV-BE04", "Backend Engineer")];
-    const vague = matchOpenings("Juspay online assessment for Backend Engineer", jobs);
+      ({
+        id,
+        employer: "Juspay",
+        title,
+        requisitionId: id,
+        location: "",
+      }) as never;
+    const jobs = [
+      job("DEV-BE02", "Backend Engineer"),
+      job("DEV-BE04", "Backend Engineer"),
+    ];
+    const vague = matchOpenings(
+      "Juspay online assessment for Backend Engineer",
+      jobs,
+    );
     expect(vague.openingId).toBeNull();
     expect(vague.candidates).toHaveLength(2);
     expect(matchOpenings("Juspay assessment, DEV-BE04", jobs).openingId).toBe("DEV-BE04");
