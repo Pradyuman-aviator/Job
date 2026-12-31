@@ -153,6 +153,7 @@
   display: none;
 }
 
+/* Page */
 .ja-main {
   padding: 2.2rem clamp(1rem, 3vw, 3rem) 5rem;
   min-width: 0;
