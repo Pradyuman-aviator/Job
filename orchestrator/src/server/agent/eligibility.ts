@@ -158,3 +158,11 @@ function gradBatch(text: string, facts: Facts): EligibilityCheck {
     `${wanted} You graduate in ${mine}.`,
     { excerpt: batch.excerpt },
   );
+}
+
+function degree(text: string, facts: Facts): EligibilityCheck {
+  const label = "Degree and branch";
+  const any = find(
+    text,
+    /\b(any (?:branch|discipline|stream|degree|engineering)|all branches|equivalent (?:practical |work )?experience|no degree|regardless of (?:degree|branch))\b[^.\n]{0,60}/i,
+  );
