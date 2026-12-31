@@ -70,3 +70,86 @@ export function addContact(input: {
     input.name,
     input.company,
   );
+  if (old) return false;
+  insert("agent_contacts", {
+    id: newId(),
+    tenant_id: tenant(),
+    name: input.name,
+    company: input.company,
+    company_key: normalizeName(input.company),
+    role: input.role ?? "",
+    relation: input.relation ?? "",
+    url: input.url ?? null,
+    source: input.source ?? "Added by you",
+  });
+  return true;
+}
+
+/** LinkedIn's own export. Email addresses in the file are not stored. */
+export function importConnections(text: string): {
+  added: number;
+  rows: number;
+} {
+  const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+  const head = rows.findIndex((row) =>
+    row.some((cell) => /^first name$/i.test(cell.trim())),
+  );
+  if (head < 0) throw new Error("This is not a LinkedIn Connections.csv file");
+  const names = rows[head].map((cell) => cell.trim().toLowerCase());
+  const cell = (row: string[], name: string) =>
+    row[names.indexOf(name)]?.trim() ?? "";
+  let added = 0;
+  const people = rows.slice(head + 1);
+  for (const row of people) {
+    const name = `${cell(row, "first name")} ${cell(row, "last name")}`.trim();
+    if (!name || !cell(row, "company")) continue;
+    if (
+      addContact({
+        name,
+        company: cell(row, "company"),
+        role: cell(row, "position"),
+        relation: "LinkedIn connection",
+        url: cell(row, "url") || null,
+        source: "LinkedIn export",
+      })
+    )
+      added += 1;
+  }
+  return { added, rows: people.length };
+}
+
+export function listContacts(employer?: string): Contact[] {
+  const rows = employer
+    ? all(
+        "SELECT * FROM agent_contacts WHERE tenant_id=? AND company_key=? ORDER BY name",
+        tenant(),
+        normalizeName(employer),
+      )
+    : all(
+        "SELECT * FROM agent_contacts WHERE tenant_id=? ORDER BY follow_up_on IS NULL, follow_up_on, company, name LIMIT 500",
+        tenant(),
+      );
+  return rows.map(toContact);
+}
+
+/** One follow-up is suggested after a first message, then none. */
+export function markMessaged(id: string): void {
+  const row = get(
+    "SELECT * FROM agent_contacts WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
+  if (!row) return;
+  const first = !row.last_contact_at;
+  patch("agent_contacts", id, {
+    last_contact_at: nowIso(),
+    follow_up_on: first
+      ? new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10)
+      : null,
+  });
+  logEvent("message", id);
+}
+
+export function deleteContact(id: string): void {
+  run("DELETE FROM agent_contacts WHERE id=? AND tenant_id=?", id, tenant());
+}
