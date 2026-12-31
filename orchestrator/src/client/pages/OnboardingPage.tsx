@@ -35,6 +35,7 @@ import { SearchableDropdown } from "@/components/ui/searchable-dropdown";
 import { bucketDurationMs, trackProductEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { showErrorToast } from "../lib/error-toast";
+import { Entry } from "./agent/Entry";
 import {
   getErrorCategory,
   getHttpStatusBucket,
