@@ -257,3 +257,16 @@ export function PeoplePage() {
     if (file) load.mutate(await file.text());
     event.target.value = "";
   };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { name, company, role } = read(event);
+    add.mutate({ name, company, role }, { onSuccess: () => form.reset() });
+  };
+  const today = new Date().toISOString().slice(0, 10);
+  const words = filter.toLowerCase();
+  const people = query.data.filter((person) =>
+    `${person.name} ${person.company} ${person.role}`
+      .toLowerCase()
+      .includes(words),
+  );
