@@ -252,3 +252,10 @@ function makePlan(input: {
       minutes: 4,
       link: "/inbox",
     });
+  if (input.uncertain > 0)
+    add({
+      title: `Settle ${some(input.uncertain, "unclear application")}`,
+      detail: "Check your email before you apply again.",
+      minutes: 3,
+      link: "/applications",
+    });
