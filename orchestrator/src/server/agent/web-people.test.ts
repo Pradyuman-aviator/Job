@@ -32,3 +32,10 @@ describe("reading a LinkedIn result", () => {
       hit("Asha Rao - Talent Acquisition at Acme | LinkedIn"),
       "Acme",
     );
+    expect(person).toMatchObject({
+      name: "Asha Rao",
+      about: "Talent Acquisition at Acme",
+      source: { url: "https://www.linkedin.com/in/asha-rao-1" },
+    });
+    expect(person?.why).toContain("check the profile");
+  });
