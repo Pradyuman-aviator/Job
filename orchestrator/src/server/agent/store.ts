@@ -96,3 +96,13 @@ export function all(query: string, ...args: unknown[]): Row[] {
     .prepare(query)
     .all(...args) as Row[];
 }
+export function get(query: string, ...args: unknown[]): Row | undefined {
+  return sql()
+    .prepare(query)
+    .get(...args) as Row | undefined;
+}
+export function run(query: string, ...args: unknown[]) {
+  return sql()
+    .prepare(query)
+    .run(...args);
+}
