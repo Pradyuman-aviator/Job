@@ -2,6 +2,7 @@ import type {
   Contact,
   EvaluatedOpening,
   FormCheck,
+  Letter,
   Packet,
   Submission,
 } from "@shared/agent-types";
@@ -410,6 +411,7 @@ function PacketView({ id }: { id: string }) {
           <MessageBox about={{ openingId: id }} draft={packet.intro} />
         </section>
       ) : null}
+      <CoverLetter id={id} letter={packet.letter} />
       <Referrers id={id} />
       <section>
         <h2>Practise these</h2>
@@ -426,6 +428,96 @@ function PacketView({ id }: { id: string }) {
         )}
       </section>
     </>
+  );
+}
+
+function CoverLetter({ id, letter }: { id: string; letter: Letter | null }) {
+  const [text, setText] = useState<string | null>(null);
+  const write = useAct(() => send<Letter>("POST", `/openings/${id}/letter`));
+  const save = useAct((words: string) =>
+    send("PUT", `/openings/${id}/letter`, { text: words }),
+  );
+  const shown = text ?? letter?.text ?? "";
+  const edited = letter !== null && text !== null && text !== letter.text;
+  const start = (
+    <button
+      type="button"
+      disabled={write.isPending}
+      onClick={() => {
+        if (
+          (edited || letter?.edited) &&
+          !window.confirm("This replaces the changes you made. Go on?")
+        )
+          return;
+        write.mutate(undefined, { onSuccess: () => setText(null) });
+      }}
+    >
+      {write.isPending
+        ? "Writing the letter"
+        : letter
+          ? "Write it again"
+          : "Write a cover letter"}
+    </button>
+  );
+  return (
+    <section id="letter">
+      <h2>Cover letter</h2>
+      {letter ? (
+        <>
+          <label>
+            <span className="soft">
+              {letter.by === "qwen"
+                ? "Qwen wrote this on your laptop, and only sentences your resume backs up were kept."
+                : `These are your own resume lines. ${letter.problem ?? "Qwen gave too little that your resume backs up."}`}{" "}
+              Add one line of your own about why you want this job.
+            </span>
+            <textarea
+              rows={16}
+              maxLength={10_000}
+              value={shown}
+              onChange={(event) => setText(event.target.value)}
+              onBlur={() => {
+                if (edited && shown.trim()) save.mutate(shown);
+              }}
+            />
+          </label>
+          {letter.removed.length > 0 ? (
+            <details>
+              <summary>
+                Left out {plural(letter.removed.length, "sentence")} your resume
+                does not back up
+              </summary>
+              <ul className="ja-why unknown">
+                {letter.removed.map((item) => (
+                  <li key={item.sentence}>
+                    “{item.sentence}”{" "}
+                    <span className="soft">{item.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+          <div className="ja-actions" style={{ marginTop: "0.8rem" }}>
+            <button
+              type="button"
+              className="main"
+              disabled={write.isPending}
+              onClick={() => void copy(shown, "Cover letter")}
+            >
+              Copy letter
+            </button>
+            {start}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="soft" style={{ marginBottom: "0.8rem" }}>
+            Written from your resume only. Anything it does not say is left out.
+          </p>
+          {start}
+        </>
+      )}
+    </section>
   );
 }
 
