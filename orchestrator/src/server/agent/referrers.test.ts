@@ -197,3 +197,13 @@ describe("finding people to ask", () => {
     );
     expect(roleBeside(text, "Sam Roy", "Recruiter", "Acme")).toBe("");
   });
+
+  it("joins one person from two pages and stops at five", () => {
+    const found = (name: string, url: string, score: number): Found => ({
+      name,
+      about: "",
+      why: url,
+      hook: "",
+      sources: [{ label: url, url }],
+      score,
+    });
