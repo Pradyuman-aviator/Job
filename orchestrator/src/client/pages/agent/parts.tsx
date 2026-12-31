@@ -134,3 +134,66 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="ja-main">{children}</main>
     </div>
   );
+}
+
+export function Head({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="ja-head">
+      <div>
+        <h1>{title}</h1>
+        {children ? <p>{children}</p> : null}
+      </div>
+      {action}
+    </header>
+  );
+}
+
+export function Loading({
+  query,
+}: {
+  query: { error: unknown; refetch: () => unknown };
+}) {
+  if (!query.error) return <p className="soft">Loading</p>;
+  return (
+    <div className="ja-note">
+      <p>
+        {query.error instanceof Error
+          ? query.error.message
+          : "This page could not load."}
+      </p>
+      <button type="button" onClick={() => void query.refetch()}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export function Empty({
+  art,
+  title,
+  children,
+  action,
+}: {
+  art: "look" | "stamp" | "letter" | "line";
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="ja-empty">
+      <img src={`/doodles/${art}.webp`} alt="" width={720} height={720} />
+      <div>
+        <h2>{title}</h2>
+        <p>{children}</p>
+        {action ? <div className="ja-actions">{action}</div> : null}
+      </div>
+    </div>
+  );
