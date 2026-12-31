@@ -630,7 +630,9 @@
 }
 .ja-plan li::before {
   content: counter(step);
-  font: 600 1.05rem / 1.4 var(--head);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
 }
 .ja-plan small {
   grid-column: 2 / -1;
