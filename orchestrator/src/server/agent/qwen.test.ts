@@ -142,3 +142,18 @@ describe("Qwen and the web crawler", () => {
     expect(linkWasSeen(PAGE, job.url)).toBe(true);
   });
 });
+
+describe("the model that reads postings", () => {
+  it("is the trained one when installed, and Qwen otherwise", async () => {
+    vi.stubEnv("AGENT_MODEL", "");
+    vi.stubEnv("AGENT_READING_MODEL", "");
+    const names = ["qwen3.5:4b", "jobpilot-4b:latest"];
+    expect(await readerName(async () => names)).toBe("jobpilot-4b");
+    expect(await readerName(async () => ["qwen3.5:4b"])).toBe("qwen3.5:4b");
+    const down = async () => Promise.reject(new Error("Ollama is closed"));
+    expect(await readerName(down)).toBe("qwen3.5:4b");
+    vi.stubEnv("AGENT_MODEL", "mine");
+    expect(await readerName(async () => names)).toBe("mine");
+    vi.unstubAllEnvs();
+  });
+});
