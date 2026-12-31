@@ -112,3 +112,11 @@ describe("eligibility", () => {
     expect(find(checks, "degree")).toMatchObject({ state: "conflict", resolveBy: "employer" });
     expect(verdictOf(checks)).toBe("check");
   });
+  it("excludes a strict computer science rule", () => {
+    const checks = checkEligibility(
+      post("Engineer", "Must have a B.Tech in Computer Science only."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "degree")?.state).toBe("excluded");
+  });
