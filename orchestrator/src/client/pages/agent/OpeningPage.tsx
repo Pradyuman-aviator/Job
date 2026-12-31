@@ -19,3 +19,10 @@ import {
   TitleBlock,
 } from "./parts";
 
+type Detail = {
+  evaluated: EvaluatedOpening;
+  description: string;
+  contacts: Contact[];
+  submission: Submission | null;
+};
+
