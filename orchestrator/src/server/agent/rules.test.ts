@@ -510,8 +510,12 @@ describe("reading outside text", () => {
       "::1",
       "fd00::1",
       "::ffff:127.0.0.1",
+      "::ffff:7f00:1",
+      "64:ff9b::7f00:1",
+      "2002:7f00:1::",
     ])
       expect(isPrivateAddress(ip)).toBe(true);
     expect(isPrivateAddress("140.82.121.4")).toBe(false);
+    expect(isPrivateAddress("2606:4700::6810:84e5")).toBe(false);
   });
 });
