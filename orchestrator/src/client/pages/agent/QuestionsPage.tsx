@@ -31,3 +31,12 @@ function Field({
         <option value="no">No</option>
       </select>
     );
+  if (unit === "month")
+    return <input {...common} type="month" placeholder="2028-05" />;
+  if (unit === "date") return <input {...common} type="date" />;
+  const number = ["inr_per_month", "inr_per_year", "days", "number"].includes(
+    unit,
+  );
+  return (
+    <input {...common} type="text" inputMode={number ? "numeric" : undefined} />
+  );
