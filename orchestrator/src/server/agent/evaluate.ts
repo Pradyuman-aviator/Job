@@ -257,3 +257,6 @@ export function compareRules(next: AgentRules): RuleChange {
           item.verdict === "excluded" &&
           was.get(item.opening.id) !== "excluded",
       ),
+    ),
+  };
+}
