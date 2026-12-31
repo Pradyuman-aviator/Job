@@ -16,3 +16,14 @@ import { listedSkills, listProof } from "./proof";
 import { getOpening, getSource } from "./scan";
 import { patch } from "./store";
 
+const USUAL: FormQuestion[] = [
+  "First name",
+  "Last name",
+  "Email",
+  "Phone",
+  "LinkedIn profile",
+  "GitHub link",
+  "When do you graduate?",
+  "Earliest start date",
+].map((label) => ({ label, required: true, type: "input_text" }));
+
