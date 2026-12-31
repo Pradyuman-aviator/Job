@@ -197,3 +197,11 @@ export const INTENTS: IntentDefinition[] = [
     null,
     true,
   ),
+  def(
+    "worked_before",
+    "Have you worked at this company before?",
+    "Answered for each company.",
+    "yes_no",
+    null,
+    true,
+  ),
