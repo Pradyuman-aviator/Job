@@ -78,3 +78,13 @@ CREATE TABLE IF NOT EXISTS agent_kv (
   PRIMARY KEY (tenant_id, key)
 );`;
 
+let ready = false;
+
+export type Row = Record<string, string | number | null>;
+
+export function sql() {
+  const client = db.$client;
+  if (!ready) {
+    client.exec(TABLES);
+    ready = true;
+  }
