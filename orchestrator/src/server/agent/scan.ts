@@ -285,3 +285,63 @@ function findRepost(
       titleKey(employer, String(row.title)) === wanted &&
       flat(String(row.location)) === flat(raw.location),
   );
+  return match ? String(match.id) : null;
+}
+
+export async function eachLimited<T>(
+  items: T[],
+  limit: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const item = items[next];
+        next += 1;
+        await work(item);
+      }
+    }),
+  );
+}
+
+export async function scanSource(source: SourceRow): Promise<number> {
+  const attempt = nowIso();
+  try {
+    const feed = feedFor(source.kind);
+    const raws = await feed.list(source.token);
+    if (raws.length === 0 && (source.last_count ?? 0) > 3) {
+      // A full board that is suddenly empty is more often a fault than news.
+      patch("agent_sources", source.id, {
+        last_attempt_at: attempt,
+        health: "suspicious",
+        last_error: `Listed ${source.last_count} jobs before and none now. Nothing was closed.`,
+      });
+      return 0;
+    }
+    const detail = feed.detail;
+    const result = await recordScan(
+      source,
+      raws,
+      detail && ((raw) => detail(source.token, raw.jobId)),
+    );
+    const name = raws.find((raw) => raw.employer)?.employer;
+    patch("agent_sources", source.id, {
+      last_attempt_at: attempt,
+      last_success_at: nowIso(),
+      health: "ok",
+      last_error: null,
+      last_count: raws.length,
+      ...(name && source.kind !== "jobicy" ? { label: name } : {}),
+    });
+    return result.added;
+  } catch (error) {
+    patch("agent_sources", source.id, {
+      last_attempt_at: attempt,
+      health: "failed",
+      last_error:
+        error instanceof Error ? error.message.slice(0, 200) : "Unknown error",
+    });
+    throw error;
+  }
+}
