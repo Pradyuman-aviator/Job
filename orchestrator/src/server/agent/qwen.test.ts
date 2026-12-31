@@ -42,3 +42,11 @@ describe("Qwen and the web crawler", () => {
     expect(toolbox.call).not.toHaveBeenCalled();
     expect(result.steps).toEqual([]);
   });
+
+  it("runs the tool the model picks and keeps what the page shows", async () => {
+    const toolbox = box();
+    const { ask, sent } = script(
+      callTool("find_jobs", { url: "https://acme.example.com" }),
+      say("Done"),
+      final(),
+    );
