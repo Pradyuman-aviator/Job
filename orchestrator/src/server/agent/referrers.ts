@@ -717,3 +717,12 @@ export function startReferrers(id: string): ReferrerSearch {
           siteOf,
           notMe: github.match(/github\.com\/([\w-]+)/i)?.[1],
         },
+        (now) => {
+          mine.now = now;
+        },
+      );
+    } catch (error) {
+      result = {
+        people: [],
+        notes: [error instanceof Error ? error.message : "It did not finish."],
+      };
