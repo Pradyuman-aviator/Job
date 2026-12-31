@@ -350,3 +350,11 @@
   margin-bottom: 1.1rem;
 }
 
+/* Lists with rules between rows, not separate cards */
+.ja-list {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+}
+.ja-list > li {
+  padding: 0.8rem 1.15rem;
+}
