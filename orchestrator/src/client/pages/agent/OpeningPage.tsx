@@ -16,14 +16,17 @@ import {
   Facts,
   GhostNote,
   Head,
+  HideCompany,
   Loading,
   plural,
   STATE,
+  useHide,
 } from "./parts";
 import { MessageBox, Referrers } from "./Referrals";
 
 type Detail = {
   evaluated: EvaluatedOpening;
+  hidden: boolean;
   description: string;
   contacts: Contact[];
   submission: Submission | null;
