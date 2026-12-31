@@ -203,3 +203,25 @@ const smartrecruiters: Feed = {
       const page = await getJson<{ totalFound: number; content: SmartJob[] }>(
         `https://api.smartrecruiters.com/v1/companies/${slug(token)}/postings?country=in&limit=100&offset=${offset}`,
       );
+      jobs.push(...page.content);
+      if (jobs.length >= page.totalFound || page.content.length === 0) break;
+    }
+    return jobs.map((job) => ({
+      jobId: job.id,
+      employer: job.company?.name ?? null,
+      title: job.name.trim(),
+      location: [
+        job.location?.city,
+        "India",
+        job.location?.remote ? "Remote" : "",
+      ]
+        .filter(Boolean)
+        .join(", "),
+      url: `https://jobs.smartrecruiters.com/${slug(token)}/${job.id}`,
+      applyUrl: `https://jobs.smartrecruiters.com/${slug(token)}/${job.id}`,
+      description: null,
+      postedAt: iso(job.releasedDate),
+      deadlineAt: null,
+      updatedToken: job.releasedDate ?? null,
+    }));
+  },
