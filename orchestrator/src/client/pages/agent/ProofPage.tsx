@@ -79,6 +79,7 @@ export function ProofPage() {
     <>
       <Head
         title="Proof"
+        art="proof"
         action={
           items.some((item) => item.sourceUrl) ? (
             <button
