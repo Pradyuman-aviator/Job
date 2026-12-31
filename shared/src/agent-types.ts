@@ -1,6 +1,12 @@
 /** Shared contracts for the Job Agent screens and server. */
 
-export type SourceKind = "greenhouse" | "lever" | "ashby" | "jobicy" | "manual";
+export type SourceKind =
+  | "greenhouse"
+  | "lever"
+  | "ashby"
+  | "jobicy"
+  | "freehire"
+  | "manual";
 
 export type SourceState = "watching" | "candidate" | "paused";
 export type SourceHealth = "never" | "ok" | "failed" | "suspicious";
@@ -43,6 +49,7 @@ export type CheckKey =
   | "stipend"
   | "ctc"
   | "bond"
+  | "fee"
   | "ppo"
   | "noc";
 
