@@ -24,6 +24,9 @@ extractors/ukvisajobs/storage/
 .DS_Store
 Thumbs.db
 
+# Programs fetched by scripts/start.mjs
+/tools/
+
 # local temp artifacts
 tmp/
 
