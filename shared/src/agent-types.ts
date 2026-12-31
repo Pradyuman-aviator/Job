@@ -204,3 +204,12 @@ export type ClaimFinding = {
   reason: string;
   proofId: string | null;
 };
+
+export type SheetRow = {
+  question: string;
+  required: boolean;
+  intent: string | null;
+  status: "ready" | "needs_you" | "yours_to_tick";
+  value: string | null;
+  note: string;
+};
