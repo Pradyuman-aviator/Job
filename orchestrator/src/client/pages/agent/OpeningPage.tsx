@@ -641,8 +641,7 @@ function MessageBox({
   );
   const bad = findings.filter((finding) => !finding.ok);
   return (
-    <section>
-      <h2>{intro.to ? `Message to ${intro.to}` : "Short introduction"}</h2>
+    <>
       <label>
         <span className="soft">
           Edit it so it sounds like you. You send it yourself.
