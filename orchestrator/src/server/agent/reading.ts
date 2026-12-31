@@ -182,7 +182,7 @@ export function applyReading(
         };
       const mine = Number(facts.gradMonth.slice(0, 4));
       return settle(
-        mine >= batch.from && mine <= batch.to,
+        mine >= (batch.from ?? 0) && mine <= (batch.to ?? 9999),
         `asks for ${said} graduates. You graduate in ${mine}.`,
         batch.quote,
       );
