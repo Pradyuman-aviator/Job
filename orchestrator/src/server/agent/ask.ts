@@ -81,3 +81,12 @@ export function startQuestion(question: string): QwenRun {
     error: null,
     web: false,
   };
+  current = mine;
+  void (async () => {
+    let toolbox: Toolbox | null = null;
+    try {
+      toolbox = await openToolbox();
+      mine.web = toolbox !== null;
+      const result = await answerQuestion(question, toolbox, (steps) => {
+        mine.steps = steps;
+      });
