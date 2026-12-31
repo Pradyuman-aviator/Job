@@ -590,8 +590,7 @@
   padding: 1rem 1.25rem;
 }
 .ja-note.hot-note {
-  background: var(--hot-bg);
-  border-color: var(--hot);
+  border-image-source: var(--edge-red);
 }
 .ja-state {
   font: 600 0.95rem / 1.2 var(--head);
