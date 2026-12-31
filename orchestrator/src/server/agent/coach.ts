@@ -95,3 +95,13 @@ export function readCoach(): CoachState {
         done: countEvents("application", since),
         goal: goals.applications,
       },
+      {
+        label: "People messaged",
+        done: countEvents("message", since),
+        goal: goals.messages,
+      },
+      {
+        label: "Practice sessions",
+        done: countEvents("practice", since),
+        goal: goals.practice,
+      },
