@@ -288,19 +288,13 @@ export function PeoplePage() {
       <details open={query.data.length === 0}>
         <summary>Add people</summary>
         <div className="ja-form">
-          <label>
-            Connections.csv from LinkedIn
-            <input
-              type="file"
-              accept=".csv"
-              onChange={(event) => void pick(event)}
-            />
-            <span className="small soft">
-              In LinkedIn, open Settings, Data privacy, Get a copy of your data,
-              and choose Connections. Email addresses in the file are not
-              stored.
-            </span>
-          </label>
+          <FilePick
+            title="Choose Connections.csv"
+            hint="or drop it here. In LinkedIn, open Settings, Data privacy, Get a copy of your data, and choose Connections. Email addresses in the file are not stored."
+            accept=".csv"
+            busy={load.isPending ? "Reading your connections" : null}
+            onFile={(file) => load.mutate(file)}
+          />
           <form className="ja-row" onSubmit={submit}>
             <label>
               Name
