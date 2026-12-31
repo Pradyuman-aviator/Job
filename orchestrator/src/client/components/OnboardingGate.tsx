@@ -1,10 +1,7 @@
-import { useOnboardingStatus } from "@client/hooks/useOnboardingStatus";
-import { isAgentPath } from "@client/pages/agent/paths";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { getAuthBootstrapStatus } from "@/client/api";
-import { useSettings } from "@/client/hooks/useSettings";
 
 export const OnboardingGate: React.FC = () => {
   const location = useLocation();
@@ -21,7 +18,6 @@ export const OnboardingGate: React.FC = () => {
 
   useEffect(() => {
     if (
-      location.pathname === "/onboarding" ||
       location.pathname === "/sign-in" ||
       location.pathname === "/offline" ||
       location.pathname.startsWith("/sso/callback/")
@@ -38,7 +34,9 @@ export const OnboardingGate: React.FC = () => {
         const bootstrap = await getAuthBootstrapStatus();
         if (!cancelled) setSetupRequired(bootstrap.setupRequired);
       } catch {
-        if (!cancelled) setSetupRequired(false);
+        // Unknown is not the same as done, so leave the setup page alone.
+        if (!cancelled && location.pathname !== "/onboarding")
+          setSetupRequired(false);
       }
     })();
 
@@ -49,6 +47,11 @@ export const OnboardingGate: React.FC = () => {
 
   if (location.pathname === "/onboarding" && !navigator.onLine) {
     return <Navigate to="/offline" replace />;
+  }
+
+  // With an account there is nothing left to set up here.
+  if (location.pathname === "/onboarding" && setupRequired === false) {
+    return <Navigate to="/" replace />;
   }
 
   if (
@@ -64,42 +67,7 @@ export const OnboardingGate: React.FC = () => {
     return null;
   }
 
-  if (setupRequired) {
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  // The agent works without a model or a JobOps resume, and Settings is where
-  // those are added.
-  if (
-    isAgentPath(location.pathname) ||
-    /^\/(?:settings|tracking-inbox)(?:\/|$)/.test(location.pathname)
-  )
-    return null;
-
-  return <OnboardingRedirect pathname={location.pathname} />;
-};
-
-const OnboardingRedirect: React.FC<{ pathname: string }> = ({ pathname }) => {
-  const { error } = useSettings();
-  const { checking, complete, nextRequirementId } = useOnboardingStatus();
-
-  if (error) {
-    if (!navigator.onLine) {
-      return <Navigate to="/offline" replace />;
-    }
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  if (checking || complete) {
-    return null;
-  }
-
-  if (
-    nextRequirementId === "resume" &&
-    (pathname === "/design-resume" || pathname.startsWith("/design-resume/"))
-  ) {
-    return null;
-  }
-
-  return <Navigate to="/onboarding" replace />;
+  // Only the account is required. Every page works without the JobOps setup
+  // steps, so nobody is sent to them for opening a link in the menu.
+  return setupRequired ? <Navigate to="/onboarding" replace /> : null;
 };
