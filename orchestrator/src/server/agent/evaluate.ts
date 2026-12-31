@@ -140,3 +140,123 @@ export function evaluate(
   if (verdict === "eligible") priority += 10;
   if (fit.family === "adjacent") why.push(fit.familyReason);
 
+  const open = checks.filter(
+    (item) => item.state === "missing" || item.state === "conflict",
+  );
+  priority -=
+    open.filter((item) => item.state === "conflict").length * 5 + open.length;
+  const mine = [
+    ...new Set(open.map((item) => item.needsAnswer).filter(Boolean)),
+  ];
+  const conflict = open.find((item) => item.state === "conflict");
+  const { description: _text, ...shown } = opening;
+  return {
+    opening: shown,
+    checks,
+    verdict,
+    fit,
+    priority: Math.round(priority),
+    why,
+    blockers: open.map((item) => item.detail),
+    nextAction:
+      verdict === "excluded"
+        ? "Excluded by a rule"
+        : mine.length > 0
+          ? `Answer ${mine.length} ${mine.length === 1 ? "question" : "questions"}`
+          : conflict
+            ? `Ask the recruiter about: ${conflict.label.toLowerCase()}`
+            : "Prepare the application",
+    minutes: 2,
+    connections,
+  };
+}
+
+export function loadOpenings(
+  where = "state<>'closed'",
+  ...values: string[]
+): Array<{ opening: Opening; material: string }> {
+  return all(
+    `SELECT * FROM agent_openings WHERE tenant_id=? AND (${where})`,
+    tenant(),
+    ...values,
+  ).map((row) => ({ opening: toOpening(row), material: String(row.material) }));
+}
+
+/** Same employer and title in another city is a separate vacancy, linked. */
+export function evaluateAll(
+  context = readContext(),
+  where?: string,
+  ...values: string[]
+): EvaluatedOpening[] {
+  const list = loadOpenings(where, ...values).map(({ opening, material }) =>
+    evaluate(opening, material, context),
+  );
+  const groups = new Map<string, typeof list>();
+  for (const item of list) {
+    const key = titleKey(item.opening.employer, item.opening.title);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return list.map((item) => ({
+    ...item,
+    siblings: (
+      groups.get(titleKey(item.opening.employer, item.opening.title)) ?? []
+    )
+      .filter((other) => other.opening.id !== item.opening.id)
+      .map(({ opening }) => ({
+        id: opening.id,
+        location: opening.location,
+        requisitionId: opening.requisitionId,
+      })),
+  }));
+}
+
+export function evaluateOne(id: string): EvaluatedOpening | null {
+  const row = get(
+    "SELECT employer FROM agent_openings WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
+  if (!row) return null;
+  return (
+    evaluateAll(
+      readContext(),
+      "id=? OR (employer=? AND state<>'closed')",
+      id,
+      String(row.employer),
+    ).find((item) => item.opening.id === id) ?? null
+  );
+}
+
+/** Which decisions a rule change moves, worked out before it is saved. */
+export function compareRules(next: AgentRules): RuleChange {
+  const names = (list: EvaluatedOpening[]) =>
+    list.map(({ opening }) => ({
+      id: opening.id,
+      title: opening.title,
+      employer: opening.employer,
+    }));
+  const onRole = (list: EvaluatedOpening[]) =>
+    list.filter((item) => item.fit.family !== "off");
+  const before = onRole(evaluateAll(readContext()));
+  const after = onRole(evaluateAll(readContext(next)));
+  const was = new Map(before.map((item) => [item.opening.id, item.verdict]));
+  return {
+    rules: next,
+    added: names(
+      after.filter(
+        (item) =>
+          item.verdict !== "excluded" &&
+          was.get(item.opening.id) === "excluded",
+      ),
+    ),
+    removed: names(
+      after.filter(
+        (item) =>
+          item.verdict === "excluded" &&
+          was.get(item.opening.id) !== "excluded",
+      ),
+    ),
+  };
+}
