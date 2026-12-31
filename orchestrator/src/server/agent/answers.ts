@@ -219,3 +219,61 @@ export const SETUP_INTENTS = [
   "stipend_min",
 ];
 
+const PLACES =
+  /\b(bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai|kolkata|ahmedabad|jaipur|india|united states|us|uk|singapore|germany|canada|remote)\b/i;
+
+const PATTERNS: Array<[string, RegExp]> = [
+  ["first_name", /^\s*(?:legal |preferred )?first name|^given name/i],
+  ["last_name", /^\s*(?:legal )?last name|^surname|^family name/i],
+  ["email", /^\s*e-?mail/i],
+  ["phone", /^\s*(?:phone|mobile|contact number)/i],
+  ["linkedin", /linked\s?in/i],
+  ["github", /git\s?hub/i],
+  ["portfolio", /portfolio|personal (?:web)?site|^website/i],
+  [
+    "current_ctc",
+    /\b(?:current|present|last(?: drawn)?)\b[^?]{0,30}\b(?:ctc|salary|compensation|package)\b/i,
+  ],
+  ["expected_stipend", /\bstipend\b/i],
+  [
+    "expected_ctc",
+    /\b(?:expected|desired|expectation)\w*\b[^?]{0,40}\b(?:ctc|salary|compensation|package)\b|\b(?:ctc|salary|compensation)\b[^?]{0,20}\bexpectation/i,
+  ],
+  ["notice_period", /\bnotice period\b|how soon can you (?:join|start)/i],
+  ["sponsorship", /\bsponsor/i],
+  [
+    "work_auth",
+    /\b(?:authori[sz]ed|legally|eligible|right) to work\b|\bwork (?:authori[sz]ation|permit)\b/i,
+  ],
+  ["relatives", /\brelatives?\b|\bfamily members?\b/i],
+  [
+    "worked_before",
+    /\b(?:previously|ever|formerly)\b[^?]{0,40}\b(?:employed|worked|work)\b|former employee/i,
+  ],
+  [
+    "grad_month",
+    /\bgraduat\w+ (?:date|month|year)|\b(?:when|expected)[^?]{0,30}graduat|year of (?:graduation|passing)/i,
+  ],
+  ["cgpa", /\bc?gpa\b/i],
+  ["backlogs", /\bbacklogs?\b/i],
+  ["noc", /\bnoc\b|no[- ]objection/i],
+  [
+    "available_from",
+    /\b(?:earliest|available|when)\b[^?]{0,30}\b(?:start|join|begin)|start date|availability date/i,
+  ],
+  [
+    "full_time",
+    /\bfull[- ]time\b[^?]{0,40}\b(?:available|availability|work|intern)|available[^?]{0,30}full[- ]time/i,
+  ],
+  [
+    "location_ok",
+    /\b(?:open to|comfortable|willing|able|ok|okay|based|located|relocat\w+|work(?:ing)? (?:from|in|out of))\b[^?]*\b(?:location|office|relocat\w+|on-?site|bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai)\b/i,
+  ],
+  ["degree", /^\s*(?:degree|highest qualification|education level)/i],
+  [
+    "branch",
+    /\b(?:branch|major|specialization|specialisation|field of study|discipline)\b/i,
+  ],
+  ["heard_from", /how did you (?:hear|find|learn)/i],
+];
+
