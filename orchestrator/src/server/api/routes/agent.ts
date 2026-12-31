@@ -260,6 +260,7 @@ agentRouter.get(
     const found = opening(param(req));
     ok(res, {
       evaluated: evaluateOne(found.id),
+      hidden: hiddenKeys().has(employerKey(found.employer)),
       description: found.description,
       contacts: listKnown(found.employer),
       submission: getSubmission(found.id),
