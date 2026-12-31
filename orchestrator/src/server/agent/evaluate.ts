@@ -250,3 +250,10 @@ export function compareRules(next: AgentRules): RuleChange {
           item.verdict !== "excluded" &&
           was.get(item.opening.id) === "excluded",
       ),
+    ),
+    removed: names(
+      after.filter(
+        (item) =>
+          item.verdict === "excluded" &&
+          was.get(item.opening.id) !== "excluded",
+      ),
