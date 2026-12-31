@@ -277,8 +277,8 @@ agentRouter.post(
 agentRouter.delete(
   "/referrals/:id",
   asyncRoute(async (req, res) => {
-    const { id } = opening(param(req));
-    ok(res, await attempt(() => startReferrers(id)), 202);
+    await attempt(() => removeCompany(param(req)));
+    ok(res, null);
   }),
 );
 agentRouter.post(
