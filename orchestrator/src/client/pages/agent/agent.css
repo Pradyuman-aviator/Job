@@ -827,6 +827,17 @@
   .ja .btn {
     min-height: 2.75rem;
   }
+  .ja-sheet {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+  .ja-title h2 {
+    font-size: 1.3rem;
+  }
+  .ja-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
   .ja-foot .push {
     margin-left: 0;
   }
