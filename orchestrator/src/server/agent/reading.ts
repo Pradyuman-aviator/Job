@@ -64,3 +64,16 @@ Copy each quote word for word from the posting. Use an empty quote, null or "not
 3. years: what is the lowest number of years of work experience asked for? Freshers welcome means 0.
 4. place: may someone living in India do this job?
 
+Title: ${title}
+Posting:
+${description.slice(0, 14_000)}`;
+
+const INDIA =
+  /\bindia\b|bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai|\bapac\b|\basia\b|anywhere|worldwide|global|any (?:country|location)/i;
+const ELSEWHERE =
+  /united states|\bu\.?s\.?a?\b|canada|united kingdom|\buk\b|europe|\beu\b|\bemea\b|germany|france|australia|singapore|japan|latin america|latam|brazil|americas?/i;
+const STUDY =
+  /degree|branch|discipline|stream|\bfield|major|engineer|student|graduat|bachelor|b\.?\s?tech|background/i;
+const OPEN_STUDY =
+  /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b/i;
+
