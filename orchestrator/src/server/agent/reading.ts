@@ -174,3 +174,12 @@ export function applyReading(
         batch.quote,
       );
     }
+    if (item.key === "degree" && degree) {
+      if (degree.anyBranch)
+        return settle(true, "open to other branches.", degree.quote);
+      if (item.state === "missing")
+        return settle(
+          /computer|software|information tech/i.test(facts.branch ?? ""),
+          "asks for a computer science branch.",
+          degree.quote,
+        );
