@@ -726,3 +726,12 @@ export function startReferrers(id: string): ReferrerSearch {
         people: [],
         notes: [error instanceof Error ? error.message : "It did not finish."],
       };
+    } finally {
+      await toolbox?.close().catch(() => undefined);
+    }
+    const before = readKv<Saved | null>(keyOf(id), null)?.people ?? [];
+    if (result.people.length === 0 && before.length > 0)
+      result = {
+        people: before,
+        notes: [...result.notes, "The people from the last search are kept."],
+      };
