@@ -250,16 +250,8 @@ export function checkByRules(
     const saved = answers.find(
       (item) => item.intent === read.intent && item.context === read.context,
     );
-    if (!saved) continue;
-    const exact = [
-      "email",
-      "phone",
-      "first_name",
-      "last_name",
-      "github",
-      "linkedin",
-    ];
-    if (exact.includes(saved.intent) && !same(value, saved.value))
+    const agreed = saved ? agrees(saved.intent, value, saved.value) : null;
+    if (saved && agreed === false)
       issues.push({
         label,
         problem: `Shows “${value}”. Your saved answer is “${saved.value}”`,
