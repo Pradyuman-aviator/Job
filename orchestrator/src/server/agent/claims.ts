@@ -48,7 +48,9 @@ export function checkClaims(
     ...confirmed.flatMap((item) => item.skills),
   ]);
   return sentences(draft).flatMap((sentence): ClaimFinding[] => {
-    const figures = numbers(sentence);
+    const figures = numbers(
+      jobWords.reduce((text, word) => text.replaceAll(word, " "), sentence),
+    );
     const isClaim = CLAIM.test(sentence);
     if (!isClaim && figures.length === 0) return [];
     const mine = words(sentence);
