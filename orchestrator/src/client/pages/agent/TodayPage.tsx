@@ -52,9 +52,12 @@ function Setup({ brief }: { brief: TodayBrief }) {
       <ul className="ja-stack" style={{ gap: "0.7rem" }}>
         {steps
           .filter((step) => !step.done)
-          .map((step) => (
-            <li key={step.to}>
-              <Link to={step.to}>{step.title}</Link>. {step.detail}
+          .map((step, index) => (
+            <li key={step.to} className="ja-actions">
+              <Link className={`btn${index === 0 ? " main" : ""}`} to={step.to}>
+                {step.title}
+              </Link>
+              <span>{step.detail}</span>
             </li>
           ))}
       </ul>
