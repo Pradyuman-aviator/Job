@@ -11,3 +11,12 @@ import type {
 import type { Facts } from "./eligibility";
 import { all, nowIso, run, tenant } from "./store";
 
+const def = (
+  id: string,
+  label: string,
+  help: string,
+  unit: IntentDefinition["unit"],
+  freshDays: number | null = null,
+  sensitive = false,
+): IntentDefinition => ({ id, label, help, unit, freshDays, sensitive });
+
