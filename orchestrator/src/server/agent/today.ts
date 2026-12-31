@@ -188,3 +188,67 @@ export function buildToday(context: Context = readContext()): TodayBrief {
       ((item.dueAt !== null && item.dueAt < soon) ||
         ["interview", "offer", "assessment"].includes(item.kind)),
   );
+  const questions = pendingQuestions(list);
+  const sources = listSources();
+  const uncertain = submissions.filter((item) => item.state === "uncertain");
+  return {
+    generatedAt: now,
+    queue,
+    waiting,
+    changed,
+    urgent,
+    questionCount: questions.length,
+    uncertain,
+    plan: makePlan({
+      urgent: urgent.length,
+      uncertain: uncertain.length,
+      questions: questions.length,
+      queue,
+      waiting,
+    }),
+    scan: scanStatus(),
+    setup: {
+      answers: SETUP_INTENTS.filter(
+        (intent) =>
+          !questions.some((item) => item.intent === intent && !item.context),
+      ).length,
+      proof: listProof().filter((item) => item.status === "confirmed").length,
+      sources: sources.length,
+    },
+    counts: {
+      open: possible.length,
+      excluded: onRole.length - possible.length,
+      offRole: list.length - onRole.length,
+      failedSources: sources.filter(
+        (item) =>
+          item.state === "watching" &&
+          ["failed", "suspicious"].includes(item.health),
+      ).length,
+    },
+  };
+}
+
+function makePlan(input: {
+  urgent: number;
+  uncertain: number;
+  questions: number;
+  queue: EvaluatedOpening[];
+  waiting: EvaluatedOpening[];
+}): PlanStep[] {
+  const steps: PlanStep[] = [];
+  let left = 15;
+  const add = (step: PlanStep) => {
+    if (left < 2) return;
+    const minutes = Math.min(step.minutes, left);
+    steps.push({ ...step, minutes });
+    left -= minutes;
+  };
+  const some = (count: number, word: string) =>
+    `${count} ${word}${count === 1 ? "" : "s"}`;
+  if (input.urgent > 0)
+    add({
+      title: `Handle ${some(input.urgent, "dated email")}`,
+      detail: "Deadlines come before new jobs.",
+      minutes: 4,
+      link: "/inbox",
+    });
