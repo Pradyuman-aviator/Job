@@ -115,3 +115,17 @@ export function importConnections(text: string): {
     )
       added += 1;
   }
+  return { added, rows: people.length };
+}
+
+export function listContacts(employer?: string): Contact[] {
+  const rows = employer
+    ? all(
+        "SELECT * FROM agent_contacts WHERE tenant_id=? AND company_key=? ORDER BY name",
+        tenant(),
+        normalizeName(employer),
+      )
+    : all(
+        "SELECT * FROM agent_contacts WHERE tenant_id=? ORDER BY follow_up_on IS NULL, follow_up_on, company, name LIMIT 500",
+        tenant(),
+      );
