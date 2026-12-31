@@ -113,3 +113,11 @@ describe("postings the rules could not settle", () => {
       facts,
       DEFAULT_RULES,
     );
+    const after = applyReading(
+      strict,
+      {
+        batch: { quote: "x", from: 2028, to: 2028 },
+        degree: null,
+        years: null,
+        place: null,
+      },
