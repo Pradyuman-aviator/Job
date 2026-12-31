@@ -480,3 +480,10 @@ agentRouter.post(
     ok(res, { added: await attempt(() => scanSource(source)) });
   }),
 );
+agentRouter.patch(
+  "/sources/:id",
+  asyncRoute(async (req, res) => {
+    const { state } = parse(
+      z.object({ state: z.enum(["watching", "paused"]) }),
+      req,
+    );
