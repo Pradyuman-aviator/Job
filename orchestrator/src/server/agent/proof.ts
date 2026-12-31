@@ -182,7 +182,11 @@ function parseText(text: string): ParsedResume {
       /^[a-z(]/.test(line)
     )
       previous.text += ` ${line}`;
-    else if (section !== "Resume") group = line;
+    else if (section !== "Resume" && !IDLE.test(section)) {
+      group = naming ? `${group} | ${line}` : line;
+      groupUrl = link?.[1] ?? (naming ? groupUrl : null);
+      naming = !naming;
+    }
   }
   return { items, listed: [...listed] };
 }
