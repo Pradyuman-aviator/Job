@@ -35,3 +35,20 @@ const iso = (value: unknown): string | null => {
 };
 const slug = (token: string) => encodeURIComponent(token);
 
+type GreenhouseJob = {
+  id: number;
+  title: string;
+  company_name?: string;
+  location?: { name?: string };
+  offices?: Array<{ name?: string; location?: string | null }>;
+  absolute_url: string;
+  updated_at?: string;
+  first_published?: string;
+  application_deadline?: string | null;
+  content?: string;
+  questions?: Array<{
+    label: string;
+    required: boolean | null;
+    fields: Array<{ type: string }>;
+  }>;
+};
