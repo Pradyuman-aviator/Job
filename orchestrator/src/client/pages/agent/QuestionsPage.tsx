@@ -118,7 +118,7 @@ export function QuestionsPage() {
   const byId = new Map(intents.map((item) => [item.id, item]));
   return (
     <>
-      <Head title="Questions">
+      <Head title="Questions" art="ask">
         Answer once and it is used wherever a form asks the same thing. Unknown
         answers stay unknown.
       </Head>
