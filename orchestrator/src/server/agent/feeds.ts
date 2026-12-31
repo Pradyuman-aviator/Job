@@ -52,3 +52,22 @@ type GreenhouseJob = {
     fields: Array<{ type: string }>;
   }>;
 };
+
+const greenhouse: Feed = {
+  async list(token) {
+    const body = await getJson<{ jobs: GreenhouseJob[] }>(
+      `https://boards-api.greenhouse.io/v1/boards/${slug(token)}/jobs`,
+    );
+    return body.jobs.map((job) => ({
+      jobId: String(job.id),
+      employer: job.company_name?.trim() || null,
+      title: job.title.trim(),
+      location: job.location?.name?.trim() ?? "",
+      url: job.absolute_url,
+      applyUrl: `https://job-boards.greenhouse.io/${slug(token)}/jobs/${job.id}`,
+      description: null,
+      postedAt: iso(job.first_published),
+      deadlineAt: iso(job.application_deadline),
+      updatedToken: job.updated_at ?? null,
+    }));
+  },
