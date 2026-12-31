@@ -690,6 +690,6 @@ function MessageBox({
           Copy message
         </button>
       </div>
-    </section>
+    </>
   );
 }
