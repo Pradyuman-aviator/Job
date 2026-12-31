@@ -107,3 +107,139 @@ describe("postings the rules could not settle", () => {
     expect(verdictOf(after)).toBe("check");
   });
 
+  it("does not overrule an answer the rules found", () => {
+    const strict = checkEligibility(
+      { ...post, description: "Only 2026 graduates may apply." },
+      facts,
+      DEFAULT_RULES,
+    );
+    const after = applyReading(
+      strict,
+      {
+        batch: { quote: "x", from: 2028, to: 2028 },
+        degree: null,
+        years: null,
+        place: null,
+      },
+      facts,
+      1,
+    );
+    expect(after.find((item) => item.key === "gradBatch")?.state).toBe(
+      "excluded",
+    );
+  });
+});
+
+const saved = (intent: string, value: string): SavedAnswer => ({
+  intent,
+  context: "",
+  value,
+  unit: "text",
+  approvedAt: "2026-12-31",
+  expiresAt: null,
+  stale: false,
+});
+
+describe("oddly worded form questions", () => {
+  it("refuses matches that cannot be right", () => {
+    expect(isSafeMatch("Emergency contact phone", "phone")).toBe(false);
+    expect(isSafeMatch("Yearly pay you want", "expected_stipend")).toBe(false);
+    expect(isSafeMatch("Why do you want this job?", "heard_from")).toBe(false);
+    expect(isSafeMatch("Best number to reach you", "phone")).toBe(true);
+  });
+
+  it("uses a match, says who made it, and keeps fixed patterns first", () => {
+    const label = "Best number to reach you *";
+    const matches = { "Best number to reach you": "phone", Email: "phone" };
+    expect(readQuestion(label, "", "").intent).toBeNull();
+    expect(readQuestion(label, "", "", matches)).toMatchObject({
+      intent: "phone",
+      guessed: true,
+    });
+    expect(readQuestion("Email", "", "", matches).intent).toBe("email");
+    expect(readQuestion("Gender", "", "", { Gender: "phone" }).personal).toBe(
+      true,
+    );
+    const [row] = buildSheet(
+      [{ label, required: true, type: "text" }],
+      "Acme",
+      "Pune",
+      [saved("phone", "9876543210")],
+      matches,
+    );
+    expect(row.note).toContain("Qwen matched this");
+  });
+});
+
+describe("the filled form", () => {
+  const field = (
+    label: string,
+    value: string,
+    required = false,
+  ): FormField => ({
+    label,
+    value,
+    required,
+    type: "text",
+  });
+  const job = { title: "Intern", employer: "Acme", location: "Pune" };
+  const answers = [
+    saved("email", "me@example.com"),
+    saved("phone", "9876543210"),
+  ];
+
+  it("finds wrong and empty fields without any model", async () => {
+    const result = await checkForm(
+      [
+        field("Email", "me@exmaple.com"),
+        field("Phone", "+91 98765 43210"),
+        field("City", "", true),
+      ],
+      answers,
+      job,
+      {},
+      null,
+    );
+    expect(result.qwen).toBe(false);
+    expect(result.issues.map((item) => item.label)).toEqual(["Email", "City"]);
+  });
+
+  it("adds what Qwen notices and ignores fields that do not exist", async () => {
+    const ask: Chat = async () => ({
+      role: "assistant",
+      content: JSON.stringify({
+        problems: [
+          { field: 1, problem: "Names Globex, not Acme" },
+          { field: 9, problem: "Nothing" },
+        ],
+      }),
+    });
+    const result = await checkForm(
+      [field("Why us?", "I admire Globex")],
+      answers,
+      job,
+      {},
+      ask,
+    );
+    expect(result).toEqual({
+      fields: 1,
+      qwen: true,
+      issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
+    });
+  });
+
+  it("still reports the rule checks when Qwen is off", async () => {
+    const ask: Chat = async () => {
+      throw new Error("not running");
+    };
+    const result = await checkForm(
+      [field("Email", "other@example.com")],
+      answers,
+      job,
+      {},
+      ask,
+    );
+    expect(result.qwen).toBe(false);
+    expect(result.issues).toHaveLength(1);
+  });
+});
