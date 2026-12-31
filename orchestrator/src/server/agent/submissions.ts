@@ -1,0 +1,63 @@
+/**
+ * What was actually sent. When the result is unknown the app refuses to
+ * start again until the user has checked, so nobody applies twice by accident.
+ */
+import type { Submission, SubmissionState } from "@shared/agent-types";
+import {
+  all,
+  get,
+  insert,
+  logEvent,
+  newId,
+  nowIso,
+  patch,
+  tenant,
+} from "./store";
+
+const NEXT: Record<SubmissionState, SubmissionState[]> = {
+  preparing: ["submitted", "uncertain", "confirmed", "preparing"],
+  submitted: ["confirmed", "uncertain"],
+  uncertain: ["submitted", "confirmed"],
+  confirmed: [],
+};
+
+export function getSubmission(openingId: string): Submission | null {
+  return listSubmissions().find((item) => item.openingId === openingId) ?? null;
+}
+
+export function setSubmission(
+  openingId: string,
+  state: SubmissionState,
+  input: {
+    receipt?: string;
+    note?: string;
+    snapshot?: string;
+    checkedNotReceived?: boolean;
+  } = {},
+): void {
+  const old = get(
+    "SELECT * FROM agent_submissions WHERE tenant_id=? AND opening_id=?",
+    tenant(),
+    openingId,
+  );
+  if (!old) {
+    insert("agent_submissions", {
+      id: newId(),
+      tenant_id: tenant(),
+      opening_id: openingId,
+      state,
+      at: nowIso(),
+      receipt: input.receipt ?? null,
+      note: input.note ?? "",
+      snapshot: input.snapshot ?? "",
+    });
+  } else {
+    const from = old.state as SubmissionState;
+    const restart =
+      from === "uncertain" && state === "preparing" && input.checkedNotReceived;
+    if (from !== state && !NEXT[from].includes(state) && !restart)
+      throw new Error(
+        from === "uncertain"
+          ? "Check with the employer's site or your email first. Confirm it was not received before trying again."
+          : `This application is already ${from}.`,
+      );
