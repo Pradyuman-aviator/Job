@@ -645,3 +645,18 @@ export function SourcesPage() {
     (a, b) =>
       Number(troubled(b)) - Number(troubled(a)) || b.openings - a.openings,
   );
+  return (
+    <>
+      <Head
+        title="Sources and rules"
+        action={
+          <button
+            type="button"
+            disabled={discover.isPending}
+            onClick={() => discover.mutate()}
+          >
+            {discover.isPending
+              ? "Looking for employers"
+              : "Find new employers"}
+          </button>
+        }
