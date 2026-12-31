@@ -184,3 +184,15 @@ const ashby: Feed = {
           deadlineAt: null,
           updatedToken: null,
         };
+      });
+  },
+};
+
+type SmartJob = {
+  id: string;
+  name: string;
+  refNumber?: string;
+  releasedDate?: string;
+  company?: { name?: string };
+  location?: { city?: string; country?: string; remote?: boolean };
+};
