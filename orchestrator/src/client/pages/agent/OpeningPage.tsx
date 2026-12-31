@@ -433,8 +433,11 @@ function PacketView({ id }: { id: string }) {
   );
 }
 
-function CheckResult({ check }: { check: FormCheck }) {
-  const who = check.qwen ? "The rules and Qwen" : "The rules";
+function FillResult({ report }: { report: FillReport }) {
+  const { filled, check } = report;
+  const issues = check?.issues ?? [];
+  const named = new Set(issues.map((issue) => issue.label));
+  const rest = report.left.filter((row) => !named.has(row.label));
   return (
     <>
       <p>
