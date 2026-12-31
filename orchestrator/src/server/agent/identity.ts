@@ -40,3 +40,13 @@ export function readJobAddress(raw: string): JobAddress {
     board: { kind, token: token.toLowerCase() },
     jobId,
   });
+
+  if (/^(job-boards|boards)(\.eu)?\.greenhouse\.io$/.test(host)) {
+    const token = url.searchParams.get("for") ?? parts[0];
+    const id =
+      url.searchParams.get("token") ??
+      (parts[1] === "jobs" ? (parts[2] ?? null) : null);
+    if (token && token !== "embed") return make("greenhouse", token, id);
+    if (url.searchParams.get("for"))
+      return make("greenhouse", url.searchParams.get("for") as string, id);
+  }
