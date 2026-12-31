@@ -119,3 +119,6 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
       text: around.replace(/\s+/g, " ").trim(),
       zone: `${named ? named.toUpperCase() : "IST, because none was written"}${hasTime ? "" : ", end of day assumed"}`,
     };
+  }
+  return null;
+}
