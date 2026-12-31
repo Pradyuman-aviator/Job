@@ -150,3 +150,11 @@ export const INTENTS: IntentDefinition[] = [
     "yes_no",
     60,
   ),
+  def(
+    "work_auth",
+    "Are you legally allowed to work in this country?",
+    "Answer for the named country only.",
+    "yes_no",
+    365,
+    true,
+  ),
