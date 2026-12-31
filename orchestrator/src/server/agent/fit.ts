@@ -140,3 +140,14 @@ export const DOMAINS: Record<
       "computational engineer",
     ],
   },
+  "Built environment software": {
+    proof: /\bcivil engineering|structural|vibration|gis\b/i,
+    posting:
+      /\bconstruction (?:tech|software)\b|\bbim\b|\bgeospatial\b|\bstructural (?:analysis|engineering)\b|\binfrastructure projects?\b/i,
+    roles: [
+      "BIM developer",
+      "geospatial software",
+      "construction technology",
+      "engineering software developer",
+    ],
+  },
