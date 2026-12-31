@@ -184,3 +184,24 @@ export function readJobPosting(html: string) {
           /^IN$/,
           "India",
         ),
+      ]
+        .filter(Boolean)
+        .join(", ");
+    });
+    if (job.jobLocationType === "TELECOMMUTE") places.push("Remote");
+    const organisation = job.hiringOrganization;
+    return {
+      title: htmlToText(job.title ?? ""),
+      employer:
+        (typeof organisation === "string"
+          ? organisation
+          : organisation?.name) ?? "",
+      location: places.filter(Boolean).join("; "),
+      description: htmlToText(job.description ?? ""),
+      postedAt: toIso(job.datePosted),
+      deadlineAt: toIso(job.validThrough),
+      requisitionId:
+        typeof job.identifier === "object"
+          ? String(job.identifier?.value ?? "") || null
+          : (job.identifier ?? null),
+    };
