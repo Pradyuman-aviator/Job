@@ -770,3 +770,15 @@ function RulesForm() {
       ))}
     </ul>
   );
+  return (
+    <section id="rules">
+      <h2>Rules</h2>
+      <div className="ja-form">
+        <div className="ja-row">
+          <label>
+            Most years of experience a job may ask for
+            <select
+              value={rules.maxYears}
+              onChange={(event) =>
+                set({ maxYears: Number(event.target.value) })
+              }
