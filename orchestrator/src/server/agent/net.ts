@@ -29,3 +29,18 @@ export function isPrivateAddress(address: string): boolean {
     /^fe[89ab]/.test(ip) ||
     ip.startsWith("::ffff")
   );
+}
+
+async function assertPublic(url: URL): Promise<void> {
+  if (url.protocol !== "https:" && url.protocol !== "http:")
+    throw new Error("Only web links are supported");
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  const found = isIP(host)
+    ? [{ address: host }]
+    : await lookup(host, { all: true });
+  if (
+    found.length === 0 ||
+    found.some((item) => isPrivateAddress(item.address))
+  )
+    throw new Error("This link points to a private address");
+}
