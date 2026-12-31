@@ -162,6 +162,11 @@ describe.sequential("Job Agent", () => {
       }),
     );
     await scan.recordScan(source, many);
+    // Nothing is confirmed yet, so this is a preview that uses no jobs up.
+    const preview = (await call<TodayBrief>("GET", "/today")).data;
+    expect(preview.queue).toHaveLength(5);
+    expect(preview.queue[0].opening.firstShownOn).toBeNull();
+    await confirmProof();
     const first = (await call<TodayBrief>("GET", "/today")).data.queue;
     expect(first).toHaveLength(10);
     const same = (await call<TodayBrief>("GET", "/today")).data.queue;
