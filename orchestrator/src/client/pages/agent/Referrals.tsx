@@ -303,3 +303,23 @@ function ReferrerRow({ id, person }: { id: string; person: Referrer }) {
       </details>
     </li>
   );
+}
+
+export function MessageBox({
+  about,
+  draft,
+}: {
+  about: { openingId: string } | { referralId: string };
+  draft: { text: string; findings: ClaimFinding[] };
+}) {
+  const [text, setText] = useState(draft.text);
+  const [findings, setFindings] = useState(draft.findings);
+  const [checked, setChecked] = useState(draft.text);
+  const check = useAct(
+    (words: string) =>
+      send<ClaimFinding[]>("POST", "/proof/claims", {
+        text: words,
+        ...about,
+      }),
+    () => null,
+  );
