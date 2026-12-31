@@ -135,3 +135,11 @@ export function evaluate(
         ? "You know 1 person there"
         : `You know ${connections} people there`,
     );
+  }
+  if (opening.repostOf) why.push("Posted again after closing");
+  if (verdict === "eligible") priority += 10;
+  if (fit.family === "adjacent") why.push(fit.familyReason);
+
+  const open = checks.filter(
+    (item) => item.state === "missing" || item.state === "conflict",
+  );
