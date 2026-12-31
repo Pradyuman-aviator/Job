@@ -460,3 +460,10 @@ function location(
       return check("location", label, "satisfied", "The text mentions India.", {
         excerpt: india.excerpt,
       });
+    return check(
+      "location",
+      label,
+      rules.includeRemoteUnstated ? "missing" : "excluded",
+      "Remote, but no hiring country is stated.",
+      { excerpt: post.location || null, resolveBy: "employer" },
+    );
