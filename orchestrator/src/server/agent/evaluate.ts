@@ -31,6 +31,7 @@ const DAY = 86_400_000;
 const LIMIT = 20_000;
 const checked = new Map<string, EligibilityCheck[]>();
 const fitted = new Map<string, RoleFit>();
+const paid = new Map<string, StatedPay>();
 
 function remember<T>(cache: Map<string, T>, key: string, work: () => T): T {
   const known = cache.get(key);
