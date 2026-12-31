@@ -284,3 +284,11 @@ agentRouter.put(
     ok(res, null);
   }),
 );
+agentRouter.delete(
+  "/answers",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object(answerKey), req);
+    deleteAnswer(input.intent, input.context);
+    ok(res, null);
+  }),
+);
