@@ -85,3 +85,10 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
     const monthIndex = MONTHS.indexOf(
       (match[2] ?? match[3]).toLowerCase().slice(0, 3),
     );
+    let year = match[5] ? Number(match[5]) : received.getUTCFullYear();
+    if (!match[5] && Date.UTC(year, monthIndex, day + 1) < received.getTime())
+      year += 1;
+    const after = text.slice(
+      match.index + match[0].length,
+      match.index + match[0].length + 45,
+    );
