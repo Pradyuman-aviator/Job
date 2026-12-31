@@ -534,3 +534,18 @@ export function sameCity(location: string, city: string): boolean {
       ? group.some((alias) => place.includes(alias))
       : false,
   );
+}
+
+const rupees = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+
+/** Monthly stipend and yearly CTC are read separately and never converted. */
+export function readPay(text: string): {
+  stipend: { low: number; high: number; excerpt: string } | null;
+  ctc: { low: number; high: number; excerpt: string; fixed: boolean } | null;
+} {
+  const amount = (raw: string, unit: string | undefined) => {
+    const value = Number(raw.replace(/,/g, ""));
+    if (/^(l|lpa|lakhs?|lacs?)$/i.test(unit ?? "")) return value * 100_000;
+    if (/^k$/i.test(unit ?? "")) return value * 1_000;
+    return value;
+  };
