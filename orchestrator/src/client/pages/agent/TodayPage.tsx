@@ -68,6 +68,8 @@ export function TodayPage() {
   const brief = query.data;
   const scan = useAct(() => send("POST", "/scan"), "Checking employers now");
   const running = brief?.scan.running ?? false;
+  // Before the first check ends there is nothing to show, so look often.
+  const waiting = brief ? running || !brief.scan.finishedAt : false;
   const { refetch } = query;
   useEffect(() => {
     if (!running) return;
