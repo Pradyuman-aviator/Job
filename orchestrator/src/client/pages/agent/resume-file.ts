@@ -129,3 +129,13 @@ async function readPdf(file: File): Promise<string> {
             note.url ? [{ url: note.url, rect: note.rect }] : [],
           ),
         ),
+      );
+    }
+    if (lines.join("").length < 40)
+      throw new Error(
+        "This PDF is a picture, so it has no text to read. Export it again from Word, Overleaf or Google Docs, or paste the text.",
+      );
+    return lines.join("\n");
+  } finally {
+    await task.destroy();
+  }
