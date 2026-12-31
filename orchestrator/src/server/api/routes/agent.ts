@@ -230,7 +230,12 @@ agentRouter.get(
         );
       })
       .sort((a, b) => b.priority - a.priority);
-    ok(res, { total: list.length, items: list.slice(0, 150), unstated });
+    ok(res, {
+      total: list.length,
+      items: list.slice(0, 150),
+      unstated,
+      hidden: listHidden().length,
+    });
   }),
 );
 agentRouter.post(
