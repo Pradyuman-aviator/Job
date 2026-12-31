@@ -47,7 +47,7 @@ export function ApplicationsPage() {
   const list = query.data;
   return (
     <>
-      <Head title="Applications">
+      <Head title="Applications" art="stamp">
         What you sent, and what still needs checking.
       </Head>
       {list.length === 0 ? (
@@ -132,7 +132,7 @@ export function InboxPage() {
   if (!query.data) return <Loading query={query} />;
   return (
     <>
-      <Head title="Inbox">
+      <Head title="Inbox" art="letter">
         Job emails with their deadlines. Connect Gmail in{" "}
         <Link to="/tracking-inbox">the JobOps inbox</Link>, or paste one here.
       </Head>
@@ -281,7 +281,7 @@ export function PeoplePage() {
   );
   return (
     <>
-      <Head title="People">
+      <Head title="People" art="line">
         People you already know at employers with openings. The app drafts
         messages and never sends one.
       </Head>
@@ -400,7 +400,9 @@ export function CoachPage() {
   if (!rules.data.coachOn)
     return (
       <>
-        <Head title="Coach">The Coach is off. Nothing else depends on it.</Head>
+        <Head title="Coach" art="coach">
+          The Coach is off. Nothing else depends on it.
+        </Head>
         <button
           type="button"
           className="main"
@@ -426,6 +428,7 @@ export function CoachPage() {
     <>
       <Head
         title="Coach"
+        art="coach"
         action={
           <button
             type="button"
@@ -661,6 +664,7 @@ export function SourcesPage() {
     <>
       <Head
         title="Sources and rules"
+        art="signs"
         action={
           <button
             type="button"

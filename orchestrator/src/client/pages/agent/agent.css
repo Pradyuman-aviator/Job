@@ -1,182 +1,224 @@
-@import "@fontsource/barlow/400.css";
-@import "@fontsource/barlow/500.css";
-@import "@fontsource/barlow/600.css";
-@import "@fontsource/barlow-semi-condensed/500.css";
-@import "@fontsource/barlow-semi-condensed/600.css";
-
-/* Field book: pale survey paper, dark ink, and orange kept for dates. */
-/* Pages fade between each other. Keep the paper behind them, not a dark flash. */
-body:has(.ja) {
-  background: #edf2ef;
+/*
+ * One drawing in two lights: wax crayon on paper by day, chalk on a board at night.
+ * Colours and drawn edges come from index.css. Everything here is layout.
+ */
+.ja-frame {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100dvh;
 }
 .ja {
-  --paper: #edf2ef;
-  --sheet: #fbfcfb;
-  --ink: #15303b;
-  --soft: #4d656d;
-  --line: #b9cbc6;
-  --rule: #15303b;
-  --hot: #b83c08;
-  --hot-bg: #fdeee6;
-  --ok: #1e6b4a;
-  --hold: #855200;
-  --hold-bg: #fbf3e0;
-  --head: "Barlow Semi Condensed", "Barlow", sans-serif;
-  color-scheme: light;
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: 13.5rem minmax(0, 1fr);
-  background: var(--paper);
   color: var(--ink);
-  font:
-    400 1rem / 1.5 "Barlow",
-    sans-serif;
-  letter-spacing: 0;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 .ja *,
-.ja *::before {
+.ja *::before,
+.ja *::after {
   box-sizing: border-box;
 }
 .ja h1,
 .ja h2,
-.ja h3 {
-  font-family: var(--head);
-  font-weight: 600;
-  line-height: 1.15;
+.ja h3,
+.ja-brand {
+  font-weight: 750;
+  line-height: 1.18;
   text-wrap: balance;
+}
+.ja h1 {
+  font-size: 2.6rem;
+}
+.ja h2 {
+  font-size: 1.45rem;
+}
+.ja h3 {
+  font-size: 1.1rem;
+}
+.ja p {
+  max-width: 66ch;
 }
 .ja output {
   display: block;
 }
-.ja h1 {
-  font-size: 2.35rem;
-}
-.ja h2 {
-  font-size: 1.4rem;
-}
-.ja h3 {
-  font-size: 1.12rem;
-}
-.ja p {
-  max-width: 68ch;
-}
 .ja a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 .ja-main a {
   text-decoration: underline;
+  text-decoration-thickness: 1.5px;
 }
-/* A job title opens the job, so it always shows a line under it. */
 .ja h3 a,
 .ja-title h2 a {
-  text-decoration: underline;
-  text-decoration-color: #8fa8a8;
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--input);
 }
 .ja h3 a:hover,
 .ja-title h2 a:hover {
   text-decoration-color: currentColor;
 }
 .ja ::placeholder {
-  color: #5d747b;
+  color: var(--soft);
   opacity: 1;
 }
 .ja :focus-visible {
-  outline: 3px solid var(--hot);
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 0.6rem;
 }
 .ja .soft {
   color: var(--soft);
 }
 .ja .small {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 .ja .num {
   font-variant-numeric: tabular-nums;
 }
 .ja .hot {
   color: var(--hot);
-  font-weight: 600;
+  font-weight: 700;
+}
+.ja-icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
 }
 
-/* Navigation */
+/* Menu */
 .ja-nav {
   position: sticky;
   top: 0;
   height: 100dvh;
   overflow-y: auto;
-  padding: 1.6rem 0.9rem 1.2rem 1.4rem;
+  padding: 1.5rem 0.9rem 1.2rem 1.3rem;
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  gap: 1.2rem;
 }
 .ja-brand {
-  font: 600 1.45rem / 1 var(--head);
+  display: inline-block;
+  font-size: 2.1rem;
+  padding: 0 0.5rem 0.5rem 0.4rem;
   text-decoration: none;
+  background: var(--under) left bottom / 100% 0.6rem no-repeat;
 }
 .ja-nav ul {
   display: grid;
-  gap: 0.1rem;
+  gap: 0.35rem;
 }
-.ja-nav li a {
+.ja-nav li a,
+.ja .ja-nav-button {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  min-height: 2.35rem;
-  padding: 0.3rem 0.7rem;
-  margin-left: -0.7rem;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.25rem 0.7rem;
+  font: inherit;
+  font-weight: 550;
+  text-align: left;
   text-decoration: none;
-  border-radius: 3px;
+  border: 1px solid transparent;
+  border-image: none;
+  border-radius: 0.8rem;
+  background: none;
+  color: inherit;
 }
-.ja-nav li a:hover {
-  background: #dfe8e4;
+.ja-nav li a:hover,
+.ja .ja-nav-button:hover {
+  background: var(--hover);
 }
 .ja-nav li a[aria-current="page"] {
-  background: var(--ink);
-  color: #fff;
+  color: var(--on-colour);
+  font-weight: 700;
 }
 .ja-nav .tag {
-  font-size: 0.85rem;
-  font-weight: 600;
+  margin-left: auto;
+  font-weight: 700;
 }
 .ja-nav .rest {
   margin-top: auto;
-  color: var(--soft);
-  font-size: 0.93rem;
+}
+.ja-nav .rest a,
+.ja .rest .ja-nav-button {
+  min-height: 2.3rem;
+  font-size: 0.95rem;
+}
+.ja-nav .rest .ja-icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 .ja .ja-menu {
   display: none;
 }
 
+/* Page */
 .ja-main {
-  padding: 2.2rem clamp(1rem, 3vw, 3rem) 5rem;
+  padding: 1.6rem clamp(1rem, 3vw, 3rem) 5rem;
   min-width: 0;
 }
 .ja-main > * {
-  max-width: 74rem;
+  max-width: 76rem;
+}
+.ja-old {
+  min-width: 0;
+}
+.ja-old :is(h1, h2, h3) {
+  font-weight: 750;
+}
+/* The older pages shout their labels. Here they speak like the rest. */
+.ja-old .uppercase {
+  text-transform: none;
+  letter-spacing: 0;
 }
 .ja-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem 2rem;
-  align-items: end;
+  gap: 1rem 2rem;
+  align-items: start;
   justify-content: space-between;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.9rem;
+}
+.ja-head > div {
+  min-width: 0;
+  padding-top: 1.4rem;
+}
+.ja-head h1 {
+  display: inline-block;
+  padding-bottom: 0.75rem;
+  background: var(--under) left bottom / min(100%, 17rem) 0.8rem no-repeat;
 }
 .ja-head p {
-  margin-top: 0.35rem;
+  margin-top: 0.5rem;
   color: var(--soft);
+  font-size: 1.05rem;
+}
+.ja-head .ja-actions {
+  margin-top: 1.1rem;
+}
+.ja-doodle,
+.ja-doodle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ja-head .ja-doodle {
+  flex: none;
+  width: auto;
+}
+.ja-head .ja-doodle img {
+  width: auto;
+  height: 11rem;
 }
 .ja-two {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 2.4rem;
   align-items: start;
 }
 .ja-side {
   display: grid;
-  gap: 1.9rem;
+  gap: 2rem;
 }
 /* Deadlines and the plan come before the jobs, the rest after, also when read on a phone. */
 .ja-today {
@@ -190,7 +232,10 @@ body:has(.ja) {
 }
 .ja-stack {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.5rem;
+}
+.ja-side .ja-stack {
+  gap: 0.8rem;
 }
 .ja-stack > *,
 .ja-side > * {
@@ -198,134 +243,185 @@ body:has(.ja) {
 }
 .ja section + section,
 .ja-main > :not(section, header) + section {
-  margin-top: 2.4rem;
+  margin-top: 2.6rem;
 }
+.ja-stack > section + section,
 .ja-side section + section {
   margin-top: 0;
 }
 .ja section > h2 {
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.6rem;
+}
+.ja section > p + .ja-list,
+.ja section > p + .ja-actions,
+.ja section > .ja-list + p,
+.ja section > .ja-actions + p {
+  margin-top: 0.9rem;
 }
 
-/* Title block: job facts laid out like the corner of a drawing sheet. */
-.ja-sheet {
+/* Drawn boxes */
+.ja-sheet,
+.ja-list,
+.ja-side > section:not(.ja-note) {
   background: var(--sheet);
-  border: 1.5px solid var(--rule);
+  border: 1px solid transparent;
+  border-image: var(--edge-card) 48 / 20px / 10px stretch;
+  border-radius: 0.85rem;
+}
+.ja-sheet {
+  padding: 1.35rem 1.5rem 1.4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+.ja-side > section:not(.ja-note) {
+  padding: 1.1rem 1.25rem 1.2rem;
 }
 .ja-title {
-  padding: 1rem 1.15rem 0.9rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
-.ja-title h2,
-.ja-title h1 {
-  margin: 0;
+.ja-title h2 {
+  font-size: 1.55rem;
 }
-.ja-block {
+.ja-title p {
+  color: var(--soft);
+  font-weight: 550;
+}
+/* The employer's first letter on a crayon patch, so jobs are easy to tell apart. */
+.ja-mark {
+  flex: none;
   display: grid;
-  grid-template-columns: 1.15fr 1.75fr 1fr 0.8fr 0.8fr 1fr;
-  border-block: 1px solid var(--rule);
-  overflow: hidden;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--on-colour);
 }
-.ja-block div {
-  padding: 0.4rem 0.6rem 0.5rem 1.15rem;
-  /* Each cell draws its own left rule; the first one hides under the frame. */
-  box-shadow: -1px 0 0 var(--line);
-  min-width: 0;
+.ja-item .ja-mark {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.25rem;
 }
-.ja-block dt {
-  font-size: 0.8rem;
+.ja-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.3rem;
+}
+.ja-facts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.55rem;
+  align-items: center;
+  max-width: 21rem;
+}
+.ja-facts .ja-icon {
+  grid-row: span 2;
+}
+.ja-facts dt {
+  font-size: 0.85rem;
+  line-height: 1.2;
   color: var(--soft);
 }
-.ja-block dd {
-  font: 600 1rem / 1.25 var(--head);
+.ja-facts dd {
+  font-weight: 650;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.ja-body {
-  padding: 0.85rem 1.15rem;
+.ja-reasons {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem 2rem;
+}
+.ja-reasons h3 {
+  margin-bottom: 0.35rem;
 }
 .ja-why {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.4rem;
 }
 .ja-why li {
-  padding-left: 1.15rem;
-  position: relative;
+  padding-left: 1.8rem;
+  background: var(--icon-tick) left 0.1em / 1.3rem no-repeat;
 }
-.ja-why li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.62em;
-  width: 0.55rem;
-  border-top: 2px solid var(--ok);
-}
-.ja-why.unknown li::before {
-  border-top-style: dashed;
-  border-color: var(--hold);
+.ja-why.unknown li {
+  background-image: var(--icon-ask);
 }
 .ja-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.9rem;
   align-items: center;
-  padding: 0.75rem 1.15rem;
-  border-top: 1px solid var(--line);
 }
 .ja-foot .push {
   margin-left: auto;
 }
 
-/* Controls */
+/* Buttons */
 .ja button,
 .ja .btn {
-  font:
-    600 0.98rem / 1 "Barlow",
-    sans-serif;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.1;
   min-height: 2.6rem;
-  padding: 0.55rem 1rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
-  background: transparent;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid transparent;
+  border-image: var(--edge-chip) 48 / 20px / 10px stretch;
+  border-radius: 0.8rem;
+  background: var(--sheet);
   color: var(--ink);
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 .ja button:hover,
 .ja .btn:hover {
-  background: #e1eae6;
+  background: var(--hover);
 }
 .ja button.main,
-.ja .btn.main {
-  background: var(--ink);
-  color: #fff;
+.ja .btn.main,
+.ja-entry button[type="submit"],
+.ja button[aria-pressed="true"],
+.ja-nav li a[aria-current="page"] {
+  background: none;
+  color: var(--on-colour);
+  border-image: var(--edge-yellow) 48 fill / 20px / 10px stretch;
 }
-.ja button.main:hover,
-.ja .btn.main:hover {
-  background: #24505f;
+.ja button[aria-pressed="true"],
+.ja-nav li a[aria-current="page"] {
+  border-image-source: var(--edge-sky);
+}
+.ja button.main:not(:disabled):hover,
+.ja .btn.main:hover,
+.ja-entry button[type="submit"]:not(:disabled):hover {
+  filter: saturate(1.25) brightness(0.96);
+}
+/* A crayon button gives a little when pressed. */
+.ja button:not(:disabled):active,
+.ja .btn:active {
+  transform: translateY(1px) rotate(-0.6deg);
 }
 .ja button.plain {
-  border-color: transparent;
+  border-image: none;
+  background: none;
   padding-inline: 0.5rem;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.ja button[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
+  text-underline-offset: 0.22em;
 }
 .ja button:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: default;
 }
+
+/* Forms */
 .ja label {
   display: grid;
-  gap: 0.3rem;
-  font-weight: 500;
+  gap: 0.45rem;
+  font-weight: 600;
 }
 .ja label .soft {
   font-weight: 400;
@@ -334,49 +430,48 @@ body:has(.ja) {
 .ja textarea,
 .ja select {
   font: inherit;
+  font-weight: 450;
   width: 100%;
-  min-height: 2.6rem;
-  padding: 0.45rem 0.7rem;
-  border: 1.5px solid #7d959a;
-  border-radius: 3px;
-  background: #fff;
+  min-height: 2.7rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid transparent;
+  border-image: var(--edge-field) 48 / 20px / 10px stretch;
+  border-radius: 0.7rem;
+  background: var(--sheet);
   color: var(--ink);
 }
-.ja input:not([type="checkbox"]):not([type="file"]):hover,
-.ja textarea:hover,
-.ja select:hover {
-  border-color: var(--ink);
+.ja select option {
+  background: var(--sheet);
+  color: var(--ink);
 }
-/* Typing in a box is normal, so it must not look like an error. */
-.ja input:not([type="checkbox"]):not([type="file"]):focus,
-.ja textarea:focus,
-.ja select:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 0;
-  border-color: var(--ink);
+.ja input:not([type="checkbox"]):not([type="file"]):is(:hover, :focus),
+.ja textarea:is(:hover, :focus),
+.ja select:is(:hover, :focus) {
+  border-image-source: var(--edge-chip);
 }
 .ja .ja-drop {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.7rem 1rem;
-  padding: 1.5rem 1.3rem;
-  border: 2px dashed var(--ink);
-  border-radius: 3px;
+  gap: 0.9rem 1.2rem;
+  padding: 1.7rem 1.5rem;
+  border: 1px solid transparent;
+  border-image: var(--edge-dash) 48 / 20px / 10px stretch;
+  border-radius: 0.85rem;
   background: var(--sheet);
   cursor: pointer;
 }
 .ja .ja-drop:hover,
 .ja .ja-drop.over {
-  background: #dfe8e4;
+  background: var(--hover);
 }
 .ja .ja-drop.over {
-  border-style: solid;
+  border-image-source: var(--edge-card);
 }
 .ja .ja-drop:focus-within {
-  outline: 3px solid var(--hot);
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 5px;
 }
 .ja .ja-drop[aria-busy="true"] {
   cursor: progress;
@@ -398,15 +493,15 @@ body:has(.ja) {
 }
 .ja label.check {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.7rem;
   align-items: start;
 }
 .ja label.check input {
   flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.18rem;
-  accent-color: var(--ink);
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  accent-color: var(--ring);
 }
 .ja-form,
 .ja form.ja-row,
@@ -415,12 +510,12 @@ body:has(.ja) {
 }
 .ja-form {
   display: grid;
-  gap: 0.9rem;
+  gap: 1.15rem;
 }
 .ja-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 1rem;
   align-items: end;
 }
 .ja-row > label {
@@ -429,32 +524,41 @@ body:has(.ja) {
 .ja-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.1rem;
+  gap: 0.7rem;
 }
 
-/* Lists with rules between rows, not separate cards */
-.ja-list {
-  background: var(--sheet);
-  border: 1.5px solid var(--rule);
-}
+/* Lists: one box, with a drawn line between rows */
 .ja-list > li {
-  padding: 0.8rem 1.15rem;
+  padding: 1rem 1.3rem;
 }
-.ja-list > li + li {
-  border-top: 1px solid var(--line);
+.ja-list > li + li,
+.ja-plan > li + li {
+  background: var(--rule) center top / 1200px 0.8rem repeat-x;
+  padding-top: 1.45rem;
 }
 .ja-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.3rem 1.2rem;
+  gap: 0.4rem 1.2rem;
   align-items: center;
+}
+.ja-item.marked {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .ja-item.opens {
   position: relative;
 }
 .ja-item.opens:hover {
-  background: #eef4f1;
+  background-color: var(--hover);
+}
+.ja-item.opens:first-child {
+  border-radius: 0.8rem 0.8rem 0 0;
+}
+.ja-item.opens:last-child {
+  border-radius: 0 0 0.8rem 0.8rem;
+}
+.ja-item.opens:only-child {
+  border-radius: 0.8rem;
 }
 /* The whole row opens the job, not only the words of its title. */
 .ja-item.opens h3 a::after {
@@ -462,45 +566,53 @@ body:has(.ja) {
   position: absolute;
   inset: 0;
 }
+.ja-end {
+  text-align: right;
+}
 .ja-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.8rem;
   align-items: center;
 }
 .ja blockquote {
-  border-left: 2px solid var(--line);
-  padding-left: 0.75rem;
+  margin-block: 0.35rem;
+  border-left: 3px solid var(--line);
+  padding-left: 0.8rem;
   color: var(--soft);
   overflow-wrap: anywhere;
 }
 .ja-note {
-  background: var(--hold-bg);
-  border: 1.5px solid var(--hold);
-  padding: 0.75rem 1rem;
+  background: var(--sheet);
+  border: 1px solid transparent;
+  border-image: var(--edge-orange) 48 / 20px / 10px stretch;
+  border-radius: 0.85rem;
+  padding: 1rem 1.25rem;
 }
 .ja-note.hot-note {
-  background: var(--hot-bg);
-  border-color: var(--hot);
+  border-image-source: var(--edge-red);
 }
 .ja-state {
-  font: 600 0.95rem / 1.2 var(--head);
+  font-weight: 700;
   white-space: nowrap;
 }
-.ja-state.satisfied,
-.ja-state.ready,
-.ja-state.ok {
-  color: var(--ok);
+.ja-state:is(.satisfied, .ready, .ok, .excluded, .failed, .missing, .conflict) {
+  padding-left: 1.6rem;
+  background: left center / 1.25rem no-repeat;
 }
-.ja-state.missing,
-.ja-state.conflict,
-.ja-state.needs_you,
-.ja-state.suspicious {
+.ja-state:is(.satisfied, .ready, .ok) {
+  color: var(--ok);
+  background-image: var(--icon-tick);
+}
+.ja-state:is(.missing, .conflict, .needs_you, .suspicious) {
   color: var(--hold);
 }
-.ja-state.excluded,
-.ja-state.failed {
+.ja-state:is(.missing, .conflict) {
+  background-image: var(--icon-ask);
+}
+.ja-state:is(.excluded, .failed) {
   color: var(--hot);
+  background-image: var(--icon-cross);
 }
 .ja-plan {
   counter-reset: step;
@@ -509,40 +621,39 @@ body:has(.ja) {
 .ja-plan li {
   counter-increment: step;
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.7rem minmax(0, 1fr) auto;
   gap: 0 0.4rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+}
+.ja-plan > li:last-child {
+  padding-bottom: 0;
 }
 .ja-plan li::before {
   content: counter(step);
-  font: 600 1.05rem / 1.4 var(--head);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
 }
 .ja-plan small {
   grid-column: 2 / -1;
   color: var(--soft);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 .ja-plan a {
-  font-weight: 600;
+  font-weight: 650;
 }
 .ja-empty {
   display: grid;
-  grid-template-columns: minmax(9rem, 17rem) minmax(0, 1fr);
-  gap: 1.6rem;
+  grid-template-columns: minmax(9rem, 19rem) minmax(0, 1fr);
+  gap: 2rem;
   align-items: center;
   padding: 1rem 0;
-}
-.ja-empty img {
-  width: 100%;
-  height: auto;
-  mix-blend-mode: multiply;
 }
 .ja-empty h2 {
   margin-bottom: 0.4rem;
 }
 .ja-empty .ja-actions {
-  margin-top: 1rem;
+  margin-top: 1.1rem;
 }
 .ja-empty .ja-actions > .ja-form {
   flex: 1 1 100%;
@@ -551,14 +662,16 @@ body:has(.ja) {
   margin-top: 1.6rem;
 }
 .ja-meter {
-  height: 0.6rem;
-  border: 1.5px solid var(--ink);
-  margin-top: 0.35rem;
+  height: 1.1rem;
+  margin-top: 0.5rem;
+  border: 1px solid transparent;
+  border-image: var(--edge-field) 48 / 12px / 6px stretch;
 }
 .ja-meter span {
   display: block;
   height: 100%;
-  background: var(--ok);
+  border-radius: 0.4rem;
+  background: var(--chart-3);
 }
 .ja-post {
   white-space: pre-line;
@@ -568,75 +681,75 @@ body:has(.ja) {
 /* A section you can open looks like something you can press. */
 .ja details > summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 650;
   width: fit-content;
   max-width: 100%;
-  padding: 0.5rem 1rem 0.5rem 0.8rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 3px;
+  padding: 0.55rem 1.2rem 0.55rem 1rem;
+  background: var(--sheet);
+  border: 1px solid transparent;
+  border-image: var(--edge-chip) 48 / 20px / 10px stretch;
+  border-radius: 0.8rem;
 }
 .ja details > summary:hover,
 .ja details[open] > summary {
-  background: #e1eae6;
+  background: var(--hover);
 }
 .ja details[open] > summary {
-  margin-bottom: 0.9rem;
+  margin-bottom: 1.2rem;
 }
 .ja details.small > summary {
   padding: 0.35rem 0;
-  border: 0;
+  border-image: none;
   background: none;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 .ja details.small[open] > summary {
   margin-bottom: 0.2rem;
 }
 
-/* Account and sign-in. Shared JobOps controls pick up the sheet colours here. */
-.ja.ja-entry {
-  --background: var(--sheet);
-  --card: transparent;
-  --foreground: var(--ink);
-  --card-foreground: var(--ink);
-  --muted-foreground: var(--soft);
-  --border: var(--line);
-  --destructive: var(--hot);
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+/* Account and sign-in */
+.ja-entry {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
 }
 .ja-entry-art {
   padding: 2.4rem clamp(1.2rem, 5vw, 5rem);
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 1rem;
+  justify-items: start;
+  gap: 1.6rem;
 }
-.ja-entry-art img {
-  width: min(100%, 33rem);
-  height: auto;
-  align-self: center;
-  mix-blend-mode: multiply;
+.ja-entry-art .ja-brand {
+  font-size: 3rem;
 }
-.ja-entry-art p:last-child {
-  font: 500 1.35rem / 1.35 var(--head);
+.ja-entry-art .ja-doodle {
+  width: min(100%, 32rem);
+}
+.ja-entry-art > p:last-child {
+  font-size: 1.4rem;
+  font-weight: 550;
+  line-height: 1.4;
   max-width: 30ch;
 }
 .ja-entry-form {
+  --card: transparent;
+  margin: 2rem clamp(1.2rem, 5vw, 5rem) 2rem 1.2rem;
+  padding: 1.6rem clamp(0.4rem, 2vw, 1.6rem);
   background: var(--sheet);
-  border-left: 1.5px solid var(--rule);
-  padding: 2.4rem clamp(1.2rem, 5vw, 5rem);
-  display: grid;
-  align-content: center;
+  border: 1px solid transparent;
+  border-image: var(--edge-card) 48 / 24px / 12px stretch;
+  border-radius: 1rem;
+}
+/* The sign-in card already sits on this sheet, so it brings no box of its own. */
+.ja-entry-form .edge-card {
+  border: 0;
+  background: none;
 }
 .ja-entry-form > * {
   width: 100%;
-  max-width: 26rem;
-}
-.ja-entry button[type="submit"] {
-  background: var(--ink);
-  color: #fff;
-}
-.ja-entry button[type="submit"]:hover {
-  background: #24505f;
+  max-width: 28rem;
 }
 .ja-entry-form .ja-form {
   margin-top: 1.4rem;
@@ -653,7 +766,7 @@ body:has(.ja) {
   bottom: 0;
 }
 
-@media (max-width: 62rem) {
+@media (max-width: 68rem) {
   .ja-two {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -663,32 +776,30 @@ body:has(.ja) {
   }
 }
 @media (max-width: 48rem) {
-  .ja,
-  .ja.ja-entry {
+  .ja-frame,
+  .ja-entry {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
-  .ja.ja-entry {
+  .ja-frame {
     grid-template-rows: auto 1fr;
-    align-content: stretch;
-  }
-  .ja-entry-form {
-    align-content: start;
   }
   .ja h1 {
-    font-size: 1.9rem;
+    font-size: 1.95rem;
   }
   .ja-nav {
     position: static;
     height: auto;
-    padding: 0.7rem 1rem;
-    gap: 0.7rem;
-    border-bottom: 1.5px solid var(--rule);
+    padding: 0.8rem 1rem;
+    gap: 0.9rem;
   }
   .ja-nav > div {
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .ja-brand {
+    font-size: 1.7rem;
   }
   .ja .ja-menu {
     display: inline-flex;
@@ -696,42 +807,80 @@ body:has(.ja) {
   .ja-nav:not([data-open="true"]) ul {
     display: none;
   }
-  .ja-nav li a {
+  .ja-nav .rest {
+    margin-top: 0;
+  }
+  .ja-nav li a,
+  .ja .rest .ja-nav-button {
     min-height: 2.75rem;
-    margin-left: 0;
   }
   .ja-main {
-    padding-top: 1.3rem;
+    padding-top: 0.8rem;
   }
-  .ja-block {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ja-head > div {
+    padding-top: 0.4rem;
+  }
+  .ja-head .ja-doodle img {
+    height: 5.6rem;
   }
   .ja button,
   .ja .btn {
     min-height: 2.75rem;
   }
+  .ja-sheet {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+  .ja-title h2 {
+    font-size: 1.3rem;
+  }
+  .ja-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
   .ja-foot .push {
     margin-left: 0;
   }
+  .ja-list > li {
+    padding-inline: 1rem;
+  }
+  /* Two buttons do not fit beside a name here, so they go under it. */
+  .ja-item:not(.marked):has(> .ja-actions) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
   .ja-empty {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
-  .ja-empty img {
-    max-width: 14rem;
+  .ja-empty .ja-doodle {
+    max-width: 15rem;
   }
   .ja-entry-art {
     padding: 1.2rem;
+    gap: 0.8rem;
   }
-  .ja-entry-art img {
+  .ja-entry-art .ja-brand {
+    font-size: 2rem;
+  }
+  .ja-entry-art .ja-doodle {
     width: min(70%, 15rem);
   }
-  .ja-entry-art p:last-child {
+  .ja-entry-art > p:last-child {
     font-size: 1.1rem;
   }
   .ja-entry-form {
-    border-left: 0;
-    border-top: 1.5px solid var(--rule);
-    padding: 1.6rem 1.2rem 3rem;
-    align-content: start;
+    margin: 0.5rem 1.2rem 2rem;
+    padding: 0.8rem 0.4rem;
+  }
+}
+/* Very narrow phones: the words need the room more than the bird does. */
+@media (max-width: 26rem) {
+  .ja-item.marked {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ja-item.marked > :last-child {
+    grid-column: 2;
+    text-align: left;
   }
 }

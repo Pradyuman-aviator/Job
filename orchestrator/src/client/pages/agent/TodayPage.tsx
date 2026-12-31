@@ -92,6 +92,7 @@ export function TodayPage() {
     <>
       <Head
         title={today}
+        art="today"
         action={
           <button
             type="button"
