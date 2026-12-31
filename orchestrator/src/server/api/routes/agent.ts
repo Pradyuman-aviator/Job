@@ -265,7 +265,7 @@ agentRouter.post(
 agentRouter.get(
   "/referrals/:id",
   asyncRoute(async (req, res) =>
-    ok(res, readReferrers(opening(param(req)).id)),
+    ok(res, await attempt(() => readReferrers(param(req)))),
   ),
 );
 agentRouter.post(
