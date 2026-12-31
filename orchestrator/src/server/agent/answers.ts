@@ -208,3 +208,110 @@ export const INTENTS: IntentDefinition[] = [
 ];
 export const INTENT = new Map(INTENTS.map((item) => [item.id, item]));
 
+/** Asked first, because each one settles many postings at once. */
+export const SETUP_INTENTS = [
+  "grad_month",
+  "degree",
+  "branch",
+  "cities",
+  "relocate",
+  "available_from",
+  "stipend_min",
+];
+
+const PLACES =
+  /\b(bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai|kolkata|ahmedabad|jaipur|india|united states|us|uk|singapore|germany|canada|remote)\b/i;
+
+const PATTERNS: Array<[string, RegExp]> = [
+  ["first_name", /^\s*(?:legal |preferred )?first name|^given name/i],
+  ["last_name", /^\s*(?:legal )?last name|^surname|^family name/i],
+  ["email", /^\s*e-?mail/i],
+  ["phone", /^\s*(?:phone|mobile|contact number)/i],
+  ["linkedin", /linked\s?in/i],
+  ["github", /git\s?hub/i],
+  ["portfolio", /portfolio|personal (?:web)?site|^website/i],
+  [
+    "current_ctc",
+    /\b(?:current|present|last(?: drawn)?)\b[^?]{0,30}\b(?:ctc|salary|compensation|package)\b/i,
+  ],
+  ["expected_stipend", /\bstipend\b/i],
+  [
+    "expected_ctc",
+    /\b(?:expected|desired|expectation)\w*\b[^?]{0,40}\b(?:ctc|salary|compensation|package)\b|\b(?:ctc|salary|compensation)\b[^?]{0,20}\bexpectation/i,
+  ],
+  ["notice_period", /\bnotice period\b|how soon can you (?:join|start)/i],
+  ["sponsorship", /\bsponsor/i],
+  [
+    "work_auth",
+    /\b(?:authori[sz]ed|legally|eligible|right) to work\b|\bwork (?:authori[sz]ation|permit)\b/i,
+  ],
+  ["relatives", /\brelatives?\b|\bfamily members?\b/i],
+  [
+    "worked_before",
+    /\b(?:previously|ever|formerly)\b[^?]{0,40}\b(?:employed|worked|work)\b|former employee/i,
+  ],
+  [
+    "grad_month",
+    /\bgraduat\w+ (?:date|month|year)|\b(?:when|expected)[^?]{0,30}graduat|year of (?:graduation|passing)/i,
+  ],
+  ["cgpa", /\bc?gpa\b/i],
+  ["backlogs", /\bbacklogs?\b/i],
+  ["noc", /\bnoc\b|no[- ]objection/i],
+  [
+    "available_from",
+    /\b(?:earliest|available|when)\b[^?]{0,30}\b(?:start|join|begin)|start date|availability date/i,
+  ],
+  [
+    "full_time",
+    /\bfull[- ]time\b[^?]{0,40}\b(?:available|availability|work|intern)|available[^?]{0,30}full[- ]time/i,
+  ],
+  [
+    "location_ok",
+    /\b(?:open to|comfortable|willing|able|ok|okay|based|located|relocat\w+|work(?:ing)? (?:from|in|out of))\b[^?]*\b(?:location|office|relocat\w+|on-?site|bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai)\b/i,
+  ],
+  ["degree", /^\s*(?:degree|highest qualification|education level)/i],
+  [
+    "branch",
+    /\b(?:branch|major|specialization|specialisation|field of study|discipline)\b/i,
+  ],
+  ["heard_from", /how did you (?:hear|find|learn)/i],
+];
+
+const CONSENT =
+  /\b(?:consent|agree|acknowledge|declare|certify|confirm that|privacy (?:policy|notice)|terms|background (?:check|verification)|i understand)\b/i;
+export const PRIVATE =
+  /\b(?:gender|sex\b|race|ethnic\w*|disabilit\w*|veteran|caste|category|religion|marital|date of birth|\bdob\b|\bage\b|sexual orientation|pronouns|aadhaar|passport|\bpan\b|bank)/i;
+
+export type ReadQuestion = {
+  intent: string | null;
+  context: string;
+  consent: boolean;
+  personal: boolean;
+};
+
+export function readQuestion(
+  label: string,
+  employer: string,
+  location: string,
+): ReadQuestion {
+  const text = label.replace(/\*/g, "").trim();
+  if (PRIVATE.test(text))
+    return { intent: null, context: "", consent: false, personal: true };
+  const intent =
+    PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  if (!intent && CONSENT.test(text))
+    return { intent: null, context: "", consent: true, personal: false };
+  let context = "";
+  if (intent === "relatives" || intent === "worked_before") context = employer;
+  else if (["location_ok", "work_auth", "sponsorship"].includes(intent ?? "")) {
+    const place = text.match(PLACES)?.[0] ?? location.split(/[,;|]/)[0] ?? "";
+    context = place
+      .toLowerCase()
+      .replace("bangalore", "bengaluru")
+      .replace("gurgaon", "gurugram")
+      .trim();
+  } else if (["expected_ctc", "expected_stipend"].includes(intent ?? ""))
+    context = employer;
+  return { intent, context, consent: false, personal: false };
+}
+
