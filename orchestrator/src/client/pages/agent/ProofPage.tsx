@@ -49,8 +49,8 @@ function Import() {
             </button>
           </div>
         </form>
-      </div>
-    </details>
+      </details>
+    </div>
   );
 }
 
