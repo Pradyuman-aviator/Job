@@ -38,3 +38,23 @@ const FILES = {
     "491b101aa40a3a7ea82a3f8a6232cabb4e6a7e233810082e5ac812d43fdcd47a",
   ],
 };
+
+const works = (path) =>
+  spawnSync(path, ["--version"], { stdio: "ignore" }).status === 0;
+
+/** The path of a working Typst, or null. The app runs without it. */
+export async function findTypst(root) {
+  const own = process.env.TYPST_BIN?.trim();
+  if (own) return own;
+  const folder = join(root, "tools", `typst-${VERSION}`);
+  const name = process.platform === "win32" ? "typst.exe" : "typst";
+  const inside = () =>
+    existsSync(folder)
+      ? readdirSync(folder)
+          .map((entry) => join(folder, entry, name))
+          .find(existsSync)
+      : undefined;
+  const ready = inside();
+  if (ready && works(ready)) return ready;
+  if (works("typst")) return "typst";
+
