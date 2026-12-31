@@ -80,3 +80,24 @@ export function getOpening(id: string): Opening | null {
     id,
     tenant(),
   );
+  return row ? toOpening(row) : null;
+}
+
+const flat = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
+export const materialOf = (raw: {
+  title: string;
+  location: string;
+  description: string;
+  deadlineAt: string | null;
+}) =>
+  createHash("sha1")
+    .update(
+      [
+        flat(raw.title),
+        flat(raw.location),
+        flat(raw.description),
+        raw.deadlineAt,
+      ].join("|"),
+    )
+    .digest("hex");
+
