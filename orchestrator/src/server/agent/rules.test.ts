@@ -120,3 +120,75 @@ describe("eligibility", () => {
     );
     expect(find(checks, "degree")?.state).toBe("excluded");
   });
+  it("reads places", () => {
+    expect(readPlace("Bengaluru")).toBe("india");
+    expect(readPlace("Remote, India")).toBe("india");
+    expect(readPlace("San Francisco; Hyderabad")).toBe("india");
+    expect(readPlace("Remote")).toBe("remote_unstated");
+    expect(readPlace("Remote, APAC")).toBe("remote_open");
+    expect(readPlace("Remote - US")).toBe("elsewhere");
+    expect(readPlace("Berlin, Germany")).toBe("elsewhere");
+  });
+  it("reads experience, and ignores company age", () => {
+    expect(readYears("3+ years of experience with Go")?.years).toBe(3);
+    expect(readYears("0-2 years of professional experience")?.years).toBe(0);
+    expect(readYears("We have been building software for over 10 years")).toBeNull();
+  });
+  it("reads levels", () => {
+    expect(readLevel("Senior Software Engineer")).toBe("senior");
+    expect(readLevel("Software Engineer Intern")).toBe("early");
+    expect(readLevel("Software Engineer II")).toBe("senior");
+    expect(readLevel("SDE-1")).toBe("early");
+    expect(readLevel("Software Engineer")).toBe("open");
+  });
+  it("never turns a stipend into a CTC", () => {
+    const pay = readPay("Stipend: ₹40,000 per month for six months.");
+    expect(pay.stipend).toMatchObject({ low: 40000, high: 40000 });
+    expect(pay.ctc).toBeNull();
+    const both = readPay("Stipend of ₹50,000/month. Full-time CTC ₹12-18 LPA after conversion.");
+    expect(both.stipend?.low).toBe(50000);
+    expect(both.ctc).toMatchObject({ low: 1200000, high: 1800000 });
+  });
+  it("compares CGPA only on the same scale", () => {
+    const read = (text: string) =>
+      find(checkEligibility(post("Intern", text), facts, DEFAULT_RULES), "cgpa");
+    expect(read("Minimum CGPA of 7.5 required")?.state).toBe("satisfied");
+    expect(read("Minimum GPA 3.5/4.0")?.state).toBe("conflict");
+    expect(read("60% throughout")).toMatchObject({ state: "missing", needsAnswer: "percentage" });
+  });
+});
+
+describe("role fit", () => {
+  it("sorts titles into families", () => {
+    expect(readFamily("Software Engineer Intern").family).toBe("core");
+    expect(readFamily("Developer Advocate").family).toBe("adjacent");
+    expect(readFamily("Associate - Motor Insurance").family).toBe("off");
+    expect(readFamily("Engineering Recruiter").family).toBe("off");
+    expect(readFamily("Sales Development Representative").family).toBe("off");
+  });
+  it("does not confuse similar names", () => {
+    expect(skillsIn("JavaScript and React")).toEqual(["JavaScript", "React"]);
+    expect(skillsIn("You will go far with us")).not.toContain("Go");
+    expect(skillsIn("Backend in Go, Rust")).toEqual(expect.arrayContaining(["Go", "Rust"]));
+  });
+  it("counts only confirmed proof", () => {
+    const text = `Python and Kubernetes. ${"We build tools for developers. ".repeat(15)}`;
+    const item = (status: ProofItem["status"]) => [{ ...proof("p", "Python tool on Kubernetes"), status }];
+    expect(scoreFit("Engineer", text, item("confirmed"), []).skills[0].proofIds).toHaveLength(1);
+    expect(scoreFit("Engineer", text, item("unconfirmed"), []).skills[0].proofIds).toHaveLength(0);
+  });
+});
+
+function proof(id: string, text: string, group = "Project"): ProofItem {
+  return {
+    id,
+    group,
+    text,
+    sourceUrl: null,
+    linkStatus: "ok",
+    linkCheckedAt: null,
+    status: "confirmed",
+    skills: skillsIn(`${group} ${text}`),
+    domains: [],
+    origin: "test",
+  };
