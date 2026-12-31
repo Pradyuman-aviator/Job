@@ -111,3 +111,11 @@ async function readUnclear(state: QwenWork): Promise<void> {
     if (await readOne(opening.id)) state.settled += 1;
     state.read += 1;
   }
+}
+
+/** Employers whose job list the engine has no feed for, longest unseen first. */
+async function nextEmployers(): Promise<Array<{ name: string; site: string }>> {
+  const watched = new Set(
+    all("SELECT label FROM agent_sources WHERE tenant_id=?", tenant()).map(
+      (row) => normalizeName(String(row.label)),
+    ),
