@@ -248,3 +248,23 @@ export function scoreFit(
     total += weight;
     got += weight * (item.proofIds.length > 0 ? 1 : item.listed ? 0.5 : 0);
   }
+  // A small prior stops a posting naming one skill from looking perfect.
+  const cover = got / (total + 1.5);
+  const score =
+    cover +
+    Math.min(domains.length, 2) * 0.12 +
+    (readLevel(title) === "early" ? 0.1 : 0) -
+    (family === "adjacent" ? 0.05 : 0);
+  let band: FitBand = "weak";
+  if (description.length < 300 || skills.length === 0) band = "unread";
+  else if (score >= 0.62) band = "strong";
+  else if (score >= 0.42) band = "good";
+  else if (score >= 0.25) band = "stretch";
+  return {
+    family,
+    familyReason: reason,
+    band,
+    score: Math.round(score * 1000) / 1000,
+    skills,
+    domains,
+  };
