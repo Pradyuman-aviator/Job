@@ -28,3 +28,16 @@ const run = (what, command, args, options = {}) => {
     env: process.env,
     ...options,
   });
+  if (status !== 0) {
+    console.error(`Stopped: "${what}" failed.`);
+    process.exit(1);
+  }
+};
+const openBrowser = () => {
+  if (process.env.NO_BROWSER) return;
+  if (process.platform === "win32")
+    spawnSync("cmd", ["/c", "start", "", url], { stdio: "ignore" });
+  else
+    spawnSync(process.platform === "darwin" ? "open" : "xdg-open", [url], {
+      stdio: "ignore",
+    });
