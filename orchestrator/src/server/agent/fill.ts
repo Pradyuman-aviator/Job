@@ -42,6 +42,7 @@ export async function fillPage(
     "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=search]), textarea, select",
   );
   const total = Math.min(await fields.count(), 120);
+  let choices = 0;
   for (let i = 0; i < total; i += 1) {
     const field = fields.nth(i);
     if (!(await field.isVisible().catch(() => false))) continue;
@@ -72,14 +73,21 @@ export async function fillPage(
       };
     });
     if (!info.label) continue;
+    // Lever gives custom questions a field name such as cards[…][field0].
+    if (/^cards\[/.test(info.label)) info.label = "A question on the form";
     const skip = (reason: string) =>
       report.left.push({ label: info.label, reason });
     if (info.type === "file") {
       skip("Attach the file yourself");
       continue;
     }
-    if (["checkbox", "radio", "password"].includes(info.type)) {
-      skip("Yours to choose");
+    // Forms label every "Yes" and "No" separately. One line for all is enough.
+    if (info.type === "checkbox" || info.type === "radio") {
+      choices += 1;
+      continue;
+    }
+    if (info.type === "password") {
+      skip("Never typed by this app");
       continue;
     }
     const read = readQuestion(info.label, employer, location);
@@ -116,6 +124,11 @@ export async function fillPage(
       report.filled.push(info.label);
     }
   }
+  if (choices > 0)
+    report.left.push({
+      label: "Tick boxes and choices",
+      reason: "Yours to choose",
+    });
   return report;
 }
 
