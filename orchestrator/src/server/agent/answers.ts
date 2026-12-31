@@ -158,3 +158,11 @@ export const INTENTS: IntentDefinition[] = [
     365,
     true,
   ),
+  def(
+    "sponsorship",
+    "Do you need visa sponsorship?",
+    "Answer for the named country only.",
+    "yes_no",
+    365,
+    true,
+  ),
