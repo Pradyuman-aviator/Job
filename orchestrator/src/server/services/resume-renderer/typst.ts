@@ -305,7 +305,7 @@ function renderProjectEntry(entry: LatexResumeEntry, metaSize: string): string {
     : "";
   const date = entry.date
     ? `#text(size: ${metaSize})[${escapeTypstText(entry.date)}]`
-    : "[]";
+    : "";
   const bullets = renderBullets(entry.bullets);
   return [
     `#grid(columns: (1fr, auto), column-gutter: 1em, [*${title}*${subtitle}], [${date}])`,
