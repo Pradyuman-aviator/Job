@@ -282,3 +282,10 @@ describe("deadlines and email", () => {
     expect(vague.candidates).toHaveLength(2);
     expect(matchOpenings("Juspay assessment, DEV-BE04", jobs).openingId).toBe("DEV-BE04");
   });
+  it("sorts emails", () => {
+    expect(readKind("Unfortunately we will not be moving forward")).toBe("rejection");
+    expect(readKind("Your HackerRank test")).toBe("assessment");
+    expect(readKind("Thank you for applying to Acme")).toBe("receipt");
+  });
+});
+
