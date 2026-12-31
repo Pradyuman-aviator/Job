@@ -549,3 +549,11 @@ export function readPay(text: string): {
     if (/^k$/i.test(unit ?? "")) return value * 1_000;
     return value;
   };
+  const money = String.raw`(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k|l|lpa|lakhs?|lacs?)?(?:\s*(?:-|–|to)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k|l|lpa|lakhs?|lacs?)?)?`;
+  const monthly =
+    find(
+      text,
+      new RegExp(
+        `${money}\\s*(?:\\/|per|a|p\\.?)\\s*(?:month|mo\\b|m\\b|pm\\b)`,
+        "i",
+      ),
