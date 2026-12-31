@@ -75,7 +75,7 @@ export function TodayPage() {
     if (!waiting) return;
     const timer = window.setInterval(() => void refetch(), 4_000);
     return () => window.clearInterval(timer);
-  }, [running, refetch]);
+  }, [waiting, refetch]);
   useReviewTimer((brief?.queue.length ?? 0) > 0);
   if (!brief) return <Loading query={query} />;
 
