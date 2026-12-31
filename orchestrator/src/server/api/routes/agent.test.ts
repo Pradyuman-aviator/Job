@@ -99,3 +99,22 @@ describe.sequential("Job Agent", () => {
           ? Promise.resolve(make())
           : native(input, init)) as typeof fetch;
     };
+    try {
+      const jobs = ["1", "2", "3", "4", "5"].map((id) => ({
+        id,
+        text: `Software Engineer, Team ${id}`,
+        categories: { location: "Pune, India" },
+        hostedUrl: `https://jobs.lever.co/juspay/${id}`,
+        applyUrl: `https://jobs.lever.co/juspay/${id}/apply`,
+        descriptionPlain: LONG,
+      }));
+      reply(() => Response.json(jobs));
+      await scan.scanSource(source);
+      const again = () => scan.getSource(source.id) as typeof source;
+      reply(() => new Response("down", { status: 503 }));
+      await expect(scan.scanSource(again())).rejects.toThrow("503");
+      await expect(scan.scanSource(again())).rejects.toThrow("503");
+      expect(scan.listSources()[0]).toMatchObject({
+        health: "failed",
+        openings: 5,
+      });
