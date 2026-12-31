@@ -313,3 +313,10 @@ agentRouter.post(
   "/proof/check-links",
   asyncRoute(async (_req, res) => ok(res, await checkLinks())),
 );
+agentRouter.post(
+  "/proof/claims",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ text: text(10_000) }), req);
+    ok(res, checkClaims(input.text, listProof(), listedSkills()));
+  }),
+);
