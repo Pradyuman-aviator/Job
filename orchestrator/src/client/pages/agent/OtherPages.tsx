@@ -702,8 +702,17 @@ export function SourcesPage() {
             Watch
           </button>
         </form>
-        <ul className="ja-list">
-          {list.map((source) => (
+        <label style={{ maxWidth: "24rem", margin: "1rem 0" }}>
+          Find one of your {plural(list.length, "employer")}
+          <input
+            type="search"
+            value={find}
+            onChange={(event) => setFind(event.target.value)}
+          />
+        </label>
+        {shown.length === 0 ? <p>No employer by that name.</p> : null}
+        <ul className="ja-list" hidden={shown.length === 0}>
+          {shown.map((source) => (
             <li key={source.id} className="ja-item">
               <div>
                 <h3>{source.label}</h3>
