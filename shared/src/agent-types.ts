@@ -312,3 +312,12 @@ export type ScanStatus = {
   found: number;
   failed: number;
 };
+
+export type AgentRules = {
+  maxYears: number;
+  allowSenior: boolean;
+  countries: string[];
+  includeRemoteUnstated: boolean;
+  dailyLimit: number;
+  coachOn: boolean;
+};
