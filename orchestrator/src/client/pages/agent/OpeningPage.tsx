@@ -4,6 +4,8 @@ import type {
   EvaluatedOpening,
   FormCheck,
   Packet,
+  Referrer,
+  ReferrerSearch,
   Submission,
 } from "@shared/agent-types";
 import { useState } from "react";
