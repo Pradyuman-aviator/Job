@@ -6,3 +6,22 @@ import {
   worksNow,
 } from "./web-people";
 
+const hit = (title: string, snippet = "", path = "in/asha-rao-1"): Hit => ({
+  title,
+  snippet,
+  url: `https://in.linkedin.com/${path}?trk=x`,
+});
+
+describe("reading who works there from one line", () => {
+  it.each([
+    ["Head of Talent at Acme", true],
+    ["SDE 2 @Acme, building payments", true],
+    ["Experience: Acme", true],
+    ["Recruiter | Acme", true],
+    ["Talent Leader | Ex-Acme, Globex", false],
+    ["Formerly at Acme, now at Globex", false],
+    ["200 hires across Globex & Acme", false],
+    ["Recruiter at Acmetron", false],
+    ["Loves tea", false],
+  ])("%s", (line, expected) => expect(worksNow(line, "Acme")).toBe(expected));
+});
