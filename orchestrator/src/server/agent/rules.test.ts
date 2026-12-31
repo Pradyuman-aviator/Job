@@ -22,7 +22,7 @@ import { isPrivateAddress } from "./net";
 import { parseCsv } from "./people";
 import { parseResume } from "./proof";
 import { DEFAULT_RULES } from "./store";
-import { htmlToText } from "./text";
+import { cleanEmployer, htmlToText } from "./text";
 
 // These tests are pure. Never open the real database.
 vi.mock("@server/db/index", () => ({ db: {} }));
