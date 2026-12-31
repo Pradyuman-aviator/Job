@@ -296,6 +296,7 @@ export function Facts({ item }: { item: EvaluatedOpening }) {
     ["calendar", "Posted", day(opening.postedAt)],
     opening.deadlineAt
       ? [
+          "clock",
           "Closes",
           <span key="due" className="hot">
             {until(opening.deadlineAt)}
