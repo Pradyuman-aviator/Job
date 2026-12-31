@@ -1,0 +1,40 @@
+import { useContext } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AppModeContext } from "@/client/components/layout";
+import "./agent.css";
+import { OpeningPage } from "./OpeningPage";
+import { OpeningsPage } from "./OpeningsPage";
+import {
+  ApplicationsPage,
+  CoachPage,
+  InboxPage,
+  PeoplePage,
+  SourcesPage,
+} from "./OtherPages";
+import { ProofPage } from "./ProofPage";
+import { Shell } from "./parts";
+import { QuestionsPage } from "./QuestionsPage";
+import { TodayPage } from "./TodayPage";
+
+export function AgentRoutes() {
+  const { appMode, isPending } = useContext(AppModeContext);
+  if (isPending) return null;
+  if (appMode === "hosted") return <Navigate to="/jobs/ready" replace />;
+  return (
+    <Shell>
+      <Routes>
+        <Route path="/" element={<TodayPage />} />
+        <Route path="/openings" element={<OpeningsPage />} />
+        <Route path="/openings/:id" element={<OpeningPage />} />
+        <Route path="/questions" element={<QuestionsPage />} />
+        <Route path="/applications" element={<ApplicationsPage />} />
+        <Route path="/inbox" element={<InboxPage />} />
+        <Route path="/proof" element={<ProofPage />} />
+        <Route path="/people" element={<PeoplePage />} />
+        <Route path="/coach" element={<CoachPage />} />
+        <Route path="/sources" element={<SourcesPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Shell>
+  );
+}
