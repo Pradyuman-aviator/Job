@@ -53,3 +53,10 @@ describe("AgentRoutes", () => {
     expect(screen.getByRole("status")).toHaveTextContent("/settings");
     expect(screen.getByText("today")).toBeInTheDocument();
   });
+
+  it("asks for sign-in before loading anything and remembers the page", () => {
+    vi.mocked(hasAuthenticatedSession).mockReturnValue(false);
+    show("/openings", "/openings");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "/sign-in?next=%2Fopenings",
+    );
