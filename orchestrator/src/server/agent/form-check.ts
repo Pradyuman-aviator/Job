@@ -264,6 +264,18 @@ export function checkByRules(
   return { issues, doubts };
 }
 
+const HOPES =
+  /\b(?:join(?:ing)?|dream company|admire\w*|apply\w*|excited|thrilled|career (?:at|with)|(?:work|grow|role|position|team|opportunity) (?:at|for|with))\b/i;
+/** A small model calls any other name a mistake, so the text must back it up. */
+const mayNameAnother = (text: string, employer: string) =>
+  HOPES.test(text) && !text.toLowerCase().includes(employer.toLowerCase());
+
+const PROBLEMS: Record<string, string> = {
+  contradicts_saved_answer: "Does not match your saved answer",
+  written_for_another_company: "Seems written for another company",
+  does_not_answer_the_question: "Does not seem to answer this question",
+};
+
 export async function checkForm(
   fields: FormField[],
   answers: SavedAnswer[],
