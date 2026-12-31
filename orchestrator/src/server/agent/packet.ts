@@ -178,3 +178,11 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       opening.location,
       listAnswers(),
     ),
+    sheetSource: source,
+    intro: {
+      text,
+      findings: checkClaims(text, proof, listed),
+      to: contact?.name ?? null,
+    },
+    interview: interviewQuestions(evidence, lead),
+  };
