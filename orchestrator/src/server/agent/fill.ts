@@ -191,5 +191,23 @@ export async function openAndFill(
     throw new Error(
       "The employer moved this form to another site. The page is open for you to finish.",
     );
-  return fillPage(page, answers, employer, location);
+  open.set(job.id, page);
+  page.on("close", () => open.get(job.id) === page && open.delete(job.id));
+  const labels = (await readFields(page)).map((field) => field.label);
+  await matchQuestions(labels).catch(() => undefined);
+  const report = await fillPage(
+    page,
+    answers,
+    job.employer,
+    job.location,
+    listMatches(),
+  );
+  report.check = await checkForm(
+    await readFields(page),
+    answers,
+    job,
+    listMatches(),
+    checker(),
+  );
+  return report;
 }
