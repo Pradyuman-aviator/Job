@@ -18,6 +18,24 @@ const RESULT_LIMIT = 7_000;
 
 export const modelName = () => process.env.AGENT_MODEL || "qwen3.5:4b";
 const ollamaUrl = () => process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+/** Qwen trained further to read postings, and only that. It is optional. */
+const READER = "jobpilot-4b";
+export async function readerName(
+  installed = async () => {
+    const response = await fetch(`${ollamaUrl()}/api/tags`, {
+      signal: AbortSignal.timeout(3_000),
+    });
+    const { models } = (await response.json()) as {
+      models: Array<{ name: string }>;
+    };
+    return models.map((model) => model.name);
+  },
+): Promise<string> {
+  const chosen = process.env.AGENT_READING_MODEL || process.env.AGENT_MODEL;
+  if (chosen) return chosen;
+  const names = await installed().catch((): string[] => []);
+  return names.includes(`${READER}:latest`) ? READER : modelName();
+}
 
 type Json = Record<string, unknown>;
 type ToolCall = { function: { name: string; arguments: Json } };
