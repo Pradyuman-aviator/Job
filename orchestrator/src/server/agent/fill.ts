@@ -141,3 +141,21 @@ export async function openAndFill(
         headless: false,
         viewport: null,
       },
+    );
+    browser.on("close", () => {
+      browser = null;
+    });
+  }
+  const page = await browser.newPage();
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  await page
+    .locator("input:visible")
+    .first()
+    .waitFor({ timeout: 15_000 })
+    .catch(() => undefined);
+  if (!FORM_HOSTS.test(new URL(page.url()).hostname))
+    throw new Error(
+      "The employer moved this form to another site. The page is open for you to finish.",
+    );
+  return fillPage(page, answers, employer, location);
+}
