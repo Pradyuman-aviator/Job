@@ -89,3 +89,11 @@
   flex-direction: column;
   gap: 1.4rem;
 }
+.ja-brand {
+  font: 600 1.45rem / 1 var(--head);
+  text-decoration: none;
+}
+.ja-nav ul {
+  display: grid;
+  gap: 0.1rem;
+}
