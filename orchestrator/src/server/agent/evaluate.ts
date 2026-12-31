@@ -57,3 +57,20 @@ export function readContext(rules = getRules()): Context {
     .digest("hex");
   return { facts, rules, proof, listed, stamp, now: Date.now(), people };
 }
+
+export function evaluate(
+  opening: Opening,
+  material: string,
+  context: Context,
+): Omit<EvaluatedOpening, "siblings"> {
+  const key = `${opening.id}|${material}|${context.stamp}`;
+  let known = cache.get(key);
+  if (!known) {
+    known = {
+      checks: checkEligibility(opening, context.facts, context.rules),
+      fit: scoreFit(
+        opening.title,
+        opening.description,
+        context.proof,
+        context.listed,
+      ),
