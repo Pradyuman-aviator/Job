@@ -105,3 +105,12 @@ export function readCoach(): CoachState {
         done: countEvents("practice", since),
         goal: goals.practice,
       },
+    ],
+    goals,
+    rejections: Number(
+      get(
+        "SELECT COUNT(*) n FROM agent_inbox WHERE tenant_id=? AND kind='rejection' AND received_at>=?",
+        tenant(),
+        since,
+      )?.n ?? 0,
+    ),
