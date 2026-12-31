@@ -292,3 +292,10 @@ agentRouter.delete(
     ok(res, null);
   }),
 );
+
+agentRouter.get(
+  "/proof",
+  asyncRoute(async (_req, res) =>
+    ok(res, { items: listProof(), listed: listedSkills() }),
+  ),
+);
