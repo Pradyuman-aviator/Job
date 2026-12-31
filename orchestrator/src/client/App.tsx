@@ -168,9 +168,21 @@ export const App: React.FC = () => {
             unmountOnExit
           >
             <div ref={nodeRef}>
-              <Routes location={location}>
-                {/* Backwards-compatibility redirects */}
-                {REDIRECTS.map(({ from, to }) => (
+              {isAgentPath(location.pathname) ? (
+                <AgentRoutes />
+              ) : (
+                <Routes location={location}>
+                  {/* Backwards-compatibility redirects */}
+                  {REDIRECTS.map(({ from, to }) => (
+                    <Route
+                      key={from}
+                      path={from}
+                      element={<Navigate to={to} replace />}
+                    />
+                  ))}
+
+                  {/* Application routes */}
+                  <Route path="/overview" element={<HomePage />} />
                   <Route
                     key={from}
                     path={from}
