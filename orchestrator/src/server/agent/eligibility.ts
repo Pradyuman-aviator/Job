@@ -507,3 +507,11 @@ function location(
       `${post.location} works for you.`,
       { excerpt: post.location },
     );
+  return check(
+    "location",
+    label,
+    "preference",
+    `${post.location} is outside your preferred cities.`,
+    {
+      excerpt: post.location,
+    },
