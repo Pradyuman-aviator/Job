@@ -23,3 +23,11 @@ function script(...replies: Array<Awaited<ReturnType<Chat>>>) {
     sent.push(structuredClone(body));
     return replies[Math.min(sent.length, replies.length) - 1];
   };
+  return { ask, sent };
+}
+const job = {
+  title: "Backend Intern",
+  employer: "Acme",
+  location: "Pune, India",
+  url: "https://jobs.example.com/acme/1",
+};
