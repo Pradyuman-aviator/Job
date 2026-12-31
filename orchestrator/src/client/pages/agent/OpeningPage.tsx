@@ -218,3 +218,45 @@ function SubmissionBox({
       {label}
     </button>
   );
+  return (
+    <section className={state === "uncertain" ? "ja-note" : undefined}>
+      <h2>Your application</h2>
+      <p>
+        {state ? SAID[state] : "Not started. You always press Submit yourself."}
+      </p>
+      {submission?.receipt ? (
+        <p className="small soft">Receipt: {submission.receipt}</p>
+      ) : null}
+      <div className="ja-actions" style={{ marginTop: "0.7rem" }}>
+        {!state || state === "preparing" ? (
+          <>
+            <a
+              className="btn main"
+              href={applyUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                if (!state) act.mutate({ state: "preparing" });
+              }}
+            >
+              Open the form
+            </a>
+            {button("I submitted it", { state: "submitted" })}
+            {button("Not sure it went", { state: "uncertain" })}
+          </>
+        ) : null}
+        {state === "submitted"
+          ? button("They confirmed it", { state: "confirmed" })
+          : null}
+        {state === "uncertain" ? (
+          <>
+            {button("It was received", { state: "confirmed" }, true)}
+            {button("Checked, not received", {
+              state: "preparing",
+              checkedNotReceived: true,
+            })}
+          </>
+        ) : null}
+      </div>
+    </section>
+  );
