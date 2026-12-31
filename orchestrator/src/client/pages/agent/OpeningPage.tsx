@@ -203,3 +203,18 @@ function SubmissionBox({
   const act = useAct((body: Record<string, unknown>) =>
     send("POST", `/openings/${id}/submission`, body),
   );
+  const state = submission?.state;
+  const button = (
+    label: string,
+    body: Record<string, unknown>,
+    main = false,
+  ) => (
+    <button
+      type="button"
+      className={main ? "main" : undefined}
+      disabled={act.isPending}
+      onClick={() => act.mutate(body)}
+    >
+      {label}
+    </button>
+  );
