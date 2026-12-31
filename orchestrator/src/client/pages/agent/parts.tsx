@@ -158,7 +158,16 @@ export function Shell({
   useEffect(() => {
     if (old) return;
     document.title = `${LINKS.find(([to]) => to === pathname)?.[1] ?? "Opening"}, Job`;
-  }, [pathname]);
+  }, [pathname, old]);
+  const row = ([to, label, icon]: (typeof LINKS)[number]) => (
+    <li key={to}>
+      <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
+        <Icon name={icon} />
+        {label}
+        {count[to] ? <span className="tag num">{count[to]}</span> : null}
+      </NavLink>
+    </li>
+  );
   return (
     <div className="ja">
       <nav className="ja-nav" aria-label="Job" data-open={open}>
