@@ -147,7 +147,7 @@ async function searchEmployers(
     };
     try {
       const { answer, steps } = await answerQuestion(
-        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Find their careers page, then list the jobs on it with the exact link of each job.`,
+        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Call find_career_page with that website, then find_jobs with the careers address it returns. List each job with its exact link.`,
         toolbox,
         (current) => {
           const last = current.at(-1);
@@ -169,7 +169,9 @@ async function searchEmployers(
         if (result?.status === "added") added += 1;
       }
       // A page that could not be read is not the same as "no jobs".
-      if (steps.some((step) => step.ok)) {
+      if (answer.jobs.length === 0 && (answer.dropped ?? 0) > 0)
+        entry.detail = `Jobs may be listed, but their links could not be read. Look yourself: ${site}`;
+      else if (steps.some((step) => step.ok)) {
         entry.result = answer.jobs.length > 0 ? "found" : "none";
         entry.detail =
           answer.jobs.length > 0
