@@ -374,9 +374,13 @@ export function OpeningsPage() {
           <Loading query={query} />
         ) : query.data.items.length === 0 ? (
           <Empty art="ask" title="Nothing here yet">
-            {q
-              ? "No opening matches this search. Try fewer words."
-              : "Jobs appear here after employers are checked or you decide on them."}
+            {pay && query.data.unstated > 0
+              ? `No job here states pay that high. ${noPay}.`
+              : pay
+                ? "No job here states pay that high. Try a lower amount."
+                : q
+                  ? "No opening matches this search. Try fewer words."
+                  : "Jobs appear here after employers are checked or you decide on them."}
           </Empty>
         ) : (
           <>
