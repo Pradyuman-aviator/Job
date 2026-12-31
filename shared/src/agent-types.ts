@@ -321,3 +321,10 @@ export type AgentRules = {
   dailyLimit: number;
   coachOn: boolean;
 };
+
+export type RuleChange = {
+  rules: AgentRules;
+  added: Array<{ id: string; title: string; employer: string }>;
+  removed: Array<{ id: string; title: string; employer: string }>;
+};
+
