@@ -111,3 +111,12 @@ export function isEmployersOrg(org: Org, employer: string): boolean {
   const named = [org.name ?? "", org.login].some(
     (name) => normalizeName(name).replace(/ /g, "") === key,
   );
+  return named && (org.is_verified === true || hostOf(org.blog).includes(key));
+}
+
+async function findOrg(employer: string, read: Read): Promise<Org | null> {
+  const key = normalizeName(employer);
+  const missing = (error: unknown) => {
+    if (error instanceof Error && error.message === NOT_FOUND) return null;
+    throw error;
+  };
