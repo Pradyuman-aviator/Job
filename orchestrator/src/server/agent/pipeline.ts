@@ -119,3 +119,15 @@ async function nextEmployers(): Promise<Array<{ name: string; site: string }>> {
     all("SELECT label FROM agent_sources WHERE tenant_id=?", tenant()).map(
       (row) => normalizeName(String(row.label)),
     ),
+  );
+  const looked = readKv<Record<string, string>>("qwen_looked", {});
+  const again = new Date(
+    Date.now() - AGAIN_AFTER_DAYS * 86_400_000,
+  ).toISOString();
+  return (await listYcIndia())
+    .filter((item) => item.website && !watched.has(normalizeName(item.name)))
+    .map((item) => ({ name: item.name, site: String(item.website) }))
+    .filter((item) => !(looked[item.site] > again))
+    .sort((a, b) => (looked[a.site] ?? "").localeCompare(looked[b.site] ?? ""))
+    .slice(0, EMPLOYERS_A_RUN);
+}
