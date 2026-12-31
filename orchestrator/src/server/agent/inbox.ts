@@ -81,3 +81,28 @@ export function addEmail(input: {
       tenant(),
       input.externalId,
     );
+    if (old) return null;
+  }
+  const text = `${input.subject}\n${input.body}`;
+  const kind = readKind(text);
+  const due =
+    kind === "receipt" || kind === "rejection"
+      ? null
+      : readDeadline(text, input.receivedAt);
+  const match = matchOpenings(text, applied());
+  const id = newId();
+  insert("agent_inbox", {
+    id,
+    tenant_id: tenant(),
+    kind,
+    subject: input.subject,
+    body: input.body.slice(0, 20_000),
+    received_at: input.receivedAt,
+    due_at: due?.at ?? null,
+    due_text: due?.text ?? null,
+    due_zone: due?.zone ?? null,
+    opening_id: match.openingId,
+    candidates: JSON.stringify(match.candidates.map((item) => item.id)),
+    done: 0,
+    external_id: input.externalId ?? null,
+  });
