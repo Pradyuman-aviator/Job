@@ -163,3 +163,15 @@ ${answers.map((item) => `${INTENT.get(item.intent)?.label ?? item.intent}${item.
 Form:
 ${typed.map((field, i) => `${i + 1}. ${field.label}: ${field.value.slice(0, 600)}`).join("\n")}`,
         },
+      ],
+      format: {
+        type: "object",
+        properties: {
+          problems: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                field: { type: "integer", minimum: 1, maximum: typed.length },
+                problem: { type: "string" },
+              },
