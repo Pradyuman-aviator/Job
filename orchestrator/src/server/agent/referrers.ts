@@ -689,3 +689,11 @@ const siteOf = async (employer: string) =>
       (item) => normalizeName(item.name) === normalizeName(employer),
     )?.website ?? null,
   );
+
+export function startReferrers(id: string): ReferrerSearch {
+  const opening = getOpening(id);
+  if (!opening) throw new Error("This job is not on this laptop");
+  if (opening.decision !== "pursue")
+    throw new Error(
+      "Choose Pursue first. People are looked up only for those.",
+    );
