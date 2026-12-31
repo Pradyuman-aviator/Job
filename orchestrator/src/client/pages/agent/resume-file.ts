@@ -122,3 +122,10 @@ async function readPdf(file: File): Promise<string> {
                     width: item.width,
                     height: item.height || Math.abs(item.transform[3]),
                   },
+                ]
+              : [],
+          ),
+          notes.flatMap((note) =>
+            note.url ? [{ url: note.url, rect: note.rect }] : [],
+          ),
+        ),
