@@ -246,3 +246,12 @@ describe("the message and links", () => {
       [],
       [opening.url, opening.title, opening.employer, hook],
     );
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings.every((item) => item.ok)).toBe(true);
+  });
+
+  it("does not greet anyone by a username", () =>
+    expect(draftToStranger(opening, [], { name: "xx_dev", hook: "x" })).toMatch(
+      /^Hi,/,
+    ));
+
