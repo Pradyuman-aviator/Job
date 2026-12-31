@@ -1,5 +1,3 @@
-import { useOnboardingStatus } from "@client/hooks/useOnboardingStatus";
-import { isAgentPath } from "@client/pages/agent/paths";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
