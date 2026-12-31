@@ -35,3 +35,10 @@ async function readQuestions(
       questions: opening.questions,
       source: "Read from the employer's form",
     };
+  const source = opening.sourceId ? getSource(opening.sourceId) : null;
+  if (source?.kind === "greenhouse" && opening.requisitionId) {
+    try {
+      const detail = await feedFor("greenhouse").detail?.(
+        source.token,
+        opening.requisitionId,
+      );
