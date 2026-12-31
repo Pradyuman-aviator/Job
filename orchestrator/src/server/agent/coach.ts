@@ -123,3 +123,11 @@ export function readCoach(): CoachState {
         .map((item) => item.opening)
         .filter((item) => ids.has(item.id)),
     ),
+    results: {
+      reviewMinutes: countEvents("review_minute", "2000"),
+      shown: count("first_shown_on IS NOT NULL"),
+      pursued: count("decision='pursue'"),
+      corrections: countEvents("correction", "2000"),
+    },
+  };
+}
