@@ -74,3 +74,24 @@ export function TodayPage() {
   useReviewTimer((brief?.queue.length ?? 0) > 0);
   if (!brief) return <Loading query={query} />;
 
+  const today = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const { scan: status, counts } = brief;
+  return (
+    <>
+      <Head
+        title={today}
+        action={
+          <button
+            type="button"
+            disabled={running}
+            onClick={() => scan.mutate()}
+          >
+            {running
+              ? `Checking ${status.done} of ${status.total}`
+              : "Check for new jobs"}
+          </button>
+        }
