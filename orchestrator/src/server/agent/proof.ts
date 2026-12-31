@@ -273,3 +273,24 @@ export function deleteProof(id: string): void {
   run("DELETE FROM agent_proof WHERE id=? AND tenant_id=?", id, tenant());
 }
 
+/** A recruiter who clicks a dead link stops believing the line beside it. */
+export async function checkLinks(): Promise<{
+  checked: number;
+  broken: number;
+}> {
+  const items = listProof().filter((item) => item.sourceUrl);
+  const urls = [...new Set(items.map((item) => item.sourceUrl as string))];
+  const states = new Map<string, LinkStatus>();
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const response = await publicFetch(url, { timeoutMs: 12_000 });
+        // A refusal is not proof that the page is gone.
+        states.set(
+          url,
+          response.status === 404 || response.status === 410
+            ? "broken"
+            : response.ok
+              ? "ok"
+              : "unchecked",
+        );
