@@ -798,6 +798,9 @@
     justify-content: space-between;
     align-items: center;
   }
+  .ja-brand {
+    font-size: 1.7rem;
+  }
   .ja .ja-menu {
     display: inline-flex;
   }
