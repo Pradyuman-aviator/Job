@@ -450,6 +450,18 @@ body:has(.ja) {
   gap: 0.3rem 1.2rem;
   align-items: center;
 }
+.ja-item.opens {
+  position: relative;
+}
+.ja-item.opens:hover {
+  background: #eef4f1;
+}
+/* The whole row opens the job, not only the words of its title. */
+.ja-item.opens h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 .ja-actions {
   display: flex;
   flex-wrap: wrap;
