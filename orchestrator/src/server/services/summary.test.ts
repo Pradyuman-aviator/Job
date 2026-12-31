@@ -99,7 +99,7 @@ describe("generateTailoring", () => {
       "Output language for summary and skills: German",
     );
     expect(request?.messages?.[0]?.content).toContain(
-      "Do NOT translate, localize, or paraphrase the headline, even if the rest of the output is in German.",
+      "Copy it word for word, without translating it.",
     );
     expect(request?.messages?.[0]?.content).toContain(
       'Keep "headline" in the exact original job-title wording from the JD.',
