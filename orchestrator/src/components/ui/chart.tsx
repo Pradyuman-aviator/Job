@@ -53,7 +53,10 @@ export const ChartContainer = React.forwardRef<
       <div
         ref={ref}
         data-chart={chartId}
-        className={cn("flex aspect-video justify-center text-xs", className)}
+        className={cn(
+          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border",
+          className,
+        )}
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
