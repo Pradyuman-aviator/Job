@@ -132,7 +132,8 @@ function parseTex(tex: string): ParsedResume {
 }
 
 const HEADINGS =
-  /^(experience|work experience|projects?|education|(?:technical )?skills|achievements.*|leadership|open source.*|awards|certifications?|publications?)\s*:?$/i;
+  /^((?:work |professional |industry |research )?experience|(?:work|employment) history|internships?|(?:key |personal |academic |selected )?projects?|education|(?:technical |core |key )?skills.*|achievements.*|honou?rs.*|leadership.*|open[- ]source.*|awards.*|certifi\w+.*|publications?|positions? of responsibility|extra[- ]?curricular.*|volunteer\w*.*|(?:relevant )?coursework|summary|objective|profile|about me)\s*:?$/i;
+const IDLE = /^(summary|objective|profile|about me|(relevant )?coursework)$/i;
 
 function parseText(text: string): ParsedResume {
   const items: ParsedProof[] = [];
