@@ -411,6 +411,7 @@ function PacketView({ id }: { id: string }) {
             {report.left.length > 0
               ? ` Left for you: ${report.left.map((row) => row.label).join(", ")}.`
               : ""}
+            {report.check ? <CheckResult check={report.check} /> : null}
           </output>
         ) : null}
       </section>
