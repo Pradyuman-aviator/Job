@@ -94,3 +94,24 @@ export function importConnections(text: string): {
   const head = rows.findIndex((row) =>
     row.some((cell) => /^first name$/i.test(cell.trim())),
   );
+  if (head < 0) throw new Error("This is not a LinkedIn Connections.csv file");
+  const names = rows[head].map((cell) => cell.trim().toLowerCase());
+  const cell = (row: string[], name: string) =>
+    row[names.indexOf(name)]?.trim() ?? "";
+  let added = 0;
+  const people = rows.slice(head + 1);
+  for (const row of people) {
+    const name = `${cell(row, "first name")} ${cell(row, "last name")}`.trim();
+    if (!name || !cell(row, "company")) continue;
+    if (
+      addContact({
+        name,
+        company: cell(row, "company"),
+        role: cell(row, "position"),
+        relation: "LinkedIn connection",
+        url: cell(row, "url") || null,
+        source: "LinkedIn export",
+      })
+    )
+      added += 1;
+  }
