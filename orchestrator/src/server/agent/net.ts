@@ -7,6 +7,35 @@ const HEADERS = {
   accept: "application/json, text/html;q=0.9, */*;q=0.5",
 };
 
+// Two lists: Node also tests IPv4 addresses against IPv6 rules in one list.
+const PRIVATE_V4 = new BlockList();
+const PRIVATE_V6 = new BlockList();
+for (const [net, bits] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["224.0.0.0", 3],
+] as const)
+  PRIVATE_V4.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [
+  ["::", 96],
+  ["::ffff:0:0", 96],
+  ["64:ff9b::", 96],
+  ["64:ff9b:1::", 48],
+  ["2002::", 16],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8],
+] as const)
+  PRIVATE_V6.addSubnet(net, bits, "ipv6");
+
+/** IPv6 forms that carry an IPv4 address inside are refused as a whole. */
 export function isPrivateAddress(address: string): boolean {
   const ip = address.toLowerCase().replace(/^::ffff:/, "");
   if (isIP(ip) === 4) {
