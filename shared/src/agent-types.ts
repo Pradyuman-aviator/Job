@@ -246,7 +246,25 @@ export type Referrer = {
   findings: ClaimFinding[];
   messagedAt: string | null;
 };
+export type ReferralRow = {
+  id: string;
+  employer: string;
+  title: string;
+  at: string | null;
+  found: number;
+  running: boolean;
+};
+export type Referrals = {
+  /** Is the search engine on this computer on? */
+  webSearch: boolean;
+  /** Companies you typed. */
+  searches: ReferralRow[];
+  /** Jobs you chose to pursue. */
+  jobs: ReferralRow[];
+};
 export type ReferrerSearch = {
+  employer: string;
+  title: string;
   running: boolean;
   now: string | null;
   at: string | null;
