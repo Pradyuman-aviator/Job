@@ -57,3 +57,11 @@ export function checkClaims(
       const known = numbers(`${item.group} ${item.text}`);
       return figures.every((figure) => known.includes(figure));
     };
+    const best = (items: ProofItem[]) =>
+      items
+        .map((item) => ({ item, score: overlap(item) }))
+        .sort((a, b) => b.score - a.score)[0];
+    const bad = (reason: string, proofId: string | null = null) => [
+      { sentence, ok: false, reason, proofId },
+    ];
+
