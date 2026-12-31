@@ -125,3 +125,13 @@ export function readBatches(text: string): {
         : null;
     return { years: [...new Set(years)].sort(), excerpt: hit.excerpt, open };
   }
+  return { years: [], excerpt: null, open: null };
+}
+
+function gradBatch(text: string, facts: Facts): EligibilityCheck {
+  const label = "Graduation batch";
+  const batch = readBatches(text);
+  if (batch.years.length === 0)
+    return check("gradBatch", label, "missing", "The posting names no batch.", {
+      resolveBy: "employer",
+    });
