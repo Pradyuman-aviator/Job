@@ -239,7 +239,7 @@ async function buildTailoringPrompt(
   const relevantProfile = {
     basics: {
       name: profile.basics?.name,
-      label: profile.basics?.label, // Original headline
+      titles: resumeTitles(profile),
       summary: profile.basics?.summary,
     },
     skills: profile.sections?.skills,
