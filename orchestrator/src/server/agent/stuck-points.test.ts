@@ -3,7 +3,7 @@ import type { SavedAnswer } from "@shared/agent-types";
 import { describe, expect, it, vi } from "vitest";
 import { buildSheet, readQuestion } from "./answers";
 import { checkEligibility, type Facts, verdictOf } from "./eligibility";
-import { checkForm, type FormField } from "./form-check";
+import { agrees, checkForm, type FormField } from "./form-check";
 import { isSafeMatch } from "./matching";
 import type { Chat } from "./qwen";
 import {
@@ -247,28 +247,81 @@ describe("the filled form", () => {
     expect(result.issues.map((item) => item.label)).toEqual(["Email", "City"]);
   });
 
-  it("adds what Qwen notices and ignores fields that do not exist", async () => {
-    const ask: Chat = async () => ({
-      role: "assistant",
-      content: JSON.stringify({
-        problems: [
-          { field: 1, problem: "Names Globex, not Acme" },
-          { field: 9, problem: "Nothing" },
-        ],
-      }),
-    });
+  it("asks Qwen only about fields the rules cannot judge", async () => {
+    const asked: string[] = [];
+    const ask: Chat = async (body) => {
+      asked.push(JSON.stringify(body));
+      return {
+        role: "assistant",
+        content: JSON.stringify({
+          field1: "written_for_another_company",
+          field2: "contradicts_saved_answer",
+          field3: "written_for_another_company",
+          field9: "does_not_answer_the_question",
+        }),
+      };
+    };
     const result = await checkForm(
-      [field("Why us?", "I admire Globex")],
+      [
+        field("Email", "me@example.com"),
+        field("Why us?", "I admire Globex"),
+        field("Favourite tool", "dbt"),
+        field("A hard bug", "Late data during my internship at Fabrikam"),
+      ],
       answers,
       job,
       {},
       ask,
     );
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).not.toContain("me@example.com");
+    // Nothing is saved about the tool, so nothing can contradict it.
     expect(result).toEqual({
-      fields: 1,
+      fields: 4,
       qwen: true,
-      issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
+      issues: [
+        { label: "Why us?", problem: "Seems written for another company" },
+      ],
     });
+  });
+
+  it.each([
+    ["grad_month", "June 2028", "2028-06", true],
+    ["grad_month", "06/2028", "2028-06", true],
+    ["grad_month", "2028", "2028-06", true],
+    ["grad_month", "May 2028", "2028-06", false],
+    ["available_from", "1st June 2027", "2027-06-01", true],
+    ["available_from", "05/06/2027", "2027-06-05", true],
+    ["available_from", "20 May 2028", "2027-05-20", false],
+    ["expected_ctc", "9 LPA", "900000", true],
+    ["expected_ctc", "9,00,000", "900000", true],
+    ["expected_ctc", "90000", "900000", false],
+    ["expected_stipend", "30k", "30000", true],
+    ["expected_stipend", "20 to 30k", "30000", null],
+    ["backlogs", "None", "0", true],
+    ["cgpa", "8.1", "8.1/10", true],
+    ["cgpa", "81", "8.1/10", false],
+    ["degree", "Bachelor of Technology", "B.Tech", true],
+    ["degree", "B.E./B.Tech", "B.Tech", true],
+    ["degree", "M.Tech", "B.Tech", false],
+    ["degree", "MBA", "B.Tech", null],
+    ["branch", "ECE", "Electronics and Communication Engineering", true],
+    ["branch", "Computer Science and Engineering", "CSE", true],
+    ["branch", "Civil", "Civil Engineering", true],
+    ["branch", "Computer Science", "Civil Engineering", false],
+    ["branch", "Other", "Civil Engineering", null],
+    ["work_auth", "Yes, I am a citizen", "yes", true],
+    ["work_auth", "Citizen", "yes", null],
+    ["phone", "+91 98765 01234", "9876501234", true],
+    ["linkedin", "linkedin.com/in/x", "https://www.linkedin.com/in/x/", true],
+  ])("compares %s “%s” with “%s”", (intent, typed, value, expected) =>
+    expect(agrees(intent, typed, value)).toBe(expected));
+
+  it("does not take the start of a degree for your availability", () => {
+    expect(readQuestion("Start date year", "Acme", "Pune").intent).toBeNull();
+    expect(readQuestion("Start date", "Acme", "Pune").intent).toBe(
+      "available_from",
+    );
   });
 
   it("still reports the rule checks when Qwen is off", async () => {
@@ -276,7 +329,7 @@ describe("the filled form", () => {
       throw new Error("not running");
     };
     const result = await checkForm(
-      [field("Email", "other@example.com")],
+      [field("Email", "other@example.com"), field("Why us?", "I like maps")],
       answers,
       job,
       {},
