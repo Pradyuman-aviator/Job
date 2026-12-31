@@ -68,9 +68,6 @@ export function useOrchestratorUiState({
 
   const onHelpDialogOpenChange = useCallback((open: boolean) => {
     setIsHelpDialogOpen(open);
-    if (!open) {
-      localStorage.setItem("has-seen-keyboard-shortcuts", "true");
-    }
   }, []);
 
   const isAnyModalOpen =
