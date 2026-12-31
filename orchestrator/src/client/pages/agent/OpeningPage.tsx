@@ -131,17 +131,25 @@ export function OpeningPage() {
               ) : null}
               <li>
                 Source: {opening.sourceLabel}
-                {opening.sourceKind === "jobicy" ? (
+                {opening.sourceKind === "jobicy" ||
+                opening.sourceKind === "freehire" ? (
                   <>
                     {" "}
                     (
                     <a href={opening.url} target="_blank" rel="noreferrer">
-                      listed on Jobicy
+                      listed on{" "}
+                      {opening.sourceKind === "jobicy" ? "Jobicy" : "Freehire"}
                     </a>
                     )
                   </>
                 ) : null}
               </li>
+              {opening.sourceKind === "freehire" ? (
+                <li>
+                  Not from the employer's own board. Check that the company is
+                  real before you send documents, and never pay to apply.
+                </li>
+              ) : null}
               {opening.requisitionId ? (
                 <li>Job ID: {opening.requisitionId}</li>
               ) : null}
