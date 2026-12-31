@@ -65,3 +65,71 @@ export function ProofPage() {
         ? `${plural(result.broken, "dead link")} found`
         : `${plural(result.checked, "link")} checked, none dead`,
   );
+  const confirmAll = useAct(
+    (ids: string[]) =>
+      Promise.all(
+        ids.map((id) => send("PATCH", `/proof/${id}`, { status: "confirmed" })),
+      ),
+    "Confirmed",
+  );
+  if (!query.data) return <Loading query={query} />;
+  const { items, listed } = query.data;
+  const groups = [...new Set(items.map((item) => item.group))];
+  const waiting = items.filter((item) => item.status === "unconfirmed").length;
+  return (
+    <>
+      <Head
+        title="Proof"
+        action={
+          items.some((item) => item.sourceUrl) ? (
+            <button
+              type="button"
+              disabled={links.isPending}
+              onClick={() => links.mutate()}
+            >
+              {links.isPending ? "Checking links" : "Check links"}
+            </button>
+          ) : undefined
+        }
+      >
+        {waiting > 0
+          ? `${plural(waiting, "line")} waiting for you. Only confirmed lines are used in drafts and matching.`
+          : "The app writes only what is confirmed here."}
+      </Head>
+      {items.length === 0 ? (
+        <Empty art="stamp" title="Nothing to vouch for yet">
+          Add your resume. Each line becomes one piece of proof that you
+          confirm, edit or block.
+        </Empty>
+      ) : null}
+      <Import open={items.length === 0} />
+      {groups.map((group) => {
+        const list = items.filter((item) => item.group === group);
+        const open = list.filter((item) => item.status === "unconfirmed");
+        return (
+          <section key={group}>
+            <div
+              className="ja-row"
+              style={{
+                justifyContent: "space-between",
+                marginBottom: "0.6rem",
+              }}
+            >
+              <h2>{group.replace(/\s*\|\s*/, ", ")}</h2>
+              {open.length > 1 ? (
+                <button
+                  type="button"
+                  disabled={confirmAll.isPending}
+                  onClick={() => confirmAll.mutate(open.map((item) => item.id))}
+                >
+                  All {open.length} are true
+                </button>
+              ) : null}
+            </div>
+            <ul className="ja-list">
+              {list.map((item) => (
+                <Item key={item.id} item={item} />
+              ))}
+            </ul>
+          </section>
+        );
