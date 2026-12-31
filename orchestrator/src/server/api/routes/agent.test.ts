@@ -188,6 +188,36 @@ describe.sequential("Job Agent", () => {
     expect(next.some((item) => old.has(item.opening.id))).toBe(false);
   });
 
+  it("filters by stated pay and counts the jobs that state none", async () => {
+    await scan.recordScan(source, [
+      raw("P-1", { description: `${LONG} Stipend: ₹40,000 per month.` }),
+      raw("P-2", {
+        title: "Data Engineer Intern",
+        description: `${LONG} Stipend: ₹15,000 per month.`,
+      }),
+      raw("P-3", { title: "Platform Engineer Intern" }),
+    ]);
+    const paid = async (query: string) =>
+      (
+        await call<{ items: EvaluatedOpening[]; unstated: number }>(
+          "GET",
+          `/openings?${query}`,
+        )
+      ).data;
+    const high = await paid("pay=stipend&min=25000");
+    expect(high.items.map((item) => item.pay.stipend?.high)).toEqual([40_000]);
+    expect(high.unstated).toBe(1);
+    expect((await paid("pay=stipend&min=25000&unstated=1")).items).toHaveLength(
+      2,
+    );
+    // A stipend says nothing about yearly pay.
+    expect(await paid("pay=ctc&min=1")).toMatchObject({
+      items: [],
+      unstated: 3,
+    });
+    expect((await paid("pay=nonsense&min=x")).items).toHaveLength(3);
+  });
+
   it("shows which decisions a rule change moves, and undoes it", async () => {
     await scan.recordScan(source, [
       raw("X-1", {
