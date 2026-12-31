@@ -121,3 +121,64 @@ describe("postings the rules could not settle", () => {
         years: null,
         place: null,
       },
+      facts,
+      1,
+    );
+    expect(after.find((item) => item.key === "gradBatch")?.state).toBe(
+      "excluded",
+    );
+  });
+});
+
+const saved = (intent: string, value: string): SavedAnswer => ({
+  intent,
+  context: "",
+  value,
+  unit: "text",
+  approvedAt: "2026-12-31",
+  expiresAt: null,
+  stale: false,
+});
+
+describe("oddly worded form questions", () => {
+  it("refuses matches that cannot be right", () => {
+    expect(isSafeMatch("Emergency contact phone", "phone")).toBe(false);
+    expect(isSafeMatch("Yearly pay you want", "expected_stipend")).toBe(false);
+    expect(isSafeMatch("Why do you want this job?", "heard_from")).toBe(false);
+    expect(isSafeMatch("Best number to reach you", "phone")).toBe(true);
+  });
+
+  it("uses a match, says who made it, and keeps fixed patterns first", () => {
+    const label = "Best number to reach you *";
+    const matches = { "Best number to reach you": "phone", Email: "phone" };
+    expect(readQuestion(label, "", "").intent).toBeNull();
+    expect(readQuestion(label, "", "", matches)).toMatchObject({
+      intent: "phone",
+      guessed: true,
+    });
+    expect(readQuestion("Email", "", "", matches).intent).toBe("email");
+    expect(readQuestion("Gender", "", "", { Gender: "phone" }).personal).toBe(
+      true,
+    );
+    const [row] = buildSheet(
+      [{ label, required: true, type: "text" }],
+      "Acme",
+      "Pune",
+      [saved("phone", "9876543210")],
+      matches,
+    );
+    expect(row.note).toContain("Qwen matched this");
+  });
+});
+
+describe("the filled form", () => {
+  const field = (
+    label: string,
+    value: string,
+    required = false,
+  ): FormField => ({
+    label,
+    value,
+    required,
+    type: "text",
+  });
