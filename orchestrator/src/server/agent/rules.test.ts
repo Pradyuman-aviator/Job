@@ -457,7 +457,9 @@ describe("reading outside text", () => {
     });
   });
   it("strips scripts from job text", () => {
-    expect(htmlToText("&lt;p&gt;Hello&lt;/p&gt;&lt;script&gt;bad()&lt;/script&gt;")).toBe("Hello");
+    expect(
+      htmlToText("&lt;p&gt;Hello&lt;/p&gt;&lt;script&gt;bad()&lt;/script&gt;"),
+    ).toBe("Hello");
   });
   it("parses quoted CSV and refuses private addresses", () => {
     expect(parseCsv('a,"b, ""c"""\r\nd,e')).toEqual([["a", 'b, "c"'], ["d", "e"]]);
