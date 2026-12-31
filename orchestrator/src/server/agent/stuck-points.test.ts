@@ -76,3 +76,11 @@ describe("postings the rules could not settle", () => {
         place_quote: "This remote role is for people in Canada",
         india_allowed: "yes",
       },
+      POSTING,
+    );
+    expect(invented).toEqual({
+      batch: null,
+      degree: null,
+      years: null,
+      place: null,
+    });
