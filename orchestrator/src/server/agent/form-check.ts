@@ -239,7 +239,9 @@ export function checkByRules(
   matches: Matches,
 ): { issues: FormCheck["issues"]; doubts: Doubt[] } {
   const issues: FormCheck["issues"] = [];
-  for (const { label, value, required } of fields) {
+  const doubts: Doubt[] = [];
+  for (const field of fields) {
+    const { label, value, required } = field;
     if (!value) {
       if (required) issues.push({ label, problem: "Required and still empty" });
       continue;
