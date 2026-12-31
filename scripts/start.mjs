@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { startSearch } from "./search.mjs";
 import { findTypst } from "./typst.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
