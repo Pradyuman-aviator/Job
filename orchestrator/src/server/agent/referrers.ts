@@ -407,3 +407,19 @@ ${page.text}`,
   });
   return (JSON.parse(reply.content) as { people: [] }).people;
 }
+
+export async function peopleOnSite(
+  job: Job,
+  site: string,
+  toolbox: Toolbox,
+  ask: Chat,
+  onStep: (now: string) => void = () => undefined,
+): Promise<{ people: Found[]; note: string | null }> {
+  onStep(`Opening ${site}`);
+  const home = await readPage(toolbox, `https://${site}`);
+  if (!home) return { people: [], note: `${site} could not be read.` };
+  const base = hostOf(home.url);
+  const own = (link: string) => {
+    const host = hostOf(link);
+    return host === base || host.endsWith(`.${base}`) || host === site;
+  };
