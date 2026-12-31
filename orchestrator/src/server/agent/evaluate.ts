@@ -198,3 +198,16 @@ export function evaluateAll(
     if (group) group.push(item);
     else groups.set(key, [item]);
   }
+  return list.map((item) => ({
+    ...item,
+    siblings: (
+      groups.get(titleKey(item.opening.employer, item.opening.title)) ?? []
+    )
+      .filter((other) => other.opening.id !== item.opening.id)
+      .map(({ opening }) => ({
+        id: opening.id,
+        location: opening.location,
+        requisitionId: opening.requisitionId,
+      })),
+  }));
+}
