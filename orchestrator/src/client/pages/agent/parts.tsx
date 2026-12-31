@@ -262,3 +262,62 @@ export function Decide({ item }: { item: EvaluatedOpening }) {
       ))}
     </>
   );
+}
+
+export function OpeningCard({ item }: { item: EvaluatedOpening }) {
+  const { opening } = item;
+  return (
+    <article className="ja-sheet">
+      <div className="ja-title">
+        <h2>
+          <Link to={`/openings/${opening.id}`}>{opening.title}</Link>
+        </h2>
+      </div>
+      <TitleBlock item={item} />
+      <div className="ja-body">
+        {opening.changeNote && opening.changedAt ? (
+          <p className="ja-note">
+            Changed {ago(opening.changedAt).toLowerCase()}. {opening.changeNote}
+          </p>
+        ) : null}
+        {item.why.length > 0 ? (
+          <ul className="ja-why">
+            {item.why.slice(0, 4).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
+        {item.blockers.length > 0 ? (
+          <div>
+            <h3>Still unknown</h3>
+            <ul className="ja-why unknown">
+              {item.blockers.slice(0, 3).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {item.siblings.length > 0 ? (
+          <p className="small">
+            Also open in{" "}
+            {item.siblings.slice(0, 4).map((other, index) => (
+              <span key={other.id}>
+                {index > 0 ? ", " : ""}
+                <Link to={`/openings/${other.id}`}>
+                  {other.location || "another place"}
+                </Link>
+              </span>
+            ))}
+            . Each city is a separate application.
+          </p>
+        ) : null}
+      </div>
+      <div className="ja-foot">
+        <Decide item={item} />
+        <span className="push soft small">
+          Next: {item.nextAction[0].toLowerCase() + item.nextAction.slice(1)}
+        </span>
+      </div>
+    </article>
+  );
+}
