@@ -248,3 +248,70 @@
 .ja-foot .push {
   margin-left: auto;
 }
+
+/* Controls */
+.ja button,
+.ja .btn {
+  font:
+    600 0.98rem / 1 "Barlow",
+    sans-serif;
+  min-height: 2.6rem;
+  padding: 0.55rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.ja button:hover,
+.ja .btn:hover {
+  background: #e1eae6;
+}
+.ja button.main,
+.ja .btn.main {
+  background: var(--ink);
+  color: #fff;
+}
+.ja button.main:hover,
+.ja .btn.main:hover {
+  background: #24505f;
+}
+.ja button.plain {
+  border-color: transparent;
+  padding-inline: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ja button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.ja button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ja label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+.ja label .soft {
+  font-weight: 400;
+}
+.ja input:not([type="checkbox"]):not([type="file"]),
+.ja textarea,
+.ja select {
+  font: inherit;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid #7d959a;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+}
