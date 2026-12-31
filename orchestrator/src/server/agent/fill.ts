@@ -4,7 +4,12 @@
  */
 import { join } from "node:path";
 import { getDataDir } from "@server/config/dataDir";
-import type { SavedAnswer } from "@shared/agent-types";
+import type {
+  FormCheck,
+  Opening,
+  QwenParts,
+  SavedAnswer,
+} from "@shared/agent-types";
 import type { BrowserContext, Page } from "playwright-core";
 import { INTENT, readQuestion } from "./answers";
 
