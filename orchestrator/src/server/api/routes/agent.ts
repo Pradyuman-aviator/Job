@@ -432,3 +432,13 @@ agentRouter.patch(
       }),
       req,
     );
+    if (input.openingId) opening(input.openingId);
+    updateInbox(param(req), input);
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/sources",
+  asyncRoute(async (_req, res) => ok(res, listSources())),
+);
