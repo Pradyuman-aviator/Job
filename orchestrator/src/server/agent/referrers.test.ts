@@ -189,3 +189,11 @@ describe("finding people to ask", () => {
   ])("reads company %s and bio “%s”", (company, bio, expected) =>
     expect(worksThere({ company, bio }, "Acme", "acme")).toBe(expected));
 
+  it("drops a name that a page ties to another company", () => {
+    const text = "**Jo Li** CTO at Globex. **Sam Roy** Data Engineer";
+    expect(roleBeside(text, "Jo Li", "CTO", "Acme")).toBeNull();
+    expect(roleBeside(text, "Sam Roy", "Data Engineer", "Acme")).toBe(
+      "Data Engineer",
+    );
+    expect(roleBeside(text, "Sam Roy", "Recruiter", "Acme")).toBe("");
+  });
