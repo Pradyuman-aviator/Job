@@ -280,9 +280,11 @@ describe("finding people to ask", () => {
       score,
     });
     const best = pickBest([
-      found("Asha Rao", "a", 3),
-      found("asha rao", "b", 4),
-      ...[1, 2, 3, 4, 5, 6].map((n) => found(`Person ${n}`, `p${n}`, n)),
+      found("Asha Rao", "a", 30),
+      found("asha rao", "b", 40),
+      ...Array.from({ length: 12 }, (_, n) => n).map((n) =>
+        found(`Person ${n}`, `p${n}`, n),
+      ),
     ]);
     expect(best).toHaveLength(5);
     expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
