@@ -49,3 +49,10 @@ export const chat: Chat = async (body) => {
       }),
       signal: AbortSignal.timeout(180_000),
     });
+  } catch (error) {
+    throw new Error(
+      error instanceof Error && error.name === "TimeoutError"
+        ? "Qwen took too long to answer. Try a smaller question."
+        : "Qwen is not running. Open Ollama, then try again.",
+    );
+  }
