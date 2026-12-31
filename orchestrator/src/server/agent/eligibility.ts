@@ -86,3 +86,22 @@ const check = (
   needsAnswer: null,
   ...extra,
 });
+
+/** Years named next to graduation words. An internship year is not a batch. */
+export function readBatches(text: string): {
+  years: number[];
+  excerpt: string | null;
+  open: "after" | "before" | null;
+} {
+  const patterns = [
+    /(?:graduat\w*|class of|batch(?: of)?|pass(?:ing)?[- ]?out(?: in| of)?|complet\w+ (?:your |their |a )?(?:degree|studies))[^.\n]{0,90}?\b20[2-3]\d\b(?:[^.\n]{0,40}\b20[2-3]\d\b)*/i,
+    /\b20[2-3]\d\b(?:\s*(?:,|\/|&|and|or|-|–|to)\s*\b20[2-3]\d\b)*\s*(?:graduat\w*|batch|pass[- ]?outs?|grads?)\b/i,
+  ];
+  for (const pattern of patterns) {
+    const hit = find(text, pattern);
+    if (!hit) continue;
+    // "Summer 2027 internship ... graduating" must not lend its year.
+    const cleaned = hit.text.replace(
+      /\b(?:summer|winter|spring|fall|autumn|intern(?:ship)?)\s+20[2-3]\d\b|\b20[2-3]\d\s+(?:summer|winter|intern(?:ship)?s?)\b/gi,
+      " ",
+    );
