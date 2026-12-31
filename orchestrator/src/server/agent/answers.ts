@@ -55,3 +55,10 @@ export const INTENTS: IntentDefinition[] = [
     "date",
     60,
   ),
+  def(
+    "full_time",
+    "Can you work full time during the internship?",
+    "Say no if classes would overlap.",
+    "yes_no",
+    60,
+  ),
