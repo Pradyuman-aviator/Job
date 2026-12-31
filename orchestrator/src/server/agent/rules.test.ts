@@ -43,3 +43,11 @@ const facts: Facts = {
   noc: null,
   bond: "no",
 };
+const post = (title: string, description: string, location = "Bengaluru, India") => ({
+  title,
+  description,
+  location,
+});
+const find = (checks: ReturnType<typeof checkEligibility>, key: string) =>
+  checks.find((item) => item.key === key);
+
