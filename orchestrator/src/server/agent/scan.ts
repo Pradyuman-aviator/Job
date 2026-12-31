@@ -421,3 +421,15 @@ export function addSource(
     kind,
     clean,
   );
+  if (old) return String(old.id);
+  const id = newId();
+  insert("agent_sources", {
+    id,
+    tenant_id: tenant(),
+    kind,
+    token: clean,
+    label,
+    state,
+    added_via: via,
+    added_at: nowIso(),
+  });
