@@ -214,3 +214,11 @@ export function wasSeen(seen: string, words: string): boolean {
   const wanted = flat(words);
   return wanted.length > 1 && ` ${flat(seen)} `.includes(` ${wanted} `);
 }
+export function linkWasSeen(seen: string, link: string): boolean {
+  const at = seen.indexOf(link);
+  return (
+    /^https?:\/\/.{4}/.test(link) &&
+    at >= 0 &&
+    !/[\w/-]/.test(seen[at + link.length] ?? "")
+  );
+}
