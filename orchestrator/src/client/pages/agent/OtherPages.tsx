@@ -3,6 +3,7 @@ import type {
   AgentSource,
   CoachState,
   Contact,
+  HiddenEmployer,
   InboxItem,
   QwenParts,
   QwenWork,
