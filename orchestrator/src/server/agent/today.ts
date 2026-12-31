@@ -151,7 +151,7 @@ export function buildToday(context: Context = readContext()): TodayBrief {
   const fresh = chooseQueue(
     pool,
     shownToday,
-    context.rules.dailyLimit,
+    hasProof ? context.rules.dailyLimit : PREVIEW,
     hasProof,
   );
   inTransaction(() => {
