@@ -121,3 +121,11 @@ export async function discoverEmployers(
           raws.length,
           id,
         );
+        added += 1;
+      }
+      tried[key] = nowIso();
+    } catch (error) {
+      // Only a clear "no such board" is remembered. Outages are retried.
+      if (error instanceof Error && error.message.includes("404"))
+        tried[key] = nowIso();
+    }
