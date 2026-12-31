@@ -128,3 +128,109 @@ function parseTex(tex: string): ParsedResume {
   return { items, listed: [...listed] };
 }
 
+const HEADINGS =
+  /^(experience|work experience|projects?|education|(?:technical )?skills|achievements.*|leadership|open source.*|awards|certifications?|publications?)\s*:?$/i;
+
+function parseText(text: string): ParsedResume {
+  const items: ParsedProof[] = [];
+  const listed = new Set<string>();
+  let section = "Resume";
+  let group = "";
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/^#+\s*/, "").trim();
+    if (!line) continue;
+    if (HEADINGS.test(line)) {
+      section = line.replace(/:$/, "");
+      group = section;
+      continue;
+    }
+    if (/skill/i.test(section)) {
+      for (const skill of skillsIn(line)) listed.add(skill);
+      continue;
+    }
+    const bullet = line.match(/^[-•*–▪◦]\s*(.+)$/);
+    const previous = items.at(-1);
+    if (bullet)
+      items.push({
+        group: group || section,
+        text: bullet[1].trim(),
+        url: bullet[1].match(/https?:\/\/\S+/)?.[0] ?? null,
+      });
+    else if (previous && previous.group === group && /^[a-z(]/.test(line))
+      previous.text += ` ${line}`;
+    else if (section !== "Resume") group = line;
+  }
+  return { items, listed: [...listed] };
+}
+
+export function parseResume(text: string): ParsedResume {
+  return /\\(section|resumeItem|begin\{document\})/.test(text)
+    ? parseTex(text)
+    : parseText(text);
+}
+
+const toItem = (row: Row): ProofItem => ({
+  id: String(row.id),
+  group: String(row.grp),
+  text: String(row.text),
+  sourceUrl: row.source_url as string | null,
+  linkStatus: row.link_status as LinkStatus,
+  linkCheckedAt: row.link_checked_at as string | null,
+  status: row.status as ProofStatus,
+  skills: JSON.parse(String(row.skills)) as string[],
+  domains: JSON.parse(String(row.domains)) as string[],
+  origin: String(row.origin),
+});
+
+export function listProof(): ProofItem[] {
+  return all(
+    "SELECT * FROM agent_proof WHERE tenant_id=? ORDER BY position",
+    tenant(),
+  ).map(toItem);
+}
+export const listedSkills = () => readKv<string[]>("listed_skills", []);
+
+export function importResume(text: string, origin: string) {
+  const parsed = parseResume(text);
+  let added = 0;
+  let position = Number(
+    get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
+      ?.n ?? 0,
+  );
+  for (const item of parsed.items) {
+    if (item.text.length < 12) continue;
+    const known = get(
+      "SELECT id FROM agent_proof WHERE tenant_id=? AND grp=? AND text=?",
+      tenant(),
+      item.group,
+      item.text,
+    );
+    if (known) continue;
+    position += 1;
+    saveNew(item, origin, position);
+    added += 1;
+  }
+  if (parsed.listed.length > 0) writeKv("listed_skills", parsed.listed);
+  return { added, listed: parsed.listed.length };
+}
+
+function saveNew(item: ParsedProof, origin: string, position: number): string {
+  const id = newId();
+  const all = `${item.group}\n${item.text}`;
+  insert("agent_proof", {
+    id,
+    tenant_id: tenant(),
+    grp: item.group,
+    text: item.text,
+    source_url: item.url,
+    link_status: "unchecked",
+    link_checked_at: null,
+    status: "unconfirmed",
+    skills: JSON.stringify(skillsIn(all)),
+    domains: JSON.stringify(domainsIn(all)),
+    origin,
+    position,
+  });
+  return id;
+}
+
