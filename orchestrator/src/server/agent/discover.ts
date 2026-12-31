@@ -152,3 +152,10 @@ type JsonLd = {
   jobLocationType?: string;
   jobLocation?: JsonLdPlace | JsonLdPlace[];
 };
+type JsonLdPlace = {
+  address?: {
+    addressLocality?: string;
+    addressRegion?: string;
+    addressCountry?: string | { name?: string };
+  };
+};
