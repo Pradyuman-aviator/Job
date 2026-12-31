@@ -769,7 +769,6 @@ export function readReferrers(id: string): ReferrerSearch {
   const target = targetOf(id);
   const saved = readKv<Saved | null>(keyOf(id), null);
   const college = getCollege();
-  const lead = leadProof(id);
   const proof = listProof();
   const skills = listedSkills();
   const asked = new Map(
