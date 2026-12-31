@@ -52,3 +52,15 @@ export type CheckKey =
   | "ppo"
   | "noc";
 
+export type EligibilityCheck = {
+  key: CheckKey;
+  label: string;
+  state: CheckState;
+  detail: string;
+  /** Exact words from the posting, when there are any. */
+  excerpt: string | null;
+  /** Who can settle this: the posting, the employer, or you. */
+  resolveBy: "nobody" | "employer" | "you";
+  /** The answer that would settle it, when it is yours to give. */
+  needsAnswer: string | null;
+};
