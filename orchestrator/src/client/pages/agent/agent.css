@@ -60,6 +60,15 @@
   color: inherit;
   text-underline-offset: 0.2em;
 }
+.ja-main a {
+  text-decoration: underline;
+}
+.ja h3 a {
+  text-decoration: none;
+}
+.ja h3 a:hover {
+  text-decoration: underline;
+}
 .ja :focus-visible {
   outline: 3px solid var(--hot);
   outline-offset: 2px;
