@@ -156,6 +156,8 @@ function parseText(text: string): ParsedResume {
     if (line.length < 60 && HEADINGS.test(line)) {
       section = line.replace(/:$/, "");
       group = section;
+      groupUrl = null;
+      naming = false;
       continue;
     }
     if (/skill/i.test(section)) {
