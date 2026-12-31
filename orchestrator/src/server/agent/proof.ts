@@ -32,3 +32,11 @@ function readBraces(tex: string, from: number): [string, number] | null {
       i += 1;
       continue;
     }
+    if (tex[i] === "{") depth += 1;
+    if (tex[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return [tex.slice(at + 1, i), i + 1];
+    }
+  }
+  return null;
+}
