@@ -334,7 +334,7 @@ export async function addLink(
     verified_at: read.description ? nowIso() : null,
     deadline_at: deadlineAt,
     state: read.description ? "open" : "unconfirmed",
-    route: "manual",
+    route: crawler ? "unfamiliar" : "manual",
     material: materialOf({ title, location, description, deadlineAt }),
   });
   return { status: "added", id };
