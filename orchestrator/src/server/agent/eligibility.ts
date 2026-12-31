@@ -183,3 +183,19 @@ function degree(text: string, facts: Facts): EligibilityCheck {
       {
         excerpt: any.excerpt,
       },
+    );
+  if (!cs)
+    return check("degree", label, "missing", "The posting names no branch.", {
+      resolveBy: "employer",
+    });
+  if (!facts.branch)
+    return check(
+      "degree",
+      label,
+      "missing",
+      "Names computer science. Your branch is not confirmed.",
+      {
+        excerpt: cs.excerpt,
+        resolveBy: "you",
+        needsAnswer: "branch",
+      },
