@@ -56,3 +56,10 @@ export const chat: Chat = async (body) => {
         : "Qwen is not running. Open Ollama, then try again.",
     );
   }
+  if (response.status === 404)
+    throw new Error(`Qwen is not installed. Run: ollama pull ${modelName()}`);
+  if (!response.ok)
+    throw new Error(`Qwen answered with an error (${response.status}).`);
+  return ((await response.json()) as { message: Message }).message;
+};
+
