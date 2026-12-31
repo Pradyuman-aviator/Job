@@ -92,3 +92,11 @@ describe("Qwen and the web crawler", () => {
     });
     expect(steps).toHaveLength(6);
   });
+
+  it("does not repeat an identical call", async () => {
+    const toolbox = box();
+    const again = callTool("find_jobs", { url: "a" });
+    const { ask } = script(again, again, say("Done"), final());
+    await runQwen({ task: "x", schema: {}, toolbox, ask });
+    expect(toolbox.call).toHaveBeenCalledTimes(1);
+  });
