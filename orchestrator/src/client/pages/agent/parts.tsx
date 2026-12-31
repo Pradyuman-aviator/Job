@@ -355,9 +355,13 @@ export function OpeningCard({ item }: { item: EvaluatedOpening }) {
   return (
     <article className="ja-sheet">
       <div className="ja-title">
-        <h2>
-          <Link to={`/openings/${opening.id}`}>{opening.title}</Link>
-        </h2>
+        <Mark name={opening.employer} />
+        <div>
+          <h2>
+            <Link to={`/openings/${opening.id}`}>{opening.title}</Link>
+          </h2>
+          <p>{opening.employer}</p>
+        </div>
       </div>
       <TitleBlock item={item} />
       <div className="ja-body">
