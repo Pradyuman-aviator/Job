@@ -241,3 +241,10 @@ export function scoreFit(
     .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
     .map(([name]) => name);
 
+  let got = 0;
+  let total = 0;
+  for (const item of skills) {
+    const weight = item.required ? 1 : 0.4;
+    total += weight;
+    got += weight * (item.proofIds.length > 0 ? 1 : item.listed ? 0.5 : 0);
+  }
