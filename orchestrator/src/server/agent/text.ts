@@ -76,3 +76,11 @@ export function normalizeName(value: string): string {
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
+
+export function normalizeTitle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, " ")
+    .replace(/[^a-z0-9+#]+/g, " ")
+    .trim();
+}
