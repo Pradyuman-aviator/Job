@@ -59,3 +59,69 @@ describe.sequential("Job Agent", () => {
       data: json.data,
       error: json.error?.message,
     };
+  }
+  const list = async (view = "possible") =>
+    (await call<{ items: EvaluatedOpening[] }>("GET", `/openings?view=${view}`))
+      .data.items;
+
+  it("closes a job only after two clean scans miss it, and reopens it", async () => {
+    await scan.recordScan(source, [
+      raw("A-100001"),
+      raw("B-100002", { title: "Data Engineer" }),
+    ]);
+    await scan.recordScan(source, [raw("A-100001")]);
+    expect((await list()).map((item) => item.opening.state).sort()).toEqual([
+      "open",
+      "unconfirmed",
+    ]);
+    await scan.recordScan(source, [raw("A-100001")]);
+    expect(
+      (await list("closed")).map((item) => item.opening.requisitionId),
+    ).toEqual(["B-100002"]);
+    await scan.recordScan(source, [
+      raw("A-100001"),
+      raw("B-100002", { title: "Data Engineer" }),
+    ]);
+    const back = (await list()).find(
+      (item) => item.opening.requisitionId === "B-100002",
+    );
+    expect(back?.opening).toMatchObject({
+      state: "open",
+      changeNote: "Opened again after closing",
+    });
+  });
+
+  it("never reads a failed or suddenly empty board as closed jobs", async () => {
+    const native = globalThis.fetch;
+    const reply = (make: () => Response) => {
+      globalThis.fetch = ((input: string | URL, init?: RequestInit) =>
+        String(input).includes("api.lever.co")
+          ? Promise.resolve(make())
+          : native(input, init)) as typeof fetch;
+    };
+    try {
+      const jobs = ["1", "2", "3", "4", "5"].map((id) => ({
+        id,
+        text: `Software Engineer, Team ${id}`,
+        categories: { location: "Pune, India" },
+        hostedUrl: `https://jobs.lever.co/juspay/${id}`,
+        applyUrl: `https://jobs.lever.co/juspay/${id}/apply`,
+        descriptionPlain: LONG,
+      }));
+      reply(() => Response.json(jobs));
+      await scan.scanSource(source);
+      const again = () => scan.getSource(source.id) as typeof source;
+      reply(() => new Response("down", { status: 503 }));
+      await expect(scan.scanSource(again())).rejects.toThrow("503");
+      await expect(scan.scanSource(again())).rejects.toThrow("503");
+      expect(scan.listSources()[0]).toMatchObject({
+        health: "failed",
+        openings: 5,
+      });
+      reply(() => Response.json([]));
+      await scan.scanSource(again());
+      await scan.scanSource(again());
+      expect(scan.listSources()[0]).toMatchObject({
+        health: "suspicious",
+        openings: 5,
+      });
