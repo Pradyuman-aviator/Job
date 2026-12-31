@@ -60,3 +60,16 @@ export function payRanges(
   ];
 }
 
+export function readCoach(): CoachState {
+  const week = weekStart();
+  const since = new Date(Date.parse(`${week}T00:00:00+05:30`)).toISOString();
+  const saved = readKv<{
+    week: string;
+    plan: CoachState["plan"];
+    goals: Goals;
+  } | null>("week_plan", null);
+  const goals = saved?.goals ?? GOALS;
+  const gaps = new Map<string, number>();
+  const wanted = evaluateAll().filter(
+    (item) => item.verdict !== "excluded" && item.fit.family === "core",
+  );
