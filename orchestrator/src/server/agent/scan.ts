@@ -317,3 +317,11 @@ export async function scanSource(source: SourceRow): Promise<number> {
         health: "suspicious",
         last_error: `Listed ${source.last_count} jobs before and none now. Nothing was closed.`,
       });
+      return 0;
+    }
+    const detail = feed.detail;
+    const result = await recordScan(
+      source,
+      raws,
+      detail && ((raw) => detail(source.token, raw.jobId)),
+    );
