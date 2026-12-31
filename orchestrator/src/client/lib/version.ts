@@ -32,8 +32,8 @@ export function getCurrentAppVersion(): string {
 }
 
 /**
- * Check for updates against GitHub releases API.
- * Results are cached for 24 hours to avoid rate limits.
+ * This app is a private fork with no releases of its own. Asking GitHub about
+ * JobOps releases would only offer an update that does not apply here.
  */
 export async function checkForUpdate(): Promise<VersionCheckResult> {
   const currentVersion = getCurrentAppVersion();
