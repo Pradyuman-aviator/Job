@@ -937,6 +937,36 @@ describe("importDesignResumeFromFile", () => {
     expect(String(body)).toContain("Taylor Quinn");
   });
 
+  it("asks the local Qwen without long thinking and with room for a resume", async () => {
+    modelSelection.resolveLlmRuntimeSettings.mockResolvedValueOnce({
+      provider: "ollama",
+      model: "qwen3.5:4b",
+      baseUrl: "http://localhost:11434/v1",
+      apiKey: null,
+    });
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          message: { content: `{"basics":{"name":"Taylor Quinn"}}` },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    await importDesignResumeFromFile({
+      fileName: "resume.pdf",
+      mediaType: "application/pdf",
+      dataBase64: Buffer.from("pdf-data").toString("base64"),
+    });
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(url).toBe("http://localhost:11434/api/chat");
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      think: false,
+      options: { num_ctx: 12288 },
+    });
+  });
+
   it("imports PDFs through extracted text for OpenAI-compatible endpoints", async () => {
     modelSelection.resolveLlmRuntimeSettings.mockResolvedValueOnce({
       provider: "openai_compatible",
