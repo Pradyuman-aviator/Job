@@ -145,3 +145,11 @@ async function searchEmployers(
       result: "failed",
       detail: "",
     };
+    try {
+      const { answer, steps } = await answerQuestion(
+        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Find their careers page, then list the jobs on it with the exact link of each job.`,
+        toolbox,
+        (current) => {
+          const last = current.at(-1);
+          if (last) state.now = `Looking for jobs at ${name}: ${last.tool}`;
+        },
