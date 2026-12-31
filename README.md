@@ -24,16 +24,17 @@ After that, open **Today**. It holds at most ten jobs, and the same job is not s
 - Checks each job against your answers and quotes the sentence it used. If the posting does not say, the app says so.
 - Prepares an answer sheet, the proof to lead with and a message draft for jobs you choose to pursue.
 - Fills plain fields on Greenhouse, Lever and Ashby forms in a separate Chrome window.
-- For a job you choose to pursue, finds up to five people you do not know who may refer you. Each one comes with links to the public pages that tie them to the employer, and a message for you to edit and send.
+- For any company you type, or a job you choose to pursue, searches the web for up to ten people you do not know who may refer you. Each one comes with links to the public pages that tie them to the employer, and a message for you to edit and send.
 
 ## Finding people to ask
 
-Open a job, choose **Pursue**, then **Find people to ask**. The app reads:
+Open **Referrals** and type a company, or choose **Find people to ask** on a job you are pursuing. A search takes a minute or two. The app reads:
 
+- **The web**, through [SearXNG](https://github.com/searxng/searxng), a search engine program that runs on your computer and needs no account. The first start downloads it in the background into `tools`. Only the company and the role are sent to the public search engines. They sometimes refuse; the app then says so. Set `WEB_SEARCH=off` to go without it.
 - **GitHub's public API**, without an account: the employer's own organisation, its recent commits and its public members. A commit alone is not enough, because anyone can send code to a public project. The person's profile or public membership must name the employer.
-- **The employer's team page and blog**, through WebCrawler. The local model copies names from the page, and the app drops any name that is not really there.
+- **The employer's team page and blog**, through WebCrawler. The search and the page reading both need WebCrawler, set up below. The local model copies names from the page, and the app drops any name that is not really there.
 
-It does not read LinkedIn. It gives you search links that open in your own browser, including one for your college's alumni at that employer. Email addresses and phone numbers are not collected.
+It never opens LinkedIn. It uses only the title and lines that a search engine shows for a public profile or post. Links open in your own browser, including one for your college's alumni at that employer. Email addresses and phone numbers are not collected.
 
 GitHub allows 60 free reads an hour and one search uses about 20, so three searches an hour is the limit. Somebody may have changed jobs since, so check before you write.
 
