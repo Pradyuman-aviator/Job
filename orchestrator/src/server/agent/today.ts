@@ -75,3 +75,15 @@ export function pendingQuestions(
     const saved = answers.find(
       (entry) => entry.intent === intent && entry.context === context,
     );
+    if (saved && !saved.stale) return;
+    const key = `${intent}|${context}`;
+    const entry = found.get(key) ?? {
+      intent,
+      context,
+      label: definition.label,
+      help: definition.help,
+      unit: definition.unit,
+      wordings: [],
+      affects: [],
+      staleValue: saved?.value ?? null,
+    };
