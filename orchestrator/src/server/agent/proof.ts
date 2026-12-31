@@ -234,3 +234,78 @@ function saveNew(item: ParsedProof, origin: string, position: number): string {
   return id;
 }
 
+export function addProof(group: string, text: string, url: string | null) {
+  const position =
+    Number(
+      get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
+        ?.n ?? 0,
+    ) + 1;
+  return saveNew({ group, text, url }, "Added by you", position);
+}
+
+export function updateProof(
+  id: string,
+  change: { status?: ProofStatus; text?: string; sourceUrl?: string | null },
+): void {
+  const row: Row = {};
+  if (change.status) row.status = change.status;
+  if (change.sourceUrl !== undefined) {
+    row.source_url = change.sourceUrl;
+    row.link_status = "unchecked";
+  }
+  if (change.text) {
+    const current = get(
+      "SELECT grp FROM agent_proof WHERE id=? AND tenant_id=?",
+      id,
+      tenant(),
+    );
+    const full = `${current?.grp ?? ""}\n${change.text}`;
+    row.text = change.text;
+    row.skills = JSON.stringify(skillsIn(full));
+    row.domains = JSON.stringify(domainsIn(full));
+    // Edited words are a new claim, so they need approval again.
+    if (!change.status) row.status = "unconfirmed";
+  }
+  if (Object.keys(row).length > 0) patch("agent_proof", id, row);
+}
+
+export function deleteProof(id: string): void {
+  run("DELETE FROM agent_proof WHERE id=? AND tenant_id=?", id, tenant());
+}
+
+/** A recruiter who clicks a dead link stops believing the line beside it. */
+export async function checkLinks(): Promise<{
+  checked: number;
+  broken: number;
+}> {
+  const items = listProof().filter((item) => item.sourceUrl);
+  const urls = [...new Set(items.map((item) => item.sourceUrl as string))];
+  const states = new Map<string, LinkStatus>();
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const response = await publicFetch(url, { timeoutMs: 12_000 });
+        // A refusal is not proof that the page is gone.
+        states.set(
+          url,
+          response.status === 404 || response.status === 410
+            ? "broken"
+            : response.ok
+              ? "ok"
+              : "unchecked",
+        );
+      } catch {
+        states.set(url, "unchecked");
+      }
+    }),
+  );
+  for (const item of items)
+    patch("agent_proof", item.id, {
+      link_status: states.get(item.sourceUrl as string) ?? "unchecked",
+      link_checked_at: nowIso(),
+    });
+  return {
+    checked: urls.length,
+    broken: [...states.values()].filter((state) => state === "broken").length,
+  };
+}
