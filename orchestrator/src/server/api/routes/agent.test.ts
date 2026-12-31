@@ -125,3 +125,69 @@ describe.sequential("Job Agent", () => {
         health: "suspicious",
         openings: 5,
       });
+      expect(await list()).toHaveLength(5);
+    } finally {
+      globalThis.fetch = native;
+    }
+  });
+
+  it("keeps the same title in two cities apart and links them (Juspay)", async () => {
+    await scan.recordScan(source, [
+      raw("DEV-BE02"),
+      raw("DEV-BE04", { location: "Mumbai, India" }),
+    ]);
+    const items = await list();
+    expect(items).toHaveLength(2);
+    expect(items[0].siblings).toHaveLength(1);
+    const today = (await call<TodayBrief>("GET", "/today")).data;
+    expect(today.queue).toHaveLength(1);
+    expect(today.queue[0].siblings).toHaveLength(1);
+  });
+
+  it("shows at most ten, two per employer, and does not repeat them the next day", async () => {
+    const many = Array.from({ length: 30 }, (_, i) =>
+      raw(`J-${i}`, {
+        employer: `Employer ${i % 15}`,
+        title: `Software Engineer Intern ${i}`,
+      }),
+    );
+    await scan.recordScan(source, many);
+    const first = (await call<TodayBrief>("GET", "/today")).data.queue;
+    expect(first).toHaveLength(10);
+    const same = (await call<TodayBrief>("GET", "/today")).data.queue;
+    expect(same.map((item) => item.opening.id).sort()).toEqual(
+      first.map((item) => item.opening.id).sort(),
+    );
+    await call("POST", `/openings/${first[0].opening.id}/decision`, {
+      decision: "skip",
+    });
+    expect((await call<TodayBrief>("GET", "/today")).data.queue).toHaveLength(
+      9,
+    );
+    const { sql } = await import("@server/agent/store");
+    sql().exec(
+      "UPDATE agent_openings SET first_shown_on='2026-01-01' WHERE first_shown_on IS NOT NULL",
+    );
+    const next = (await call<TodayBrief>("GET", "/today")).data.queue;
+    const old = new Set(first.map((item) => item.opening.id));
+    expect(next.some((item) => old.has(item.opening.id))).toBe(false);
+  });
+
+  it("shows which decisions a rule change moves, and undoes it", async () => {
+    await scan.recordScan(source, [
+      raw("X-1", {
+        title: "Software Engineer",
+        description: `${LONG} Requires 2+ years of experience.`,
+      }),
+    ]);
+    expect(await list("excluded")).toHaveLength(1);
+    const preview = await call<{ added: unknown[] }>("POST", "/rules/preview", {
+      maxYears: 2,
+    });
+    expect(preview.data.added).toHaveLength(1);
+    expect(await list()).toHaveLength(0);
+    await call("PUT", "/rules", { maxYears: 2 });
+    expect(await list()).toHaveLength(1);
+    const undo = await call<{ removed: unknown[] }>("PUT", "/rules", {
+      maxYears: 1,
+    });
