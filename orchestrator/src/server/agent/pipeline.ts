@@ -188,3 +188,11 @@ async function searchEmployers(
   }
 }
 
+export async function runQwenWork(): Promise<void> {
+  if (work) return;
+  const parts = getParts();
+  const state: QwenWork = {
+    ...IDLE,
+    employers: qwenWork().employers,
+    running: true,
+  };
