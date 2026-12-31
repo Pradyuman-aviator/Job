@@ -2,6 +2,7 @@ import { hasAuthenticatedSession } from "@client/api";
 import { useContext } from "react";
 import { type Location, Navigate, Route, Routes } from "react-router-dom";
 import { AppModeContext } from "@/client/components/layout";
+import { buildSignInPath } from "@/client/lib/auth-navigation";
 import "./agent.css";
 import { OpeningPage } from "./OpeningPage";
 import { OpeningsPage } from "./OpeningsPage";
