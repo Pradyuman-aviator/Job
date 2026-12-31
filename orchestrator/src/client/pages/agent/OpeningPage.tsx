@@ -1,4 +1,5 @@
 import type {
+  ClaimFinding,
   Contact,
   EvaluatedOpening,
   FormCheck,
