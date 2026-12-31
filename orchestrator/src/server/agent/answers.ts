@@ -97,3 +97,10 @@ export const INTENTS: IntentDefinition[] = [
     "number",
     120,
   ),
+  def(
+    "noc",
+    "Can you get a no-objection certificate from college?",
+    "Some internships ask for one.",
+    "yes_no",
+    120,
+  ),
