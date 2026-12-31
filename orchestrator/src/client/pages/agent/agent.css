@@ -440,10 +440,9 @@
   background: var(--sheet);
   color: var(--ink);
 }
-.ja input:not([type="checkbox"]):not([type="file"]):hover,
-.ja textarea:hover,
-.ja select:hover {
-  border-color: var(--ink);
+.ja select option {
+  background: var(--sheet);
+  color: var(--ink);
 }
 /* Typing in a box is normal, so it must not look like an error. */
 .ja input:not([type="checkbox"]):not([type="file"]):focus,
