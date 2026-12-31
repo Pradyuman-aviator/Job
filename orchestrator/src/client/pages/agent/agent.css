@@ -1,13 +1,11 @@
-@import "@fontsource/barlow/400.css";
-@import "@fontsource/barlow/500.css";
-@import "@fontsource/barlow/600.css";
-@import "@fontsource/barlow-semi-condensed/500.css";
-@import "@fontsource/barlow-semi-condensed/600.css";
-
-/* Field book: pale survey paper, dark ink, and orange kept for dates. */
-/* Pages fade between each other. Keep the paper behind them, not a dark flash. */
-body:has(.ja) {
-  background: #edf2ef;
+/*
+ * One drawing in two lights: wax crayon on paper by day, chalk on a board at night.
+ * Colours and drawn edges come from index.css. Everything here is layout.
+ */
+.ja-frame {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100dvh;
 }
 .ja {
   --paper: #edf2ef;
