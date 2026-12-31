@@ -197,3 +197,10 @@ export type ProofItem = {
   domains: string[];
   origin: string;
 };
+
+export type ClaimFinding = {
+  sentence: string;
+  ok: boolean;
+  reason: string;
+  proofId: string | null;
+};
