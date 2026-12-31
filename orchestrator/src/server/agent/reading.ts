@@ -167,3 +167,10 @@ export function applyReading(
           resolveBy: "you",
           needsAnswer: "grad_month",
         };
+      const mine = Number(facts.gradMonth.slice(0, 4));
+      return settle(
+        mine >= batch.from && mine <= batch.to,
+        `asks for ${said} graduates. You graduate in ${mine}.`,
+        batch.quote,
+      );
+    }
