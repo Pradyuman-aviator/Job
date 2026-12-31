@@ -189,3 +189,80 @@ describe("finding people to ask", () => {
   ])("reads company %s and bio “%s”", (company, bio, expected) =>
     expect(worksThere({ company, bio }, "Acme", "acme")).toBe(expected));
 
+  it("drops a name that a page ties to another company", () => {
+    const text = "**Jo Li** CTO at Globex. **Sam Roy** Data Engineer";
+    expect(roleBeside(text, "Jo Li", "CTO", "Acme")).toBeNull();
+    expect(roleBeside(text, "Sam Roy", "Data Engineer", "Acme")).toBe(
+      "Data Engineer",
+    );
+    expect(roleBeside(text, "Sam Roy", "Recruiter", "Acme")).toBe("");
+  });
+
+  it("joins one person from two pages and stops at five", () => {
+    const found = (name: string, url: string, score: number): Found => ({
+      name,
+      about: "",
+      why: url,
+      hook: "",
+      sources: [{ label: url, url }],
+      score,
+    });
+    const best = pickBest([
+      found("Asha Rao", "a", 3),
+      found("asha rao", "b", 4),
+      ...[1, 2, 3, 4, 5, 6].map((n) => found(`Person ${n}`, `p${n}`, n)),
+    ]);
+    expect(best).toHaveLength(5);
+    expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
+      2,
+    );
+  });
+});
+
+describe("the message and links", () => {
+  const opening = {
+    title: "Backend Intern",
+    employer: "Acme",
+    url: "https://jobs.example/acme/12345",
+  } as Opening;
+  const proof = {
+    id: "1",
+    group: "Ledger | Python",
+    text: "Built a ledger service in Python with 40 tests",
+    status: "confirmed",
+    skills: ["Python"],
+    domains: [],
+    linkStatus: "ok",
+  } as unknown as ProofItem;
+
+  it("says you have not met and claims only confirmed proof", () => {
+    const hook = "your commits to engine on GitHub";
+    const text = draftToStranger(opening, [proof], { name: "Ravi Shah", hook });
+    expect(text).toMatch(/^Hi Ravi,\n\nWe have not met\./);
+    expect(text).toContain("I built a ledger service in Python with 40 tests");
+    const findings = checkClaims(
+      text,
+      [proof],
+      [],
+      [opening.url, opening.title, opening.employer, hook],
+    );
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings.every((item) => item.ok)).toBe(true);
+  });
+
+  it("does not greet anyone by a username", () =>
+    expect(draftToStranger(opening, [], { name: "xx_dev", hook: "x" })).toMatch(
+      /^Hi,/,
+    ));
+
+  it("builds the alumni link from a name or the school's page", () => {
+    expect(alumniLink("Acme", "Example College")).toBe(
+      "https://www.linkedin.com/search/results/people/?keywords=Acme+Example+College",
+    );
+    expect(
+      alumniLink("Acme", "https://www.linkedin.com/school/example-college/"),
+    ).toBe(
+      "https://www.linkedin.com/school/example-college/people/?keywords=Acme",
+    );
+  });
+});
