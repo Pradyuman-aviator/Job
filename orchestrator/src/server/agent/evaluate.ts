@@ -35,6 +35,7 @@ export type Context = {
   stamp: string;
   now: number;
   people: Map<string, number>;
+  readings: Map<string, { material: string; at: string; reading: Reading }>;
 };
 
 export function readContext(rules = getRules()): Context {
