@@ -145,7 +145,7 @@ export const OnboardingPage: React.FC = () => {
     );
   }
   if (bootstrapState === "account") {
-    return <AccountSetup onComplete={() => setBootstrapState("launch")} />;
+    return <AccountSetup onComplete={() => navigate("/")} />;
   }
   return (
     <LaunchSetup
