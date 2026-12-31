@@ -189,13 +189,14 @@ export function Shell({
         <ul className="rest">
           {MORE.map(row)}
           <li>
-            <Link to="/design-resume">Resume studio</Link>
-          </li>
-          <li>
-            <Link to="/jobs/ready">JobOps tracker</Link>
-          </li>
-          <li>
-            <Link to="/settings">Settings</Link>
+            <button
+              type="button"
+              className="ja-nav-button"
+              onClick={() => setTheme(theme === "day" ? "night" : "day")}
+            >
+              <Icon name={theme === "day" ? "moon" : "sun"} />
+              {theme === "day" ? "Dark mode" : "Light mode"}
+            </button>
           </li>
         </ul>
       </nav>
