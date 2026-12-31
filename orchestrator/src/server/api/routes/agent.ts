@@ -182,3 +182,74 @@ agentRouter.get(
     });
   }),
 );
+agentRouter.get(
+  "/openings/:id/packet",
+  asyncRoute(async (req, res) =>
+    ok(res, await buildPacket(opening(param(req)).id)),
+  ),
+);
+agentRouter.post(
+  "/openings/:id/decision",
+  asyncRoute(async (req, res) => {
+    const { decision } = parse(
+      z.object({ decision: z.enum(["pursue", "later", "skip"]).nullable() }),
+      req,
+    );
+    const { id } = opening(param(req));
+    patch("agent_openings", id, {
+      decision,
+      decided_at: decision ? nowIso() : null,
+      later_until:
+        decision === "later"
+          ? dayInIndia(new Date(Date.now() + 3 * 86_400_000))
+          : null,
+    });
+    if (decision) logEvent("decision", id, decision);
+    ok(res, null);
+  }),
+);
+agentRouter.post(
+  "/openings/:id/submission",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        state: z.enum(["preparing", "submitted", "confirmed", "uncertain"]),
+        receipt: z.string().trim().max(500).optional(),
+        note: z.string().trim().max(1000).optional(),
+        checkedNotReceived: z.boolean().optional(),
+      }),
+      req,
+    );
+    const { id } = opening(param(req));
+    const packet = await buildPacket(id);
+    await attempt(() =>
+      setSubmission(id, input.state, {
+        ...input,
+        snapshot: JSON.stringify(packet?.sheet ?? []),
+      }),
+    );
+    ok(res, getSubmission(id));
+  }),
+);
+agentRouter.post(
+  "/openings/:id/studio",
+  asyncRoute(async (req, res) =>
+    ok(res, { jobId: await sendToJobOps(opening(param(req)).id) }),
+  ),
+);
+agentRouter.post(
+  "/openings/:id/fill",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    const sent = getSubmission(found.id);
+    if (sent && sent.state !== "preparing")
+      throw badRequest(`This application is already marked ${sent.state}.`);
+    ok(
+      res,
+      await attempt(() =>
+        openAndFill(
+          found.applyUrl,
+          listAnswers(),
+          found.employer,
+          found.location,
+        ),
