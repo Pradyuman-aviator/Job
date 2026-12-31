@@ -134,3 +134,23 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="ja-main">{children}</main>
     </div>
   );
+}
+
+export function Head({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="ja-head">
+      <div>
+        <h1>{title}</h1>
+        {children ? <p>{children}</p> : null}
+      </div>
+      {action}
+    </header>
+  );
