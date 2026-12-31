@@ -88,3 +88,21 @@ function parseTex(tex: string): ParsedResume {
       args.push(arg[0]);
       next = arg[1];
     }
+    if (args.length === 0) continue;
+    if (match[1] === "section") {
+      section = texToText(args[0]);
+      group = section;
+      groupUrl = null;
+    } else if (match[1] === "resumeSubheading") {
+      const stack = texToText(args[2] ?? "")
+        .split("|")
+        .at(1)
+        ?.trim();
+      group = [texToText(args[0]), stack].filter(Boolean).join(" | ");
+      groupUrl = firstLink(args.join(" "));
+      if (/education/i.test(section))
+        items.push({
+          group: "Education",
+          text: args.map(texToText).filter(Boolean).join(", "),
+          url: null,
+        });
