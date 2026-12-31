@@ -667,3 +667,14 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
         "The posting limits who can legally work in this role.",
         { excerpt: auth.excerpt, resolveBy: "employer" },
       ),
+    );
+  const intern = /\bintern(?:ship)?\b/i.test(post.title);
+  const dates =
+    find(
+      text,
+      /\b(?:start(?:s|ing)?|commenc\w+|from|joining)\b[^.\n]{0,30}\b(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s*(?:20\d\d)?[^.\n]{0,50}/i,
+    ) ??
+    find(
+      text,
+      /\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b[^.\n]{0,40}\bintern\w*|intern\w*[^.\n]{0,60}\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b/i,
+    );
