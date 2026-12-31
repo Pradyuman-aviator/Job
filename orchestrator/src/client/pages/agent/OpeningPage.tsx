@@ -12,16 +12,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { send, useAct, useAgent } from "./api";
-import {
-  ago,
-  Decide,
-  day,
-  Head,
-  Loading,
-  plural,
-  STATE,
-  TitleBlock,
-} from "./parts";
+import { ago, Decide, day, Facts, Head, Loading, plural, STATE } from "./parts";
 
 type Detail = {
   evaluated: EvaluatedOpening;
@@ -47,7 +38,7 @@ export function OpeningPage() {
   const { opening } = item;
   return (
     <>
-      <Head title={opening.title}>
+      <Head title={opening.title} mark={opening.employer} art="look">
         {opening.state === "closed"
           ? `This job closed on ${day(opening.closedAt)}.`
           : opening.state === "unconfirmed"
@@ -57,8 +48,8 @@ export function OpeningPage() {
       <div className="ja-two">
         <div className="ja-stack">
           <div className="ja-sheet">
-            <TitleBlock item={item} />
-            <div className="ja-foot" style={{ borderTop: 0 }}>
+            <Facts item={item} />
+            <div className="ja-foot">
               <Decide item={item} />
               <a
                 className="btn"
