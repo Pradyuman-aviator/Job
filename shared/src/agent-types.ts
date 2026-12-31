@@ -135,6 +135,7 @@ export type EvaluatedOpening = {
   fit: RoleFit;
   priority: number;
   why: string[];
+  pay: StatedPay;
   /** Why this may be a job nobody is hiring for, or null. */
   ghost: string | null;
   blockers: string[];
