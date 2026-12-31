@@ -188,6 +188,12 @@ function findStudy(text: string, pattern: RegExp): Found | null {
   return null;
 }
 
+/** "Computer Science, Engineering or related" also takes civil or mechanical. */
+const ANY_ENGINEERING =
+  /(?:[,(/]\s*(?:or |and )?|\b(?:in|or|any)\s+)engineering\b(?!\s*(?:experience|roles?|teams?|work|manag|leader|principles|practices))/i;
+const DEGREE_LINE =
+  /\b(?:degree|bachelor|master['’]?s|b\.? ?tech|b\.?s\.?|ph\.?d|graduat(?:e|ing) (?:in|with)|pursuing|major(?:ing)? in)\b/i;
+
 function degree(text: string, facts: Facts): EligibilityCheck {
   const label = "Degree and branch";
   const any = find(
