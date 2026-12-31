@@ -159,6 +159,7 @@ export async function openAndFill(
   job: Job,
   answers: SavedAnswer[],
 ): Promise<FillReport> {
+  const url = job.applyUrl;
   if (!FORM_HOSTS.test(new URL(url).hostname))
     throw new Error(
       "Form filling works on Greenhouse, Lever and Ashby forms. Use the answer sheet here.",
