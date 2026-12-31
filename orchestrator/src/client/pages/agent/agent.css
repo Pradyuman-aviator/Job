@@ -152,3 +152,11 @@
   gap: 2.4rem;
   align-items: start;
 }
+.ja-side {
+  display: grid;
+  gap: 1.9rem;
+}
+.ja-stack {
+  display: grid;
+  gap: 1.1rem;
+}
