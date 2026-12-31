@@ -660,3 +660,74 @@ export function SourcesPage() {
               : "Find new employers"}
           </button>
         }
+      >
+        {plural(query.data.length, "employer")} watched. A page that fails is
+        shown as failed, never as “no jobs”.
+      </Head>
+      <RulesForm />
+      <section>
+        <h2>Employers</h2>
+        <form
+          className="ja-row"
+          style={{ marginBottom: "1rem" }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            add.mutate(read(event).url, { onSuccess: () => form.reset() });
+          }}
+        >
+          <label>
+            Watch an employer
+            <input
+              name="url"
+              type="url"
+              required
+              placeholder="https://jobs.lever.co/company"
+            />
+          </label>
+          <button type="submit" disabled={add.isPending}>
+            Watch
+          </button>
+        </form>
+        <ul className="ja-list">
+          {list.map((source) => (
+            <li key={source.id} className="ja-item">
+              <div>
+                <h3>{source.label}</h3>
+                <p className="small">
+                  <span className={`ja-state ${source.health}`}>
+                    {source.state === "paused"
+                      ? "Paused"
+                      : HEALTH[source.health]}
+                  </span>
+                  {source.lastSuccessAt
+                    ? `. ${plural(source.openings, "opening")} in India or remote, of ${source.lastCount ?? 0} listed. Read ${ago(source.lastSuccessAt).toLowerCase()}`
+                    : ""}
+                </p>
+                {source.lastError ? (
+                  <p className="small hot">{source.lastError}</p>
+                ) : null}
+                {source.addedVia !== "seed" && source.addedVia !== "you" ? (
+                  <p className="small soft">Found through {source.addedVia}</p>
+                ) : null}
+              </div>
+              <div className="ja-actions">
+                {troubled(source) ? (
+                  <button
+                    type="button"
+                    disabled={scan.isPending}
+                    onClick={() => scan.mutate(source.id)}
+                  >
+                    Check again
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="plain"
+                  aria-label={`${source.state === "paused" ? "Resume" : "Pause"} ${source.label}`}
+                  onClick={() =>
+                    state.mutate({
+                      id: source.id,
+                      state: source.state === "paused" ? "watching" : "paused",
+                    })
+                  }
