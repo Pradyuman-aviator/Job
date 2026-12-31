@@ -228,3 +228,14 @@ describe("the filled form", () => {
     });
   });
 
+  it("still reports the rule checks when Qwen is off", async () => {
+    const ask: Chat = async () => {
+      throw new Error("not running");
+    };
+    const result = await checkForm(
+      [field("Email", "other@example.com")],
+      answers,
+      job,
+      {},
+      ask,
+    );
