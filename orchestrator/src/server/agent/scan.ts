@@ -72,3 +72,11 @@ export function toOpening(row: Row): Opening {
       ? (JSON.parse(String(row.questions)) as FormQuestion[])
       : null,
   };
+}
+
+export function getOpening(id: string): Opening | null {
+  const row = get(
+    "SELECT * FROM agent_openings WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
