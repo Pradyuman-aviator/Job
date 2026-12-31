@@ -21,3 +21,22 @@ const NEXT: Record<SubmissionState, SubmissionState[]> = {
   confirmed: [],
 };
 
+export function getSubmission(openingId: string): Submission | null {
+  return listSubmissions().find((item) => item.openingId === openingId) ?? null;
+}
+
+export function setSubmission(
+  openingId: string,
+  state: SubmissionState,
+  input: {
+    receipt?: string;
+    note?: string;
+    snapshot?: string;
+    checkedNotReceived?: boolean;
+  } = {},
+): void {
+  const old = get(
+    "SELECT * FROM agent_submissions WHERE tenant_id=? AND opening_id=?",
+    tenant(),
+    openingId,
+  );
