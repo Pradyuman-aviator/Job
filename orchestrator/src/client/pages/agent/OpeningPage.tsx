@@ -48,8 +48,8 @@ export function OpeningPage() {
       <div className="ja-two">
         <div className="ja-stack">
           <div className="ja-sheet">
-            <TitleBlock item={item} />
-            <div className="ja-foot" style={{ borderTop: 0 }}>
+            <Facts item={item} />
+            <div className="ja-foot">
               <Decide item={item} />
               <a
                 className="btn"
