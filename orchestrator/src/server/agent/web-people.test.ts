@@ -70,3 +70,11 @@ describe("reading a LinkedIn result", () => {
     expect(post("Acme is hiring, happy to refer")?.why).toContain("may be old");
     expect(post("Acme won a prize")).toBeNull();
   });
+
+  it("never keeps an email address or a phone number", () => {
+    const person = readLinkedInHit(
+      hit("Asha Rao - Recruiter at Acme asha@acme.example +91 98765 43210"),
+      "Acme",
+    );
+    expect(JSON.stringify(person)).not.toMatch(/asha@|98765/);
+  });
