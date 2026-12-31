@@ -12,7 +12,7 @@ import { readCoach, saveWeekPlan } from "@server/agent/coach";
 import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
 import { compareRules, evaluateAll, evaluateOne } from "@server/agent/evaluate";
 import { feedFor } from "@server/agent/feeds";
-import { openAndFill } from "@server/agent/fill";
+import { checkOpenForm, openAndFill } from "@server/agent/fill";
 import { readJobAddress } from "@server/agent/identity";
 import {
   addEmail,
