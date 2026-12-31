@@ -114,3 +114,89 @@ export function InboxPage() {
           ? { receivedAt: new Date(receivedAt).toISOString() }
           : {}),
       },
+      { onSuccess: () => form.reset() },
+    );
+  };
+  if (!query.data) return <Loading query={query} />;
+  return (
+    <>
+      <Head title="Inbox">
+        Job emails with their deadlines. Connect Gmail in{" "}
+        <Link to="/tracking-inbox">the JobOps inbox</Link>, or paste one here.
+      </Head>
+      <details open={query.data.length === 0}>
+        <summary>Paste an email</summary>
+        <form className="ja-form" onSubmit={submit}>
+          <div className="ja-row">
+            <label>
+              Subject
+              <input name="subject" required />
+            </label>
+            <label>
+              Arrived at
+              <input name="receivedAt" type="datetime-local" />
+            </label>
+          </div>
+          <label>
+            Text
+            <textarea name="body" required />
+          </label>
+          <p className="small soft">
+            Leave the time empty if it arrived just now. “Expires in 3 hours” is
+            counted from it.
+          </p>
+          <div>
+            <button type="submit" className="main" disabled={add.isPending}>
+              Add email
+            </button>
+          </div>
+        </form>
+      </details>
+      {query.data.length === 0 ? (
+        <Empty art="letter" title="No job emails yet">
+          Assessments, interviews and replies show up here, soonest deadline
+          first.
+        </Empty>
+      ) : (
+        <ul className="ja-list" style={{ marginTop: "1.2rem" }}>
+          {query.data.map((mail) => (
+            <li
+              key={mail.id}
+              className="ja-stack"
+              style={{ opacity: mail.done ? 0.6 : 1, gap: "0.4rem" }}
+            >
+              <div className="ja-item">
+                <h3>{mail.subject}</h3>
+                <span className="ja-state">{KIND[mail.kind]}</span>
+              </div>
+              {mail.dueAt ? (
+                <p>
+                  <span className="hot">
+                    {mail.done ? "" : `${until(mail.dueAt)}. `}Due{" "}
+                    {clock(mail.dueAt)} IST
+                  </span>{" "}
+                  <span className="small soft">Time zone: {mail.dueZone}.</span>
+                </p>
+              ) : null}
+              {mail.dueText ? (
+                <blockquote className="small">“{mail.dueText}”</blockquote>
+              ) : null}
+              {mail.openingId ? (
+                <p className="small">
+                  <Link to={`/openings/${mail.openingId}`}>Open the job</Link>
+                </p>
+              ) : null}
+              {mail.candidates.length > 0 ? (
+                <div>
+                  <p className="small">Which application is this about?</p>
+                  <div className="ja-actions">
+                    {mail.candidates.map((job) => (
+                      <button
+                        key={job.id}
+                        type="button"
+                        onClick={() =>
+                          change.mutate({
+                            id: mail.id,
+                            body: { openingId: job.id },
+                          })
+                        }
