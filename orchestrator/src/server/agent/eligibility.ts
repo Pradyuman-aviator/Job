@@ -493,3 +493,17 @@ function location(
         resolveBy: "you",
         needsAnswer: "cities",
       },
+    );
+  const near = facts.cities.some((city) => sameCity(post.location, city));
+  if (
+    near ||
+    /any|anywhere/i.test(facts.cities.join(" ")) ||
+    facts.relocate === "yes"
+  )
+    return check(
+      "location",
+      label,
+      "satisfied",
+      `${post.location} works for you.`,
+      { excerpt: post.location },
+    );
