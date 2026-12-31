@@ -254,3 +254,12 @@ export type Submission = {
   receipt: string | null;
   note: string;
 };
+
+export type InboxKind =
+  | "assessment"
+  | "interview"
+  | "offer"
+  | "rejection"
+  | "receipt"
+  | "other";
+
