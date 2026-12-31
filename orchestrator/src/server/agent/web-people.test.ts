@@ -61,3 +61,12 @@ describe("reading a LinkedIn result", () => {
       ),
     ).toBeNull());
 
+  it("keeps a post that offers referrals, and says it may be old", () => {
+    const post = (text: string) =>
+      readLinkedInHit(
+        hit(`Asha Rao on LinkedIn: ${text}`, "", "posts/asha-rao_1"),
+        "Acme",
+      );
+    expect(post("Acme is hiring, happy to refer")?.why).toContain("may be old");
+    expect(post("Acme won a prize")).toBeNull();
+  });
