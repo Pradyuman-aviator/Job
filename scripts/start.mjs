@@ -77,3 +77,34 @@ const newest = (path) => {
     0,
     ...readdirSync(path).map((name) => newest(join(path, name))),
   );
+};
+const built = join(app, "dist", "client", "index.html");
+const sources = [
+  "src/client",
+  "src/components",
+  "src/lib",
+  "src/index.css",
+  "public",
+  "index.html",
+  "../shared/src",
+];
+if (
+  !existsSync(built) ||
+  sources.some(
+    (path) =>
+      existsSync(join(app, path)) &&
+      newest(join(app, path)) > statSync(built).mtimeMs,
+  )
+)
+  run("Building the screens. This takes about a minute.", process.execPath, [
+    join(root, "node_modules", "vite", "bin", "vite.js"),
+    "build",
+    "--logLevel",
+    "error",
+  ]);
+run("Checking the database.", process.execPath, [
+  "--import",
+  "tsx",
+  "src/server/db/migrate.ts",
+]);
+
