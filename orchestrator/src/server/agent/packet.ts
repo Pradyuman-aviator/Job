@@ -2,6 +2,7 @@
 
 import * as jobsRepo from "@server/repositories/jobs";
 import type {
+  EvaluatedOpening,
   FormQuestion,
   Opening,
   Packet,
