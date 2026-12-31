@@ -131,3 +131,13 @@ export async function openAndFill(
     throw new Error(
       "Form filling works on Greenhouse, Lever and Ashby forms. Use the answer sheet here.",
     );
+  if (!browser) {
+    const { chromium } = await import("playwright-core");
+    // A separate profile, so your own Chrome and its passwords stay untouched.
+    browser = await chromium.launchPersistentContext(
+      join(getDataDir(), "browser-profile"),
+      {
+        channel: "chrome",
+        headless: false,
+        viewport: null,
+      },
