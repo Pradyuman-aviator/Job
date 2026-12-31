@@ -68,3 +68,23 @@ export function texToText(tex: string): string {
     .replace(/\s+([.,;:)])/g, "$1")
     .trim();
 }
+
+function parseTex(tex: string): ParsedResume {
+  const body = tex.split("\\begin{document}").at(-1) ?? tex;
+  const items: ParsedProof[] = [];
+  const listed = new Set<string>();
+  let section = "";
+  let group = "";
+  let groupUrl: string | null = null;
+  const command =
+    /\\(section|resumeSubheading|resumeProjectHeading|resumeItem|item)(?![a-zA-Z])/g;
+  for (const match of body.matchAll(command)) {
+    const at = match.index + match[0].length;
+    const args: string[] = [];
+    let next = at;
+    for (let i = 0; i < 4; i += 1) {
+      const arg = readBraces(body, next);
+      if (!arg) break;
+      args.push(arg[0]);
+      next = arg[1];
+    }
