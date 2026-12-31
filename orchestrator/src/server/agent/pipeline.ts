@@ -112,6 +112,7 @@ async function readUnclear(state: QwenWork): Promise<void> {
     all(
       "SELECT r.opening_id id FROM agent_readings r JOIN agent_openings o ON o.id=r.opening_id AND o.material=r.material WHERE r.tenant_id=? AND r.at>=?",
       tenant(),
+      readerSince(model),
     ).map((row) => String(row.id)),
   );
   const open = possible(evaluateAll()).filter(
