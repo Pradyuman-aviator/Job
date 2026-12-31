@@ -42,6 +42,7 @@ export async function fillPage(
     "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=search]), textarea, select",
   );
   const total = Math.min(await fields.count(), 120);
+  let choices = 0;
   for (let i = 0; i < total; i += 1) {
     const field = fields.nth(i);
     if (!(await field.isVisible().catch(() => false))) continue;
