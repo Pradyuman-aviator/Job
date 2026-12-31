@@ -540,6 +540,12 @@ function LaunchSetup({
                 </button>
               );
             })}
+            <Link
+              to="/"
+              className="block px-3 py-3 text-sm underline underline-offset-4"
+            >
+              Set this up later
+            </Link>
           </nav>
 
           <Card className="min-w-0 border-border/60 shadow-none">
