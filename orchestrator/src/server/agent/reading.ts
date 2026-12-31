@@ -8,7 +8,8 @@ import type { Facts } from "./eligibility";
 import { wasSeen } from "./qwen";
 
 export type Reading = {
-  batch: { quote: string; from: number; to: number } | null;
+  /** A missing end is open: "by 2028" has no start, "2027 or later" no end. */
+  batch: { quote: string; from: number | null; to: number | null } | null;
   degree: { quote: string; anyBranch: boolean } | null;
   years: { quote: string; years: number } | null;
   place: { quote: string; india: boolean } | null;
