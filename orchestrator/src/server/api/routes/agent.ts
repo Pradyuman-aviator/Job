@@ -89,3 +89,11 @@ async function attempt<T>(work: () => T | Promise<T>): Promise<T> {
     throw badRequest(
       error instanceof Error ? error.message : "That did not work",
     );
+  }
+}
+const text = (max: number) => z.string().trim().min(1).max(max);
+const opening = (id: string) => {
+  const found = getOpening(id);
+  if (!found) throw notFound("This job is not on this laptop");
+  return found;
+};
