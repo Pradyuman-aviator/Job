@@ -147,3 +147,9 @@ export function markMessaged(id: string): void {
       ? new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10)
       : null,
   });
+  logEvent("message", id);
+}
+
+export function deleteContact(id: string): void {
+  run("DELETE FROM agent_contacts WHERE id=? AND tenant_id=?", id, tenant());
+}
