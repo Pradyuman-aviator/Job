@@ -514,3 +514,16 @@ export async function peopleOnSite(
             label: clip(page.title || pathOf(page.url), 70),
             url: page.url,
           },
+        ],
+        score,
+      });
+    }
+  }
+  return {
+    people,
+    note: people.length
+      ? null
+      : pages.length
+        ? `${plural(pages.length, "page")} on ${site} read. No useful name was found.`
+        : `The team page and blog on ${site} could not be read.`,
+  };
