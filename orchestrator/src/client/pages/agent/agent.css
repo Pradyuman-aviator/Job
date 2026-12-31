@@ -142,3 +142,13 @@
   justify-content: space-between;
   margin-bottom: 1.8rem;
 }
+.ja-head p {
+  margin-top: 0.35rem;
+  color: var(--soft);
+}
+.ja-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  gap: 2.4rem;
+  align-items: start;
+}
