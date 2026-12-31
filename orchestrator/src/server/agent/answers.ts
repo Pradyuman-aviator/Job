@@ -426,3 +426,10 @@ export function readFacts(answers = listAnswers()): Facts {
     noc: value("noc"),
     bond: value("bond"),
   };
+}
+
+const UNIT_WORDS: Partial<Record<IntentDefinition["unit"], string>> = {
+  inr_per_month: "rupees a month",
+  inr_per_year: "rupees a year",
+  days: "days",
+};
