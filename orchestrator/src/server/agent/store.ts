@@ -17,3 +17,16 @@ CREATE TABLE IF NOT EXISTS agent_sources (
   added_via TEXT NOT NULL, added_at TEXT NOT NULL,
   UNIQUE (tenant_id, kind, token)
 );
+CREATE TABLE IF NOT EXISTS agent_openings (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, key TEXT NOT NULL,
+  source_id TEXT, source_kind TEXT NOT NULL, source_label TEXT NOT NULL,
+  employer TEXT NOT NULL, requisition_id TEXT, title TEXT NOT NULL,
+  location TEXT NOT NULL, url TEXT NOT NULL, apply_url TEXT NOT NULL,
+  description TEXT NOT NULL, posted_at TEXT, first_seen_at TEXT NOT NULL,
+  changed_at TEXT, verified_at TEXT, closed_at TEXT, deadline_at TEXT,
+  state TEXT NOT NULL, missed INTEGER NOT NULL DEFAULT 0,
+  route TEXT NOT NULL, material TEXT NOT NULL, decision TEXT,
+  decided_at TEXT, later_until TEXT, change_note TEXT,
+  first_shown_on TEXT, repost_of TEXT, questions TEXT, updated_token TEXT,
+  UNIQUE (tenant_id, key)
+);
