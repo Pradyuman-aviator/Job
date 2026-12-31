@@ -160,3 +160,10 @@
   display: grid;
   gap: 1.1rem;
 }
+.ja-stack > *,
+.ja-side > * {
+  min-width: 0;
+}
+.ja section + section {
+  margin-top: 2.4rem;
+}
