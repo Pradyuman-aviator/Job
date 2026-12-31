@@ -355,3 +355,23 @@ const status: ScanStatus = {
   found: 0,
   failed: 0,
 };
+export const scanStatus = (): ScanStatus =>
+  status.startedAt
+    ? { ...status }
+    : { ...status, ...readKv("last_scan", {}), running: false };
+
+export async function scanAll(): Promise<void> {
+  if (status.running) return;
+  const sources = all(
+    "SELECT * FROM agent_sources WHERE tenant_id=? AND state='watching' ORDER BY COALESCE(last_attempt_at,'')",
+    tenant(),
+  ) as unknown as SourceRow[];
+  Object.assign(status, {
+    running: true,
+    startedAt: nowIso(),
+    finishedAt: null,
+    done: 0,
+    total: sources.length,
+    found: 0,
+    failed: 0,
+  });
