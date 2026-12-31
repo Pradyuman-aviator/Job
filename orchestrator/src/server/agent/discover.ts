@@ -114,3 +114,10 @@ export async function discoverEmployers(
             raws,
             detail && ((raw) => detail(board.token, raw.jobId)),
           );
+        run(
+          "UPDATE agent_sources SET health='ok', last_attempt_at=?, last_success_at=?, last_count=? WHERE id=?",
+          nowIso(),
+          nowIso(),
+          raws.length,
+          id,
+        );
