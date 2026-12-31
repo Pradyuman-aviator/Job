@@ -14,7 +14,7 @@ import { answerQuestion } from "./ask";
 import { addLink, listYcIndia } from "./discover";
 import { evaluateAll } from "./evaluate";
 import { matchQuestions } from "./matching";
-import { chat, openToolbox, type Toolbox } from "./qwen";
+import { chat, modelName, openToolbox, readerName, type Toolbox } from "./qwen";
 import {
   checkReading,
   isUnclear,
