@@ -16,14 +16,17 @@ import {
   Facts,
   GhostNote,
   Head,
+  HideCompany,
   Loading,
   plural,
   STATE,
+  useHide,
 } from "./parts";
 import { MessageBox, Referrers } from "./Referrals";
 
 type Detail = {
   evaluated: EvaluatedOpening;
+  hidden: boolean;
   description: string;
   contacts: Contact[];
   submission: Submission | null;
@@ -32,8 +35,15 @@ type Detail = {
 export function OpeningPage() {
   const { id = "" } = useParams();
   const query = useAgent<Detail>(`/openings/${id}`);
+  const show = useHide();
   if (!query.data) return <Loading query={query} />;
-  const { evaluated: item, description, contacts, submission } = query.data;
+  const {
+    hidden,
+    evaluated: item,
+    description,
+    contacts,
+    submission,
+  } = query.data;
   const { opening } = item;
   return (
     <>
@@ -49,6 +59,24 @@ export function OpeningPage() {
           <div className="ja-sheet">
             <Facts item={item} />
             <GhostNote item={item} />
+            {hidden ? (
+              <p className="ja-note">
+                You hid {opening.employer}.{" "}
+                {opening.decision === "pursue"
+                  ? "This job stays because you are pursuing it."
+                  : "Its jobs are left out of your lists."}{" "}
+                <button
+                  type="button"
+                  className="plain"
+                  disabled={show.isPending}
+                  onClick={() =>
+                    show.mutate({ employer: opening.employer, hidden: false })
+                  }
+                >
+                  Show it again
+                </button>
+              </p>
+            ) : null}
             <div className="ja-foot">
               <Decide item={item} />
               <a
@@ -59,6 +87,7 @@ export function OpeningPage() {
               >
                 Open the posting
               </a>
+              {hidden ? null : <HideCompany employer={opening.employer} />}
             </div>
           </div>
           <section>
