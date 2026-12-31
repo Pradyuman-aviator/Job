@@ -180,3 +180,10 @@ agentRouter.get(
       contacts: listContacts(found.employer),
       submission: getSubmission(found.id),
     });
+  }),
+);
+agentRouter.get(
+  "/openings/:id/packet",
+  asyncRoute(async (req, res) =>
+    ok(res, await buildPacket(opening(param(req)).id)),
+  ),
