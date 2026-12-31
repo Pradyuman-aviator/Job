@@ -130,8 +130,8 @@
   background: var(--hover);
 }
 .ja-nav li a[aria-current="page"] {
-  background: var(--ink);
-  color: #fff;
+  color: var(--on-colour);
+  font-weight: 700;
 }
 .ja-nav .tag {
   font-size: 0.85rem;
