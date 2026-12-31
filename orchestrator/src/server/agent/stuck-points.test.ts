@@ -43,3 +43,10 @@ const nothing: RawReading = {
   place_quote: "",
   india_allowed: "not_stated",
 };
+const POSTING =
+  "We welcome students of every engineering background. You should be finishing college in 2028. Zero experience is fine. This remote role is for people in Canada.";
+const post = {
+  title: "Backend Intern",
+  location: "Remote",
+  description: POSTING,
+};
