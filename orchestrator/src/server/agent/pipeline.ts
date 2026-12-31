@@ -147,7 +147,7 @@ async function searchEmployers(
     };
     try {
       const { answer, steps } = await answerQuestion(
-        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Call find_career_page with that website, then find_jobs with the careers address it returns. List each job with its exact link.`,
+        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Call find_career_page with that website, then find_jobs with the careers address it returns. Leave out the level filter, because many titles do not name a level. List each job with its exact link.`,
         toolbox,
         (current) => {
           const last = current.at(-1);
