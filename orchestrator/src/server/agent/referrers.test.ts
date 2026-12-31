@@ -74,3 +74,11 @@ const read: Read = async <T>(path: string) => {
   if (!(path in PAGES)) throw new Error("Not on GitHub");
   return PAGES[path] as T;
 };
+const site: Record<string, { text: string; links?: string[][] }> = {
+  "https://acme.example": {
+    text: "Home",
+    links: [["Our team", "https://acme.example/team"]],
+  },
+  "https://acme.example/team": {
+    text: "Asha Rao Talent Partner. Kiran Dev, CTO at Globex: we love Acme.",
+  },
