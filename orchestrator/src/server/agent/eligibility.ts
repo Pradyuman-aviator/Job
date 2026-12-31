@@ -160,13 +160,36 @@ function gradBatch(text: string, facts: Facts): EligibilityCheck {
   );
 }
 
+const STUDY =
+  /\b(?:degree|bachelor|master['’]?s|b\.? ?tech|m\.? ?tech|b\.e|b\.s|m\.s|bca|mca|diploma|ph\.?d|graduat\w*|undergrad\w*|qualification|education|disciplines?|branch(?:es)?|stream|field|pursuing|students?|studying|major(?:s|ing)? in)\b/i;
+const STUDY_SHORT = /\b(?:BE|BS|BSc|MS|MSc|ME)\b/;
+
+/** "Strong software engineering practices" is a skill. Only a sentence about study names a branch. */
+function findStudy(text: string, pattern: RegExp): Found | null {
+  let from = 0;
+  for (const part of text.split(/((?<=[a-z)]{3}[.!?])\s+|\n+)/)) {
+    const match = part.match(pattern);
+    if (
+      match?.index !== undefined &&
+      (STUDY.test(part) || STUDY_SHORT.test(part))
+    )
+      return {
+        text: match[0],
+        excerpt: excerptAt(text, from + match.index, match[0].length),
+        match,
+      };
+    from += part.length;
+  }
+  return null;
+}
+
 function degree(text: string, facts: Facts): EligibilityCheck {
   const label = "Degree and branch";
   const any = find(
     text,
     /\b(any (?:branch|discipline|stream|degree|engineering)|all branches|equivalent (?:practical |work )?experience|no degree|regardless of (?:degree|branch))\b[^.\n]{0,60}/i,
   );
-  const cs = find(
+  const cs = findStudy(
     text,
     /\b(?:computer science|computer engineering|software engineering|information technology|CSE?\/?IT|\bCSE\b)\b[^.\n]{0,140}/i,
   );
