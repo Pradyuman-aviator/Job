@@ -85,3 +85,14 @@ const greenhouse: Feed = {
           type: question.fields[0]?.type ?? "text",
         })) ?? null,
     };
+  },
+};
+
+type LeverJob = {
+  id: string;
+  text: string;
+  categories?: {
+    location?: string;
+    allLocations?: string[];
+    commitment?: string;
+  };
