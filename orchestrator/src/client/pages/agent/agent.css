@@ -474,3 +474,12 @@
   .ja-two {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ja-two.side-first .ja-side {
+    order: -1;
+  }
+}
+@media (max-width: 48rem) {
+  .ja {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
