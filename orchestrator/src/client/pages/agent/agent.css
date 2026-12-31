@@ -612,6 +612,7 @@
 }
 .ja-state:is(.excluded, .failed) {
   color: var(--hot);
+  background-image: var(--icon-cross);
 }
 .ja-plan {
   counter-reset: step;
