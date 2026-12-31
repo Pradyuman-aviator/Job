@@ -23,6 +23,14 @@ import { type Chat, chat, openToolbox, type Toolbox, wasSeen } from "./qwen";
 import { getOpening, toOpening } from "./scan";
 import { all, newId, nowIso, readKv, tenant, writeKv } from "./store";
 import { normalizeName } from "./text";
+import {
+  HIRES,
+  type Hit,
+  peopleQueries,
+  readLinkedInHit,
+  type WebSearch,
+  worksNow,
+} from "./web-people";
 
 const MOST = 5;
 const GITHUB = "https://api.github.com";
