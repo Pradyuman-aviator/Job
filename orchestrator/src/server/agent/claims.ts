@@ -65,3 +65,40 @@ export function checkClaims(
       { sentence, ok: false, reason, proofId },
     ];
 
+    const blocked = best(
+      proof.filter((item) => item.status === "blocked" && hasFigures(item)),
+    );
+    if (figures.length > 0) {
+      const match = best(confirmed.filter(hasFigures));
+      if (!match || match.score < 2) {
+        if (blocked && blocked.score >= 2)
+          return bad("You blocked this claim.", blocked.item.id);
+        return bad(`No confirmed proof contains ${figures.join(", ")}.`);
+      }
+      return [supported(sentence, match.item)];
+    }
+    const missing = skillsIn(sentence).filter((skill) => !proven.has(skill));
+    if (missing.length > 0)
+      return bad(`No confirmed proof for ${missing.join(", ")}.`);
+    const match = best(confirmed);
+    if (!match || match.score < 2)
+      return bad("No confirmed proof matches this sentence.");
+    return [supported(sentence, match.item)];
+  });
+}
+
+function supported(sentence: string, item: ProofItem): ClaimFinding {
+  return item.linkStatus === "broken"
+    ? {
+        sentence,
+        ok: true,
+        reason: "Supported, but its link is dead. Send it without the link.",
+        proofId: item.id,
+      }
+    : {
+        sentence,
+        ok: true,
+        reason: "Matches your confirmed proof.",
+        proofId: item.id,
+      };
+}
