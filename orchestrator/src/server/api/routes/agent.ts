@@ -97,3 +97,16 @@ const opening = (id: string) => {
   if (!found) throw notFound("This job is not on this laptop");
   return found;
 };
+const param = (req: Request, name = "id") => String(req.params[name]);
+
+agentRouter.get(
+  "/today",
+  asyncRoute(async (_req, res) => ok(res, buildToday())),
+);
+agentRouter.post(
+  "/review-minute",
+  asyncRoute(async (_req, res) => {
+    logEvent("review_minute", null);
+    ok(res, null);
+  }),
+);
