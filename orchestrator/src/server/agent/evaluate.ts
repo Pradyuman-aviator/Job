@@ -6,6 +6,7 @@ import type {
   EvaluatedOpening,
   Opening,
   ProofItem,
+  QwenParts,
   RoleFit,
   RuleChange,
 } from "@shared/agent-types";
