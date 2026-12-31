@@ -167,3 +167,18 @@ describe("oddly worded form questions", () => {
       [saved("phone", "9876543210")],
       matches,
     );
+    expect(row.note).toContain("Qwen matched this");
+  });
+});
+
+describe("the filled form", () => {
+  const field = (
+    label: string,
+    value: string,
+    required = false,
+  ): FormField => ({
+    label,
+    value,
+    required,
+    type: "text",
+  });
