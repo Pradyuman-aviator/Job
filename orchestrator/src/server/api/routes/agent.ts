@@ -238,6 +238,39 @@ agentRouter.get(
     ok(res, await buildPacket(opening(param(req)).id)),
   ),
 );
+agentRouter.get(
+  "/openings/:id/referrers",
+  asyncRoute(async (req, res) =>
+    ok(res, readReferrers(opening(param(req)).id)),
+  ),
+);
+agentRouter.post(
+  "/openings/:id/referrers",
+  asyncRoute(async (req, res) => {
+    const { id } = opening(param(req));
+    ok(res, await attempt(() => startReferrers(id)), 202);
+  }),
+);
+agentRouter.post(
+  "/openings/:id/referrers/messaged",
+  asyncRoute(async (req, res) => {
+    const { name } = parse(z.object({ name: text(200) }), req);
+    const { id } = opening(param(req));
+    await attempt(() => noteReferrerMessaged(id, name));
+    ok(res, null);
+  }),
+);
+agentRouter.put(
+  "/college",
+  asyncRoute(async (req, res) => {
+    const { college } = parse(
+      z.object({ college: z.string().trim().max(200) }),
+      req,
+    );
+    saveCollege(college);
+    ok(res, null);
+  }),
+);
 agentRouter.post(
   "/openings/:id/decision",
   asyncRoute(async (req, res) => {
