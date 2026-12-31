@@ -569,6 +569,13 @@ body:has(.ja) {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
+  .ja.ja-entry {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+  .ja-entry-form {
+    align-content: start;
+  }
   .ja h1 {
     font-size: 1.9rem;
   }
