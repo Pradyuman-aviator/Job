@@ -232,7 +232,10 @@
 }
 .ja-stack {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.5rem;
+}
+.ja-side .ja-stack {
+  gap: 0.8rem;
 }
 .ja-stack > *,
 .ja-side > * {
