@@ -124,3 +124,21 @@ export type ReadDetail = (raw: RawOpening) => Promise<{
   deadlineAt?: string | null;
 }>;
 
+/** Keeps India and remote openings. Others are counted, not stored. */
+export const isRelevant = (raw: RawOpening) =>
+  readPlace(raw.location) !== "elsewhere";
+
+export async function recordScan(
+  source: SourceRow,
+  raws: RawOpening[],
+  readDetail?: ReadDetail,
+): Promise<{ added: number; changed: number; closed: number }> {
+  const now = nowIso();
+  const kept = raws.filter(isRelevant);
+  const known = new Map(
+    all(
+      "SELECT * FROM agent_openings WHERE tenant_id=? AND source_id=?",
+      tenant(),
+      source.id,
+    ).map((row) => [String(row.key), row]),
+  );
