@@ -384,13 +384,13 @@ describe("JobDetailPanel", () => {
       name: /mark applied/i,
     });
 
-    expect(openListing).toHaveClass("bg-emerald-600");
-    expect(markApplied).not.toHaveClass("bg-emerald-600");
+    expect(openListing).toHaveClass("edge-yellow");
+    expect(markApplied).not.toHaveClass("edge-yellow");
 
     fireEvent.click(openListing);
 
-    expect(openListing).not.toHaveClass("bg-emerald-600");
-    expect(markApplied).toHaveClass("bg-emerald-600");
+    expect(openListing).not.toHaveClass("edge-yellow");
+    expect(markApplied).toHaveClass("edge-yellow");
   });
 
   it("downloads PDFs with language-aware German transliteration", async () => {
