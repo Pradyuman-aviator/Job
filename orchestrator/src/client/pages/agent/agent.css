@@ -515,7 +515,7 @@
 .ja-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 1rem;
   align-items: end;
 }
 .ja-row > label {
