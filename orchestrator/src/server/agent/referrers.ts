@@ -330,3 +330,20 @@ const ROLES: Array<[number, RegExp]> = [
 const roleScore = (role: string) =>
   ROLES.find(([, words]) => words.test(role))?.[0] ?? 1;
 
+/** The role must stand beside the name, and not belong to another company. */
+export function roleBeside(
+  text: string,
+  name: string,
+  role: string,
+  employer: string,
+  others: string[] = [],
+): string | null {
+  const plain = text.replace(/[*_#[\]()]/g, " ").replace(/\s+/g, " ");
+  const at = plain.toLowerCase().indexOf(name.toLowerCase());
+  if (at < 0) return null;
+  let near = plain.slice(at, at + name.length + 220);
+  // What follows the next person's name is about that person.
+  for (const other of others) {
+    const next = other === name ? -1 : near.indexOf(other, name.length);
+    if (next > 0) near = near.slice(0, next);
+  }
