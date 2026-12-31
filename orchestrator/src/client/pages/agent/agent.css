@@ -60,3 +60,10 @@
   color: inherit;
   text-underline-offset: 0.2em;
 }
+.ja :focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
+}
+.ja .soft {
+  color: var(--soft);
+}
