@@ -339,7 +339,7 @@
 }
 .ja-why {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.4rem;
 }
 .ja-why li {
   padding-left: 1.15rem;
