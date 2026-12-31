@@ -139,3 +139,11 @@ const saved = (intent: string, value: string): SavedAnswer => ({
   expiresAt: null,
   stale: false,
 });
+
+describe("oddly worded form questions", () => {
+  it("refuses matches that cannot be right", () => {
+    expect(isSafeMatch("Emergency contact phone", "phone")).toBe(false);
+    expect(isSafeMatch("Yearly pay you want", "expected_stipend")).toBe(false);
+    expect(isSafeMatch("Why do you want this job?", "heard_from")).toBe(false);
+    expect(isSafeMatch("Best number to reach you", "phone")).toBe(true);
+  });
