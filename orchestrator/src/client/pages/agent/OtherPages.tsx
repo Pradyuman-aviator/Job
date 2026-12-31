@@ -619,3 +619,10 @@ const HEALTH: Record<AgentSource["health"], string> = {
   failed: "Could not check",
   suspicious: "Suddenly empty",
 };
+
+export function SourcesPage() {
+  const query = useAgent<AgentSource[]>("/sources");
+  const add = useAct(
+    (url: string) => send<{ added: number }>("POST", "/sources", { url }),
+    (result) => `Now watching. ${plural(result.added, "opening")} found.`,
+  );
