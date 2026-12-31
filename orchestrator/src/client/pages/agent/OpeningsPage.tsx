@@ -84,6 +84,170 @@ function AddJob() {
   );
 }
 
+const STEP: Record<string, string> = {
+  search_web: "Searched the web",
+  find_career_page: "Looked for the careers page",
+  find_jobs: "Listed jobs",
+  extract_job: "Read a job",
+  check_job_status: "Checked if a job is open",
+  scrape: "Read a page",
+};
+/** The address or words a step used, without the JSON around them. */
+function stepTarget(input: string): string {
+  try {
+    const found = Object.values(JSON.parse(input) as object).find(
+      (value) => typeof value === "string",
+    );
+    return found ? `: ${String(found).slice(0, 90)}` : "";
+  } catch {
+    return "";
+  }
+}
+
+function AskQwen() {
+  const navigate = useNavigate();
+  const query = useAgent<QwenRun | null>("/ask");
+  const { data: run, refetch } = query;
+  const working = run?.state === "working";
+  useEffect(() => {
+    if (!working) return;
+    const timer = window.setInterval(() => void refetch(), 1_500);
+    return () => window.clearInterval(timer);
+  }, [working, refetch]);
+  const ask = useAct((question: string) =>
+    send<QwenRun>("POST", "/ask", { question }),
+  );
+  const add = useAct((job: QwenJob) =>
+    send<AddResult>("POST", "/openings", {
+      url: job.url,
+      title: job.title,
+      ...(job.employer ? { employer: job.employer } : {}),
+      ...(job.location ? { location: job.location } : {}),
+    }),
+  );
+  return (
+    <details open={Boolean(run)}>
+      <summary>Ask Qwen to look</summary>
+      <form
+        className="ja-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const question = String(
+            new FormData(event.currentTarget).get("question"),
+          ).trim();
+          if (question) ask.mutate(question);
+        }}
+      >
+        <label>
+          What should it find?
+          <textarea
+            name="question"
+            required
+            maxLength={1000}
+            rows={2}
+            placeholder="Software internships at Postman in India"
+          />
+        </label>
+        <p className="small soft">
+          Qwen runs on this laptop and opens public pages only when it needs
+          them. Leave out private details.
+        </p>
+        <div>
+          <button type="submit" className="main" disabled={working}>
+            {working ? "Qwen is working" : "Ask"}
+          </button>
+        </div>
+      </form>
+      {run ? (
+        <div className="ja-stack" aria-live="polite">
+          <h3>{run.question}</h3>
+          {run.steps.length > 0 ? (
+            <ol className="small soft">
+              {run.steps.map((step) => (
+                <li key={`${step.tool} ${step.input}`}>
+                  {STEP[step.tool] ?? step.tool}
+                  {stepTarget(step.input)}
+                  {step.ok || working ? "" : ". This did not work"}
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {run.error ? <p className="hot">{run.error}</p> : null}
+          {run.answer ? (
+            <>
+              {run.steps.some((step) => step.ok) ? null : (
+                <p className="ja-note">
+                  {run.web
+                    ? "Qwen did not open any page for this."
+                    : "The web crawler is not installed, so Qwen could not open any page."}{" "}
+                  Check it yourself.
+                </p>
+              )}
+              <p>{run.answer.answer}</p>
+              <ul className="ja-list">
+                {run.answer.jobs.map((job) => (
+                  <li key={job.url} className="ja-item">
+                    <div>
+                      <h3>
+                        <a href={job.url} target="_blank" rel="noreferrer">
+                          {job.title}
+                        </a>
+                      </h3>
+                      <p className="small">
+                        {job.employer || "Employer not stated"},{" "}
+                        {job.location || "place not stated"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={add.isPending}
+                      onClick={() =>
+                        add.mutate(job, {
+                          onSuccess: (result) => {
+                            if (result.id) navigate(`/openings/${result.id}`);
+                            else
+                              toast.message(
+                                "This page needs its details pasted. Use “Add a job from a link”.",
+                              );
+                          },
+                        })
+                      }
+                    >
+                      Add
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {run.answer.links.length > 0 ? (
+                <p className="small">
+                  Read from:{" "}
+                  {run.answer.links.map((link) => (
+                    <a
+                      key={link}
+                      href={link}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ marginRight: "0.75rem" }}
+                    >
+                      {new URL(link).hostname}
+                    </a>
+                  ))}
+                </p>
+              ) : null}
+              {run.answer.dropped ? (
+                <p className="small soft">
+                  {plural(run.answer.dropped, "item")} left out because no page
+                  showed it.
+                </p>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </details>
+  );
+}
+
 export function OpeningsPage() {
   const [params, setParams] = useSearchParams();
   const view = params.get("view") ?? "possible";
