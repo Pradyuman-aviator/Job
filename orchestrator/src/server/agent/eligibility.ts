@@ -477,3 +477,19 @@ function location(
       {
         excerpt: post.location,
       },
+    );
+  if (REMOTE.test(post.location))
+    return check("location", label, "satisfied", "Remote in India.", {
+      excerpt: post.location,
+    });
+  if (facts.cities.length === 0 && facts.relocate === null)
+    return check(
+      "location",
+      label,
+      "missing",
+      `On site or hybrid in ${post.location}. Your cities are not confirmed.`,
+      {
+        excerpt: post.location,
+        resolveBy: "you",
+        needsAnswer: "cities",
+      },
