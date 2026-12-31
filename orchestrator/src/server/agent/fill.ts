@@ -124,6 +124,11 @@ export async function fillPage(
       report.filled.push(info.label);
     }
   }
+  if (choices > 0)
+    report.left.push({
+      label: "Tick boxes and choices",
+      reason: "Yours to choose",
+    });
   return report;
 }
 
