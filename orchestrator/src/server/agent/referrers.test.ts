@@ -98,3 +98,16 @@ const toolbox: Toolbox = {
             links: (page.links ?? []).map(([text, url]) => ({ text, url })),
           }),
         }
+      : { ok: false, text: "" };
+  },
+};
+const ask: Chat = async () => ({
+  role: "assistant",
+  content: JSON.stringify({
+    people: [
+      { name: "Asha Rao", role: "Talent Partner" },
+      { name: "Kiran Dev", role: "CTO" },
+      { name: "Invented Person", role: "Recruiter" },
+    ],
+  }),
+});
