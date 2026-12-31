@@ -85,3 +85,17 @@ describe.sequential("Job Agent", () => {
     const back = (await list()).find(
       (item) => item.opening.requisitionId === "B-100002",
     );
+    expect(back?.opening).toMatchObject({
+      state: "open",
+      changeNote: "Opened again after closing",
+    });
+  });
+
+  it("never reads a failed or suddenly empty board as closed jobs", async () => {
+    const native = globalThis.fetch;
+    const reply = (make: () => Response) => {
+      globalThis.fetch = ((input: string | URL, init?: RequestInit) =>
+        String(input).includes("api.lever.co")
+          ? Promise.resolve(make())
+          : native(input, init)) as typeof fetch;
+    };
