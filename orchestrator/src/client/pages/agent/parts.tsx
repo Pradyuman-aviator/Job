@@ -185,18 +185,7 @@ export function Shell({
           </button>
         </div>
         {/* Choosing a page closes the phone menu. */}
-        <ul>
-          {LINKS.map(([to, label]) => (
-            <li key={to}>
-              <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
-                {label}
-                {count[to] ? (
-                  <span className="tag num">{count[to]}</span>
-                ) : null}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        <ul>{LINKS.map(row)}</ul>
         <ul className="rest">
           <li>
             <Link to="/design-resume">Resume studio</Link>
