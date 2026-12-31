@@ -230,3 +230,83 @@ export type ManualResult =
       location: string;
     };
 
+export async function addLink(input: ManualInput): Promise<ManualResult> {
+  const address = readJobAddress(input.url);
+  const known = get(
+    "SELECT opening_id id FROM agent_aliases WHERE tenant_id=? AND url=? UNION SELECT id FROM agent_openings WHERE tenant_id=? AND (key=? OR url=?)",
+    tenant(),
+    address.url,
+    tenant(),
+    address.key,
+    address.url,
+  );
+  if (known) return { status: "known", id: String(known.id) };
+
+  let read: Omit<
+    Partial<NonNullable<ReturnType<typeof readJobPosting>>>,
+    never
+  > = {};
+  let reason = "This page does not share its job details with apps.";
+  let applyUrl = address.url;
+  let kind: SourceKind = "manual";
+  try {
+    if (address.board && address.jobId) {
+      const feed = feedFor(address.board.kind);
+      const raw = (await feed.list(address.board.token)).find(
+        (item) => item.jobId === address.jobId,
+      );
+      if (raw) {
+        kind = address.board.kind;
+        applyUrl = raw.applyUrl;
+        read = {
+          ...raw,
+          employer: raw.employer ?? prettify(address.board.token),
+          description:
+            raw.description ??
+            (await feed.detail?.(address.board.token, address.jobId))
+              ?.description ??
+            "",
+          requisitionId: raw.jobId,
+        };
+      } else reason = "The employer's board no longer lists this job.";
+    } else {
+      const response = await publicFetch(address.url);
+      if (response.ok) read = readJobPosting(await response.text()) ?? {};
+      else reason = `The page answered with ${response.status}.`;
+    }
+  } catch (error) {
+    reason = error instanceof Error ? error.message : reason;
+  }
+  const title = input.title || read.title || "";
+  const employer = input.employer || read.employer || "";
+  const location = input.location || read.location || "";
+  const description = input.description || read.description || "";
+  if (!title || !employer || !description)
+    return { status: "needs_text", reason, title, employer, location };
+
+  const id = newId();
+  const deadlineAt = read.deadlineAt ?? null;
+  insert("agent_openings", {
+    id,
+    tenant_id: tenant(),
+    key: address.key,
+    source_id: null,
+    source_kind: kind,
+    source_label: "Added by you",
+    employer,
+    requisition_id: read.requisitionId ?? address.jobId,
+    title,
+    location,
+    url: address.url,
+    apply_url: applyUrl,
+    description,
+    posted_at: read.postedAt ?? null,
+    first_seen_at: nowIso(),
+    verified_at: read.description ? nowIso() : null,
+    deadline_at: deadlineAt,
+    state: read.description ? "open" : "unconfirmed",
+    route: "manual",
+    material: materialOf({ title, location, description, deadlineAt }),
+  });
+  return { status: "added", id };
+}
