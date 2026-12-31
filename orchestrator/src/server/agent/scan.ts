@@ -119,6 +119,11 @@ function describeChange(
   return parts.join(". ");
 }
 
+/** Feeds that carry many employers keep their own name. */
+const MANY_EMPLOYERS: SourceKind[] = ["jobicy", "freehire"];
+/** Jobs asked about one by one in a single scan. */
+const ASK_LIMIT = 150;
+
 export type ReadDetail = (raw: RawOpening) => Promise<{
   description: string;
   questions: FormQuestion[] | null;
@@ -133,6 +138,7 @@ export async function recordScan(
   source: SourceRow,
   raws: RawOpening[],
   readDetail?: ReadDetail,
+  stillOpen?: (jobId: string) => Promise<boolean>,
 ): Promise<{ added: number; changed: number; closed: number }> {
   const now = nowIso();
   const kept = raws.filter(isRelevant);
@@ -164,6 +170,37 @@ export async function recordScan(
     }
   });
 
+  // Leaving a windowed list proves nothing, so ask about those jobs directly.
+  const listed = new Set(kept.map(keyOf));
+  const asked = new Map<string, boolean>();
+  if (stillOpen)
+    await eachLimited(
+      [...known]
+        .filter(([key, row]) => !listed.has(key) && row.state !== "closed")
+        .sort(([, a], [, b]) =>
+          String(a.verified_at).localeCompare(String(b.verified_at)),
+        )
+        .slice(0, ASK_LIMIT),
+      3,
+      async ([key, row]) => {
+        try {
+          asked.set(key, await stillOpen(String(row.requisition_id)));
+        } catch {
+          // Could not check, so nothing is changed.
+        }
+      },
+    );
+
+  // An employer's own board is the better copy of the same job.
+  const onBoards = new Set(
+    source.kind === "freehire"
+      ? all(
+          "SELECT employer,title FROM agent_openings WHERE tenant_id=? AND source_kind<>'freehire' AND state<>'closed'",
+          tenant(),
+        ).map((row) => titleKey(String(row.employer), String(row.title)))
+      : [],
+  );
+
   let added = 0;
   let changed = 0;
   let closed = 0;
@@ -180,6 +217,8 @@ export async function recordScan(
           tenant(),
           key,
         );
+      if (!old && onBoards.has(titleKey(raw.employer ?? "", raw.title)))
+        continue;
       const detail = full.get(key);
       const description =
         raw.description ??
@@ -256,6 +295,19 @@ export async function recordScan(
     }
     for (const [key, row] of known) {
       if (seen.has(key) || row.state === "closed") continue;
+      if (stillOpen) {
+        const open = asked.get(key);
+        if (open === undefined) continue;
+        if (!open) closed += 1;
+        patch(
+          "agent_openings",
+          String(row.id),
+          open
+            ? { missed: 0, state: "open", verified_at: now }
+            : { state: "closed", closed_at: now },
+        );
+        continue;
+      }
       const missed = Number(row.missed) + 1;
       if (missed >= 2) closed += 1;
       patch("agent_openings", String(row.id), {
@@ -327,6 +379,7 @@ export async function scanSource(source: SourceRow): Promise<number> {
       source,
       raws,
       detail && ((raw) => detail(source.token, raw.jobId)),
+      feed.stillOpen,
     );
     const name = raws.find((raw) => raw.employer)?.employer;
     patch("agent_sources", source.id, {
@@ -335,7 +388,7 @@ export async function scanSource(source: SourceRow): Promise<number> {
       health: "ok",
       last_error: null,
       last_count: raws.length,
-      ...(name && source.kind !== "jobicy" ? { label: name } : {}),
+      ...(name && !MANY_EMPLOYERS.includes(source.kind) ? { label: name } : {}),
     });
     return result.added;
   } catch (error) {
