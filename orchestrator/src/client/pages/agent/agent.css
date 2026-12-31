@@ -467,7 +467,7 @@
   background: var(--hover);
 }
 .ja .ja-drop.over {
-  border-style: solid;
+  border-image-source: var(--edge-card);
 }
 .ja .ja-drop:focus-within {
   outline: 3px solid var(--hot);
