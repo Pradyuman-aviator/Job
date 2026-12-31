@@ -37,6 +37,8 @@ async function cleanupAuthSessions(trigger: "startup" | "interval") {
 }
 
 async function startServer() {
+  // JobOps reports usage by default. This app is private, so it does not.
+  process.env.JOBOPS_DISABLE_ANALYTICS ??= "1";
   await applyStoredEnvOverrides();
   try {
     await initializeExtractorRegistry();
