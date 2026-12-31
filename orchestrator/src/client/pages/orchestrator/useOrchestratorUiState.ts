@@ -22,8 +22,6 @@ export function useOrchestratorUiState({
       ? window.matchMedia("(min-width: 1024px)").matches
       : false,
   );
-  const hasKeyboard = useKeyboardAvailability();
-  const demoInfo = useDemoInfo();
 
   useEffect(() => {
     if (!selectedJobId) {
