@@ -287,18 +287,22 @@ export type ReadQuestion = {
   context: string;
   consent: boolean;
   personal: boolean;
+  /** Matched by Qwen, not by a fixed pattern. */
+  guessed?: boolean;
 };
 
 export function readQuestion(
   label: string,
   employer: string,
   location: string,
+  matches: Record<string, string> = {},
 ): ReadQuestion {
-  const text = label.replace(/\*/g, "").trim();
+  const text = label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim();
   if (PRIVATE.test(text))
     return { intent: null, context: "", consent: false, personal: true };
-  const intent =
-    PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  const sure = PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  const learned = INTENT.has(matches[text]) ? matches[text] : null;
+  const intent = sure ?? (CONSENT.test(text) ? null : learned);
   if (!intent && CONSENT.test(text))
     return { intent: null, context: "", consent: true, personal: false };
   let context = "";
@@ -312,7 +316,13 @@ export function readQuestion(
       .trim();
   } else if (["expected_ctc", "expected_stipend"].includes(intent ?? ""))
     context = employer;
-  return { intent, context, consent: false, personal: false };
+  return {
+    intent,
+    context,
+    consent: false,
+    personal: false,
+    guessed: !sure && Boolean(intent),
+  };
 }
 
 export function listAnswers(): SavedAnswer[] {
@@ -439,9 +449,10 @@ export function buildSheet(
   employer: string,
   location: string,
   answers: SavedAnswer[],
+  matches: Record<string, string> = {},
 ): SheetRow[] {
   return questions.map((question) => {
-    const read = readQuestion(question.label, employer, location);
+    const read = readQuestion(question.label, employer, location, matches);
     const base = {
       question: question.label,
       required: question.required,
@@ -499,9 +510,11 @@ export function buildSheet(
       ...base,
       status: "ready",
       value: saved.value,
-      note: INTENT.get(read.intent)?.sensitive
-        ? `Check before sending${unit ? `. In ${unit}` : ""}.`
-        : `Approved ${saved.approvedAt.slice(0, 10)}${unit ? `. In ${unit}` : ""}.`,
+      note: read.guessed
+        ? `Qwen matched this to “${INTENT.get(read.intent)?.label}” Check it.`
+        : INTENT.get(read.intent)?.sensitive
+          ? `Check before sending${unit ? `. In ${unit}` : ""}.`
+          : `Approved ${saved.approvedAt.slice(0, 10)}${unit ? `. In ${unit}` : ""}.`,
     };
   });
 }
