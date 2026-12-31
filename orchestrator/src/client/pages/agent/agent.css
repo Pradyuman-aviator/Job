@@ -284,7 +284,13 @@
 .ja-title h2 {
   font-size: 1.55rem;
 }
-.ja-block {
+.ja-title p {
+  color: var(--soft);
+  font-weight: 550;
+}
+/* The employer's first letter on a crayon patch, so jobs are easy to tell apart. */
+.ja-mark {
+  flex: none;
   display: grid;
   grid-template-columns: 1.15fr 1.75fr 1fr 0.8fr 0.8fr 1fr;
   border-block: 1px solid var(--rule);
