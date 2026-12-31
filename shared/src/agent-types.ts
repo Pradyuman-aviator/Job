@@ -170,3 +170,14 @@ export type SavedAnswer = {
   expiresAt: string | null;
   stale: boolean;
 };
+
+export type PendingQuestion = {
+  intent: string;
+  context: string;
+  label: string;
+  help: string;
+  unit: AnswerUnit;
+  wordings: string[];
+  affects: Array<{ id: string; title: string; employer: string }>;
+  staleValue: string | null;
+};
