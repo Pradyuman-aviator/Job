@@ -98,3 +98,19 @@ export function InboxPage() {
     (input: { id: string; body: Record<string, unknown> }) =>
       send("PATCH", `/inbox/${input.id}`, input.body),
   );
+  const add = useAct(
+    (body: Record<string, string>) => send("POST", "/inbox", body),
+    "Email added",
+  );
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { subject, body, receivedAt } = read(event);
+    add.mutate(
+      {
+        subject,
+        body,
+        ...(receivedAt
+          ? { receivedAt: new Date(receivedAt).toISOString() }
+          : {}),
+      },
