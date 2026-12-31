@@ -55,6 +55,7 @@ export type Context = {
   proofStamp: string;
   now: number;
   people: Map<string, number>;
+  hidden: Set<string>;
   readings: Map<string, { material: string; at: string; reading: Reading }>;
 };
 
