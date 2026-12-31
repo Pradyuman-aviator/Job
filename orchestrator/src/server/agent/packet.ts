@@ -16,7 +16,7 @@ import { listMatches, matchQuestions } from "./matching";
 import { listKnown } from "./people";
 import { listedSkills, listProof } from "./proof";
 import { getOpening, getSource } from "./scan";
-import { patch } from "./store";
+import { patch, readKv } from "./store";
 
 const USUAL: FormQuestion[] = [
   "First name",
@@ -217,6 +217,7 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       findings: checkClaims(text, proof, listed, jobWords(opening)),
       to: contact?.name ?? null,
     },
+    letter: readKv<Packet["letter"]>(`letter:${id}`, null),
     interview: interviewQuestions(evidence, lead),
   };
 }
