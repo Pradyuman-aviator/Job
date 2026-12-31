@@ -74,3 +74,64 @@ export function evaluate(
         context.proof,
         context.listed,
       ),
+    };
+    if (cache.size > 20_000) cache.clear();
+    cache.set(key, known);
+  }
+  const { checks, fit } = known;
+  const verdict = verdictOf(checks);
+  const connections = context.people.get(normalizeName(opening.employer)) ?? 0;
+  const why: string[] = [];
+  let priority = fit.score * 100;
+
+  const matched = fit.skills.filter((item) => item.proofIds.length > 0);
+  if (matched.length > 0)
+    why.push(
+      `You have proof for ${matched
+        .slice(0, 4)
+        .map((item) => item.skill)
+        .join(", ")}`,
+    );
+  if (fit.domains.length > 0)
+    why.push(`Close to your work in ${fit.domains[0].toLowerCase()}`);
+  const early = readLevel(opening.title) === "early";
+  if (early) {
+    priority += 12;
+    why.push(
+      /intern/i.test(opening.title)
+        ? "It is an internship"
+        : "Early-career title",
+    );
+  }
+  const posted = Date.parse(opening.postedAt ?? opening.firstSeenAt);
+  const age = Math.max(0, Math.floor((context.now - posted) / DAY));
+  if (opening.postedAt && age <= 7)
+    why.push(age <= 1 ? "Posted in the last day" : `Posted ${age} days ago`);
+  priority +=
+    age <= 3
+      ? 12
+      : age <= 7
+        ? 8
+        : age <= 21
+          ? 3
+          : age > 90
+            ? -12
+            : age > 45
+              ? -6
+              : 0;
+  if (opening.deadlineAt) {
+    const left = Math.ceil(
+      (Date.parse(opening.deadlineAt) - context.now) / DAY,
+    );
+    if (left >= 0 && left <= 5) {
+      priority += 10;
+      why.push(left <= 1 ? "Closes within a day" : `Closes in ${left} days`);
+    }
+  }
+  if (connections > 0) {
+    priority += 10;
+    why.push(
+      connections === 1
+        ? "You know 1 person there"
+        : `You know ${connections} people there`,
+    );
