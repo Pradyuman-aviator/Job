@@ -17,3 +17,12 @@ export function weekStart(at = new Date()): string {
 export type Goals = CoachState["goals"];
 const GOALS: Goals = { applications: 5, messages: 3, practice: 2 };
 
+export const saveWeekPlan = (
+  plan: NonNullable<CoachState["plan"]>,
+  goals: Goals,
+) => writeKv("week_plan", { week: weekStart(), plan, goals });
+
+const middle = (values: number[]) =>
+  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+const inr = (value: number) => `₹${Math.round(value).toLocaleString("en-IN")}`;
+
