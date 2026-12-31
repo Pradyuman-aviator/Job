@@ -566,6 +566,9 @@
   position: absolute;
   inset: 0;
 }
+.ja-end {
+  text-align: right;
+}
 .ja-actions {
   display: flex;
   flex-wrap: wrap;
