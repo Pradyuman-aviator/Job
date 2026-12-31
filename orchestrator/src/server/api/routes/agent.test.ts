@@ -262,3 +262,15 @@ describe.sequential("Job Agent", () => {
       kind: "assessment",
       openingId: null,
     });
+    expect(today.urgent[0].candidates).toHaveLength(2);
+    const due =
+      Date.parse(today.urgent[0].dueAt ?? "") - Date.parse(mail.receivedAt);
+    expect(due).toBe(3 * 3_600_000);
+  });
+
+  it("builds a packet from confirmed proof only", async () => {
+    await scan.recordScan(source, [raw("P-1")]);
+    const id = (await list())[0].opening.id;
+    await call("POST", "/proof/import", {
+      text: "Projects\nKarma tool\n- Built a Python test tool that runs on Kubernetes clusters\nSkills\nPython, Docker",
+    });
