@@ -92,6 +92,11 @@ export function checkReading(raw: RawReading, posting: string): Reading {
     new RegExp(`20\\d\\d\\s?[/–-]\\s?${year % 100}(?!\\d)`).test(quote);
   const years = raw.years_minimum;
   const { batch_quote, degree_quote, years_quote, place_quote } = raw;
+  // One year alone means that year, unless the words leave an end open.
+  const from =
+    raw.batch_from ?? (EARLIER.test(batch_quote) ? null : raw.batch_to);
+  const to = raw.batch_to ?? (LATER.test(batch_quote) ? null : raw.batch_from);
+  const named = [from, to].filter((year) => year !== null);
   return {
     batch:
       from !== null &&
