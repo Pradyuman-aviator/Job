@@ -1,0 +1,59 @@
+/** Keeps openings fresh while the laptop is on, and catches up after sleep. */
+import { logger } from "@infra/logger";
+import { sanitizeUnknown } from "@infra/sanitize";
+import { discoverEmployers, prettify } from "./discover";
+import { pullFromJobOps } from "./inbox";
+import { addSource, scanAll, scanStatus } from "./scan";
+import employers from "./seed-employers.json";
+import { readKv, writeKv } from "./store";
+
+const HOUR = 3_600_000;
+const SCAN_EVERY = 6 * HOUR;
+const DISCOVER_EVERY = 72 * HOUR;
+
+export function seedEmployers(): void {
+  if (readKv("seeded", false)) return;
+  for (const [kind, token] of employers)
+    addSource(
+      kind as "greenhouse" | "lever" | "ashby",
+      token,
+      prettify(token),
+      "seed",
+    );
+  addSource("jobicy", "apac", "Jobicy, remote APAC", "Jobicy");
+  writeKv("seeded", true);
+}
+
+let busy = false;
+export async function runScan(withDiscovery: boolean): Promise<void> {
+  if (busy) return;
+  busy = true;
+  try {
+    seedEmployers();
+    await scanAll();
+    pullFromJobOps();
+    if (withDiscovery) await discoverEmployers();
+  } catch (error) {
+    logger.error("Job Agent scan failed", { error: sanitizeUnknown(error) });
+  } finally {
+    busy = false;
+  }
+}
+
+const olderThan = (at: string | null, limit: number) =>
+  !at || Date.now() - Date.parse(at) > limit;
+
+export function startAgentScheduler(): void {
+  const tick = () => {
+    // Compares clock times, so hours asleep count as time passed.
+    if (olderThan(scanStatus().finishedAt, SCAN_EVERY))
+      void runScan(
+        olderThan(
+          readKv<string | null>("last_discovery", null),
+          DISCOVER_EVERY,
+        ),
+      );
+  };
+  setTimeout(tick, 4_000).unref();
+  setInterval(tick, 10 * 60_000).unref();
+}
