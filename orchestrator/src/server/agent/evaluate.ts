@@ -6,6 +6,7 @@ import type {
   EvaluatedOpening,
   Opening,
   ProofItem,
+  QwenParts,
   RoleFit,
   RuleChange,
 } from "@shared/agent-types";
@@ -18,8 +19,9 @@ import {
 } from "./eligibility";
 import { scoreFit, titleKey } from "./fit";
 import { listedSkills, listProof } from "./proof";
+import { applyReading, type Reading } from "./reading";
 import { toOpening } from "./scan";
-import { all, get, getRules, tenant } from "./store";
+import { all, get, getRules, readKv, tenant } from "./store";
 import { normalizeName } from "./text";
 
 const DAY = 86_400_000;
@@ -33,6 +35,7 @@ export type Context = {
   stamp: string;
   now: number;
   people: Map<string, number>;
+  readings: Map<string, { material: string; at: string; reading: Reading }>;
 };
 
 export function readContext(rules = getRules()): Context {
@@ -55,7 +58,30 @@ export function readContext(rules = getRules()): Context {
       ]),
     )
     .digest("hex");
-  return { facts, rules, proof, listed, stamp, now: Date.now(), people };
+  const readings: Context["readings"] = new Map();
+  const useReadings =
+    readKv<Partial<QwenParts>>("qwen_parts", {}).read !== false;
+  for (const row of useReadings
+    ? all(
+        "SELECT opening_id, material, at, reading FROM agent_readings WHERE tenant_id=?",
+        tenant(),
+      )
+    : [])
+    readings.set(String(row.opening_id), {
+      material: String(row.material),
+      at: String(row.at),
+      reading: JSON.parse(String(row.reading)) as Reading,
+    });
+  return {
+    facts,
+    rules,
+    proof,
+    listed,
+    stamp,
+    now: Date.now(),
+    people,
+    readings,
+  };
 }
 
 export function evaluate(
@@ -63,11 +89,19 @@ export function evaluate(
   material: string,
   context: Context,
 ): Omit<EvaluatedOpening, "siblings"> {
-  const key = `${opening.id}|${material}|${context.stamp}`;
+  // An edited posting makes the old reading worthless.
+  const read = context.readings.get(opening.id);
+  const reading = read?.material === material ? read : undefined;
+  const key = `${opening.id}|${material}|${context.stamp}|${reading?.at}`;
   let known = cache.get(key);
   if (!known) {
     known = {
-      checks: checkEligibility(opening, context.facts, context.rules),
+      checks: applyReading(
+        checkEligibility(opening, context.facts, context.rules),
+        reading?.reading,
+        context.facts,
+        context.rules.maxYears,
+      ),
       fit: scoreFit(
         opening.title,
         opening.description,

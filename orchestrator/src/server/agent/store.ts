@@ -36,6 +36,11 @@ CREATE TABLE IF NOT EXISTS agent_aliases (
   tenant_id TEXT NOT NULL, url TEXT NOT NULL, opening_id TEXT NOT NULL,
   PRIMARY KEY (tenant_id, url)
 );
+CREATE TABLE IF NOT EXISTS agent_readings (
+  tenant_id TEXT NOT NULL, opening_id TEXT NOT NULL, material TEXT NOT NULL,
+  at TEXT NOT NULL, reading TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, opening_id)
+);
 CREATE TABLE IF NOT EXISTS agent_answers (
   tenant_id TEXT NOT NULL, intent TEXT NOT NULL,
   context TEXT NOT NULL DEFAULT '', value TEXT NOT NULL, unit TEXT NOT NULL,
