@@ -78,3 +78,11 @@ describe("reading a LinkedIn result", () => {
     );
     expect(JSON.stringify(person)).not.toMatch(/asha@|98765/);
   });
+});
+
+it("asks only about the employer and the job", () => {
+  const queries = peopleQueries("Acme", "Backend Intern (2027)");
+  expect(queries).toHaveLength(4);
+  for (const query of queries) expect(query).toMatch(/Acme/);
+  expect(queries[1]).toContain("Backend India");
+});
