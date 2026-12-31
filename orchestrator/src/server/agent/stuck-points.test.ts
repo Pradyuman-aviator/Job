@@ -97,3 +97,12 @@ describe("postings the rules could not settle", () => {
         years: null,
         place: { quote: "people in Canada", india: false },
       },
+      facts,
+      1,
+    );
+    const by = (key: string) => after.find((item) => item.key === key);
+    expect(by("degree")?.state).toBe("satisfied");
+    expect(by("location")?.state).toBe("conflict");
+    expect(by("gradBatch")?.state).toBe("conflict");
+    expect(verdictOf(after)).toBe("check");
+  });
