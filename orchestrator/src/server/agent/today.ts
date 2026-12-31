@@ -148,3 +148,15 @@ export function buildToday(context: Context = readContext()): TodayBrief {
     context.rules.dailyLimit,
     hasProof,
   );
+  inTransaction(() => {
+    for (const item of fresh) {
+      patch("agent_openings", item.opening.id, { first_shown_on: day });
+      item.opening.firstShownOn = day;
+    }
+  });
+  const returned = possible.filter(
+    (item) =>
+      item.opening.decision === "later" &&
+      item.opening.laterUntil &&
+      item.opening.laterUntil <= day,
+  );
