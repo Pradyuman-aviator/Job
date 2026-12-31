@@ -308,7 +308,7 @@ function renderProjectEntry(entry: LatexResumeEntry, metaSize: string): string {
     : "";
   const bullets = renderBullets(entry.bullets);
   return [
-    `#grid(columns: (1fr, auto), column-gutter: 1em, [*${title}*${subtitle}], [${date}])`,
+    `#block(sticky: true, grid(columns: (1fr, auto), column-gutter: 1em, [*${title}*${subtitle}], [${date}]))`,
     bullets,
   ]
     .filter(Boolean)
