@@ -112,7 +112,47 @@ export function TodayPage() {
           </>
         ) : null}
       </Head>
-      <div className="ja-two side-first">
+      <div className="ja-two ja-today">
+        {brief.urgent.length + brief.plan.length > 0 ? (
+          <aside className="ja-side">
+            {brief.urgent.length > 0 ? (
+              <section className="ja-note hot-note">
+                <h2>Dated email</h2>
+                <ul className="ja-stack">
+                  {brief.urgent.slice(0, 4).map((mail) => (
+                    <li key={mail.id}>
+                      <Link to="/inbox">{mail.subject}</Link>
+                      {mail.dueAt ? (
+                        <span className="hot"> {until(mail.dueAt)}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {brief.plan.length > 0 ? (
+              <section>
+                <h2>
+                  Your {brief.plan.reduce((sum, step) => sum + step.minutes, 0)}{" "}
+                  minutes
+                </h2>
+                <ol className="ja-plan">
+                  {brief.plan.map((step) => (
+                    <li key={step.title}>
+                      {step.link.startsWith("/#") ? (
+                        <a href={step.link.slice(1)}>{step.title}</a>
+                      ) : (
+                        <Link to={step.link}>{step.title}</Link>
+                      )}
+                      <span className="soft num">{step.minutes} min</span>
+                      <small>{step.detail}</small>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+          </aside>
+        ) : null}
         <div className="ja-stack" id="queue">
           <Setup brief={brief} />
           {brief.setup.proof === 0 && brief.queue.length > 0 ? (
