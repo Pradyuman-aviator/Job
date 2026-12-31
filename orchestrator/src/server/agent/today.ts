@@ -120,6 +120,7 @@ export function pendingQuestions(
           question.label,
           item.opening.employer,
           item.opening.location,
+          matches,
         );
         if (read.intent) add(read.intent, read.context, question.label, item);
       }
