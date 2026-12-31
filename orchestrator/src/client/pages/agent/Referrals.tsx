@@ -215,3 +215,10 @@ export function Referrers({ id }: { id: string }) {
       <College key={data.college} saved={data.college} />
     </section>
   );
+}
+
+function College({ saved }: { saved: string }) {
+  const save = useAct(
+    (college: string) => send("PUT", "/college", { college }),
+    "College saved",
+  );
