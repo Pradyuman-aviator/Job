@@ -277,3 +277,13 @@
   background: var(--ink);
   color: #fff;
 }
+.ja button.main:hover,
+.ja .btn.main:hover {
+  background: #24505f;
+}
+.ja button.plain {
+  border-color: transparent;
+  padding-inline: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
