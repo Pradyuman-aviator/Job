@@ -433,3 +433,17 @@ const UNIT_WORDS: Partial<Record<IntentDefinition["unit"], string>> = {
   inr_per_year: "rupees a year",
   days: "days",
 };
+
+export function buildSheet(
+  questions: FormQuestion[],
+  employer: string,
+  location: string,
+  answers: SavedAnswer[],
+): SheetRow[] {
+  return questions.map((question) => {
+    const read = readQuestion(question.label, employer, location);
+    const base = {
+      question: question.label,
+      required: question.required,
+      intent: read.intent,
+    };
