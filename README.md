@@ -45,7 +45,7 @@ The app works without these. With them, it also reads unclear postings, searches
 1. Install [Ollama](https://ollama.com), then run `ollama pull qwen3.5:4b`. It needs about 6 GB of graphics memory.
 2. Get [WebCrawler](https://github.com/Pradyuman-aviator/WebCrawler) and run `npm install && npm run build` in it. Put it beside this folder as `WebCrawler`, or set `WEB_CRAWLER_DIR` to its place.
 
-Each of the four parts has its own switch in the app. `AGENT_MODEL` names a different Ollama model.
+Each of the four parts has its own switch in the app. `AGENT_MODEL` names a different Ollama model, and `AGENT_READING_MODEL` one for reading postings only. If a model named `jobpilot-4b` is installed, it reads the postings and Qwen does the rest.
 
 ## What it never does
 
