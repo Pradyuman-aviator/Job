@@ -279,7 +279,9 @@ describe("the filled form", () => {
     expect(result).toEqual({
       fields: 4,
       qwen: true,
-      issues: [{ label: "Why us?", problem: "Names Globex, not Acme" }],
+      issues: [
+        { label: "Why us?", problem: "Seems written for another company" },
+      ],
     });
   });
 
