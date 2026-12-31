@@ -39,3 +39,10 @@ describe("reading a LinkedIn result", () => {
     });
     expect(person?.why).toContain("check the profile");
   });
+
+  it("puts people who hire above others", () => {
+    const score = (role: string) =>
+      readLinkedInHit(hit(`Asha Rao - ${role} at Acme`), "Acme")?.score ?? 0;
+    expect(score("Recruiter")).toBeGreaterThan(score("Engineer"));
+  });
+
