@@ -105,8 +105,6 @@ export function checkReading(raw: RawReading, posting: string): Reading {
       ) &&
       (from ?? 0) <= (to ?? 9999) &&
       quoted(batch_quote) &&
-      says(batch_quote, from) &&
-      says(batch_quote, to) &&
       /graduat|batch|class of|pass|degree|stud/i.test(batch_quote)
         ? { quote: batch_quote, from, to }
         : null,
