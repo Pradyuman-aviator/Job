@@ -156,3 +156,13 @@ describe("eligibility", () => {
     expect(read("Minimum GPA 3.5/4.0")?.state).toBe("conflict");
     expect(read("60% throughout")).toMatchObject({ state: "missing", needsAnswer: "percentage" });
   });
+});
+
+describe("role fit", () => {
+  it("sorts titles into families", () => {
+    expect(readFamily("Software Engineer Intern").family).toBe("core");
+    expect(readFamily("Developer Advocate").family).toBe("adjacent");
+    expect(readFamily("Associate - Motor Insurance").family).toBe("off");
+    expect(readFamily("Engineering Recruiter").family).toBe("off");
+    expect(readFamily("Sales Development Representative").family).toBe("off");
+  });
