@@ -32,3 +32,28 @@ const numbers = (text: string) =>
     )
     .filter((value) => !/^20[1-3]\d$/.test(value));
 
+const CLAIM =
+  /\b(I|my|we)\b[^.]{0,80}\b(built|made|wrote|authored|led|managed|reduced|improved|increased|cut|optimi[sz]ed|shipped|designed|created|implemented|developed|fixed|added|merged|deployed|launched|won|ranked|achieved|contributed|scaled|trained|know|experienced?|expert|proficient|worked)\b/i;
+
+export function checkClaims(
+  draft: string,
+  proof: ProofItem[],
+  listed: string[],
+): ClaimFinding[] {
+  const confirmed = proof.filter((item) => item.status === "confirmed");
+  const proven = new Set([
+    ...listed,
+    ...confirmed.flatMap((item) => item.skills),
+  ]);
+  return sentences(draft).flatMap((sentence): ClaimFinding[] => {
+    const figures = numbers(sentence);
+    const isClaim = CLAIM.test(sentence);
+    if (!isClaim && figures.length === 0) return [];
+    const mine = words(sentence);
+    const overlap = (item: ProofItem) =>
+      [...words(`${item.group} ${item.text}`)].filter((word) => mine.has(word))
+        .length;
+    const hasFigures = (item: ProofItem) => {
+      const known = numbers(`${item.group} ${item.text}`);
+      return figures.every((figure) => known.includes(figure));
+    };
