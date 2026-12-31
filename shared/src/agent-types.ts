@@ -118,3 +118,23 @@ export type Opening = {
   repostOf: string | null;
   questions: FormQuestion[] | null;
 };
+
+export type FormQuestion = { label: string; required: boolean; type: string };
+
+export type EvaluatedOpening = {
+  opening: Omit<Opening, "description">;
+  checks: EligibilityCheck[];
+  verdict: Verdict;
+  fit: RoleFit;
+  priority: number;
+  why: string[];
+  blockers: string[];
+  nextAction: string;
+  minutes: number;
+  connections: number;
+  siblings: Array<{
+    id: string;
+    location: string;
+    requisitionId: string | null;
+  }>;
+};
