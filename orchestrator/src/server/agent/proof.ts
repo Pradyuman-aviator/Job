@@ -205,3 +205,11 @@ export function importResume(text: string, origin: string) {
       item.group,
       item.text,
     );
+    if (known) continue;
+    position += 1;
+    saveNew(item, origin, position);
+    added += 1;
+  }
+  if (parsed.listed.length > 0) writeKv("listed_skills", parsed.listed);
+  return { added, listed: parsed.listed.length };
+}
