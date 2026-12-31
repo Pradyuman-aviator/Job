@@ -156,3 +156,14 @@ export function applyReading(
       excerpt: quote,
       resolveBy: ok ? ("nobody" as const) : ("employer" as const),
     });
+    const { batch, degree, years, place } = reading;
+    if (item.key === "gradBatch" && batch) {
+      const said = [...new Set([batch.from, batch.to])].join(" to ");
+      if (!facts.gradMonth)
+        return {
+          ...item,
+          detail: `Qwen read: asks for ${said} graduates.`,
+          excerpt: batch.quote,
+          resolveBy: "you",
+          needsAnswer: "grad_month",
+        };
