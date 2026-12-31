@@ -256,28 +256,10 @@ export function SignInPage() {
                   </Button>
                 ))}
               </div>
-            ) : null}
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              {authMode === "signup" ? (
-                <div className="space-y-2">
-                  <label
-                    className="text-sm font-medium"
-                    htmlFor="auth-display-name"
-                  >
-                    Name
-                  </label>
-                  <Input
-                    id="auth-display-name"
-                    autoComplete="name"
-                    value={displayName}
-                    onChange={(event) =>
-                      setDisplayName(event.currentTarget.value)
-                    }
-                    placeholder="Your name"
-                    disabled={isBusy}
-                  />
-                </div>
-              ) : null}
+            </div>
+          ) : null}
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            {authMode === "signup" ? (
               <div className="space-y-2">
                 <label className="text-sm font-medium" htmlFor="auth-username">
                   Username
