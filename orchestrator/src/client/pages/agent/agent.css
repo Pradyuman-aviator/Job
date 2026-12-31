@@ -549,7 +549,16 @@
   position: relative;
 }
 .ja-item.opens:hover {
-  background: #eef4f1;
+  background-color: var(--hover);
+}
+.ja-item.opens:first-child {
+  border-radius: 0.8rem 0.8rem 0 0;
+}
+.ja-item.opens:last-child {
+  border-radius: 0 0 0.8rem 0.8rem;
+}
+.ja-item.opens:only-child {
+  border-radius: 0.8rem;
 }
 /* The whole row opens the job, not only the words of its title. */
 .ja-item.opens h3 a::after {
