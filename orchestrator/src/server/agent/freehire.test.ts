@@ -89,6 +89,7 @@ describe("a Freehire scan", () => {
   /** What the single-job address answers: open, closed, gone or an error. */
   let single: Record<string, FreehireJob | 404 | 500> = {};
   let calls: string[] = [];
+  let missing = 0;
 
   const scan = async () => {
     const id = addSource("freehire", "india-junior", "Freehire", "Freehire");
@@ -110,12 +111,15 @@ describe("a Freehire scan", () => {
     listed = [];
     single = {};
     calls = [];
+    missing = 0;
     vi.stubGlobal("fetch", async (input: string) => {
       const url = new URL(input);
       calls.push(url.pathname);
       if (url.pathname.endsWith("/search")) {
         const offset = Number(url.searchParams.get("offset"));
-        return Response.json({ data: listed.slice(offset, offset + 100) });
+        // The real service leaves a few jobs out of some pages.
+        const data = listed.slice(offset, offset + 100 - missing);
+        return Response.json({ data, meta: { total: listed.length } });
       }
       const found = single[url.pathname.split("/").pop() ?? ""];
       return typeof found === "object"
@@ -132,6 +136,18 @@ describe("a Freehire scan", () => {
     expect(await freehire.list("india-junior")).toHaveLength(130);
     expect(calls).toHaveLength(2);
     await expect(freehire.list("nothing")).rejects.toThrow();
+  });
+
+  it("goes on after a short page, and fails on an empty one", async () => {
+    listed = Array.from({ length: 230 }, (_, i) =>
+      job({ public_slug: `job-${i}`, company: `Company ${i}` }),
+    );
+    missing = 3;
+    expect(await freehire.list("india-junior")).toHaveLength(224);
+    missing = 100;
+    await expect(freehire.list("india-junior")).rejects.toThrow(
+      /before the end/,
+    );
   });
 
   it("closes a job only when Freehire says it is closed", async () => {
