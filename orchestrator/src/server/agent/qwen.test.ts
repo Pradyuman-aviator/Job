@@ -69,3 +69,10 @@ describe("Qwen and the web crawler", () => {
         ],
         links: ["https://made-up.example.com/x"],
       },
+      PAGE,
+    );
+    expect(checked.jobs).toEqual([{ ...job, employer: "" }]);
+    expect(checked.links).toEqual([]);
+    expect(checked.dropped).toBe(3);
+  });
+
