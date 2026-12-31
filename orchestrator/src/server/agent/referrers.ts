@@ -672,7 +672,14 @@ export function pickBest(people: Found[], most = MOST): Found[] {
       score: first.score + Math.min(second.score, 2),
     });
   }
-  return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, most);
+  // Colleagues give referrals and recruiters read them, so show both.
+  let hiring = 0;
+  const extra: Found[] = [];
+  const best: Found[] = [];
+  for (const person of [...byName.values()].sort((a, b) => b.score - a.score))
+    if (HIRES.test(person.about) && ++hiring > MOST_HIRING) extra.push(person);
+    else best.push(person);
+  return [...best, ...extra].slice(0, most);
 }
 
 /* The message and the links you open yourself */
