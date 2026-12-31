@@ -211,3 +211,10 @@ export function evaluateAll(
       })),
   }));
 }
+
+export function evaluateOne(id: string): EvaluatedOpening | null {
+  const row = get(
+    "SELECT employer FROM agent_openings WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
