@@ -188,3 +188,12 @@ export function listProof(): ProofItem[] {
     tenant(),
   ).map(toItem);
 }
+export const listedSkills = () => readKv<string[]>("listed_skills", []);
+
+export function importResume(text: string, origin: string) {
+  const parsed = parseResume(text);
+  let added = 0;
+  let position = Number(
+    get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
+      ?.n ?? 0,
+  );
