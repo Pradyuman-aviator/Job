@@ -3,6 +3,7 @@
  */
 
 import { Router } from "express";
+import { agentRouter } from "./routes/agent";
 import { appStatusRouter } from "./routes/app-status";
 import { authRouter } from "./routes/auth";
 import { authSsoRouter } from "./routes/auth-sso";
