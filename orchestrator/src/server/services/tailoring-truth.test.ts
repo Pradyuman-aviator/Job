@@ -132,3 +132,11 @@ describe("keepToResume", () => {
     ).toBe("Engineer who likes data.");
   });
 
+  it("does not count hidden entries as proof", () => {
+    const person: ResumeProfile = {
+      sections: {
+        experience: {
+          items: [
+            { ...job("Fabrikam", "Rust Developer", "Rust"), visible: false },
+          ],
+        },
