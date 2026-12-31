@@ -100,7 +100,7 @@ export async function openCrawler(
       const result = await client.callTool(
         { name, arguments: input },
         undefined,
-        { timeout: 90_000 },
+        { timeout: 130_000 },
       );
       const parts = result.content as Array<{ type: string; text?: string }>;
       return {
