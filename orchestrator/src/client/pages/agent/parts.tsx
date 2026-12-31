@@ -356,6 +356,41 @@ export function Decide({ item }: { item: EvaluatedOpening }) {
   );
 }
 
+/** Hides a company, or shows it again, and offers the way back. */
+export function useHide() {
+  const act = useAct(
+    (input: { employer: string; hidden: boolean }) =>
+      send("POST", "/hidden", input),
+    (_result, { employer, hidden }) => {
+      if (!hidden) return `${employer} is shown again`;
+      toast.success(`You will not see ${employer} again`, {
+        duration: 10_000,
+        action: {
+          label: "Undo",
+          onClick: () => act.mutate({ employer, hidden: false }),
+        },
+      });
+      return null;
+    },
+  );
+  return act;
+}
+
+export function HideCompany({ employer }: { employer: string }) {
+  const hide = useHide();
+  return (
+    <button
+      type="button"
+      className="plain"
+      aria-label={`Never show ${employer}`}
+      disabled={hide.isPending}
+      onClick={() => hide.mutate({ employer, hidden: true })}
+    >
+      Never show this company
+    </button>
+  );
+}
+
 /** A warning, not a verdict. The job stays in the list. */
 export function GhostNote({ item }: { item: EvaluatedOpening }) {
   if (!item.ghost) return null;
