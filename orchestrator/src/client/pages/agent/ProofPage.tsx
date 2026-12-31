@@ -40,7 +40,7 @@ function Import() {
         <summary>Paste the text instead</summary>
         <form className="ja-form" onSubmit={submit}>
           <label>
-            Or paste the text of your PDF
+            Text of your resume
             <textarea name="text" required />
           </label>
           <div>
