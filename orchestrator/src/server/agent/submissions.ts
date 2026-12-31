@@ -61,3 +61,10 @@ export function setSubmission(
           ? "Check with the employer's site or your email first. Confirm it was not received before trying again."
           : `This application is already ${from}.`,
       );
+    patch("agent_submissions", String(old.id), {
+      state,
+      at: nowIso(),
+      ...(input.receipt ? { receipt: input.receipt } : {}),
+      ...(input.note ? { note: input.note } : {}),
+      ...(input.snapshot ? { snapshot: input.snapshot } : {}),
+    });
