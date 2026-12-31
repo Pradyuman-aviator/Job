@@ -286,7 +286,7 @@ describe("finding people to ask", () => {
         found(`Person ${n}`, `p${n}`, n),
       ),
     ]);
-    expect(best).toHaveLength(5);
+    expect(best).toHaveLength(10);
     expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
       2,
     );
