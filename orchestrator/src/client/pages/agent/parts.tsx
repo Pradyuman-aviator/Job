@@ -154,3 +154,23 @@ export function Head({
       {action}
     </header>
   );
+}
+
+export function Loading({
+  query,
+}: {
+  query: { error: unknown; refetch: () => unknown };
+}) {
+  if (!query.error) return <p className="soft">Loading</p>;
+  return (
+    <div className="ja-note">
+      <p>
+        {query.error instanceof Error
+          ? query.error.message
+          : "This page could not load."}
+      </p>
+      <button type="button" onClick={() => void query.refetch()}>
+        Try again
+      </button>
+    </div>
+  );
