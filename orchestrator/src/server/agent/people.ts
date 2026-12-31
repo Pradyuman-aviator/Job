@@ -129,3 +129,13 @@ export function listContacts(employer?: string): Contact[] {
         "SELECT * FROM agent_contacts WHERE tenant_id=? ORDER BY follow_up_on IS NULL, follow_up_on, company, name LIMIT 500",
         tenant(),
       );
+  return rows.map(toContact);
+}
+
+/** One follow-up is suggested after a first message, then none. */
+export function markMessaged(id: string): void {
+  const row = get(
+    "SELECT * FROM agent_contacts WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
