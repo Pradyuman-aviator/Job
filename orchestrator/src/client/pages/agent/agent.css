@@ -593,7 +593,7 @@
   border-image-source: var(--edge-red);
 }
 .ja-state {
-  font: 600 0.95rem / 1.2 var(--head);
+  font-weight: 700;
   white-space: nowrap;
 }
 .ja-state.satisfied,
