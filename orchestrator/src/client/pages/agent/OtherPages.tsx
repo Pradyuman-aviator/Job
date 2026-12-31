@@ -611,3 +611,135 @@ export function CoachPage() {
   );
 }
 
+/* Sources and rules */
+
+const HEALTH: Record<AgentSource["health"], string> = {
+  never: "Not checked yet",
+  ok: "Working",
+  failed: "Could not check",
+  suspicious: "Suddenly empty",
+};
+
+export function SourcesPage() {
+  const query = useAgent<AgentSource[]>("/sources");
+  const add = useAct(
+    (url: string) => send<{ added: number }>("POST", "/sources", { url }),
+    (result) => `Now watching. ${plural(result.added, "opening")} found.`,
+  );
+  const discover = useAct(
+    () => send<{ checked: number; added: number }>("POST", "/sources/discover"),
+    (result) =>
+      `${plural(result.checked, "employer")} looked at, ${result.added} added`,
+  );
+  const scan = useAct(
+    (id: string) => send("POST", `/sources/${id}/scan`),
+    "Checked",
+  );
+  const state = useAct((input: { id: string; state: string }) =>
+    send("PATCH", `/sources/${input.id}`, { state: input.state }),
+  );
+  if (!query.data) return <Loading query={query} />;
+  const troubled = (source: AgentSource) =>
+    ["failed", "suspicious"].includes(source.health);
+  const list = [...query.data].sort(
+    (a, b) =>
+      Number(troubled(b)) - Number(troubled(a)) || b.openings - a.openings,
+  );
+  return (
+    <>
+      <Head
+        title="Sources and rules"
+        action={
+          <button
+            type="button"
+            disabled={discover.isPending}
+            onClick={() => discover.mutate()}
+          >
+            {discover.isPending
+              ? "Looking for employers"
+              : "Find new employers"}
+          </button>
+        }
+      >
+        {plural(query.data.length, "employer")} watched. A page that fails is
+        shown as failed, never as “no jobs”.
+      </Head>
+      <RulesForm />
+      <section>
+        <h2>Employers</h2>
+        <form
+          className="ja-row"
+          style={{ marginBottom: "1rem" }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            add.mutate(read(event).url, { onSuccess: () => form.reset() });
+          }}
+        >
+          <label>
+            Watch an employer
+            <input
+              name="url"
+              type="url"
+              required
+              placeholder="https://jobs.lever.co/company"
+            />
+          </label>
+          <button type="submit" disabled={add.isPending}>
+            Watch
+          </button>
+        </form>
+        <ul className="ja-list">
+          {list.map((source) => (
+            <li key={source.id} className="ja-item">
+              <div>
+                <h3>{source.label}</h3>
+                <p className="small">
+                  <span className={`ja-state ${source.health}`}>
+                    {source.state === "paused"
+                      ? "Paused"
+                      : HEALTH[source.health]}
+                  </span>
+                  {source.lastSuccessAt
+                    ? `. ${plural(source.openings, "opening")} in India or remote, of ${source.lastCount ?? 0} listed. Read ${ago(source.lastSuccessAt).toLowerCase()}`
+                    : ""}
+                </p>
+                {source.lastError ? (
+                  <p className="small hot">{source.lastError}</p>
+                ) : null}
+                {source.addedVia !== "seed" && source.addedVia !== "you" ? (
+                  <p className="small soft">Found through {source.addedVia}</p>
+                ) : null}
+              </div>
+              <div className="ja-actions">
+                {troubled(source) ? (
+                  <button
+                    type="button"
+                    disabled={scan.isPending}
+                    onClick={() => scan.mutate(source.id)}
+                  >
+                    Check again
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="plain"
+                  aria-label={`${source.state === "paused" ? "Resume" : "Pause"} ${source.label}`}
+                  onClick={() =>
+                    state.mutate({
+                      id: source.id,
+                      state: source.state === "paused" ? "watching" : "paused",
+                    })
+                  }
+                >
+                  {source.state === "paused" ? "Resume" : "Pause"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
