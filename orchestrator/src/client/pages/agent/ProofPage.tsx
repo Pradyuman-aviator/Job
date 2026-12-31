@@ -152,3 +152,19 @@ const LABEL = {
   confirmed: "Confirmed",
   blocked: "Blocked",
 };
+
+function Item({ item }: { item: ProofItem }) {
+  const [editing, setEditing] = useState(false);
+  const change = useAct((body: Record<string, unknown>) =>
+    send("PATCH", `/proof/${item.id}`, body),
+  );
+  const remove = useAct(() => send("DELETE", `/proof/${item.id}`), "Deleted");
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    change.mutate(
+      {
+        text: String(data.get("text")),
+        sourceUrl: String(data.get("url")).trim() || null,
+        status: "confirmed",
+      },
