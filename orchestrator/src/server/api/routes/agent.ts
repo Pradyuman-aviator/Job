@@ -299,3 +299,10 @@ agentRouter.get(
     ok(res, { items: listProof(), listed: listedSkills() }),
   ),
 );
+agentRouter.post(
+  "/proof/import",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({ text: text(200_000), name: z.string().max(200).optional() }),
+      req,
+    );
