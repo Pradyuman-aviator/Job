@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findTypst } from "./typst.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const app = join(root, "orchestrator");
@@ -118,6 +119,9 @@ run("Checking the database.", process.execPath, [
   "tsx",
   "src/server/db/migrate.ts",
 ]);
+
+const typst = await findTypst(root);
+if (typst) process.env.TYPST_BIN = typst;
 
 const log = join(process.env.DATA_DIR, "server.log");
 console.log("Starting.");
