@@ -184,9 +184,8 @@ export const App: React.FC = () => {
                   {/* Application routes */}
                   <Route path="/overview" element={<HomePage />} />
                   <Route
-                    key={from}
-                    path={from}
-                    element={<Navigate to={to} replace />}
+                    path="/oauth/gmail/callback"
+                    element={<GmailOauthCallbackPage />}
                   />
                 ))}
 
