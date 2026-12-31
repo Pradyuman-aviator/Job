@@ -366,3 +366,15 @@ export function readLevel(title: string): "early" | "senior" | "open" {
   return EARLY.test(title) ? "early" : "open";
 }
 
+function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
+  const out: EligibilityCheck[] = [];
+  const level = readLevel(post.title);
+  if (level === "senior")
+    out.push(
+      check(
+        "seniority",
+        "Level",
+        rules.allowSenior ? "preference" : "excluded",
+        "The title is a senior or lead role.",
+        { excerpt: post.title },
+      ),
