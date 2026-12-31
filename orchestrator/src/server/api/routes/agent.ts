@@ -69,3 +69,13 @@ agentRouter.use((_req, _res, next) =>
   next(getJobOpsAppConfig().appMode === "hosted" ? notFound() : undefined),
 );
 
+function parse<T>(
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  req: Request,
+): T {
+  const result = schema.safeParse(req.body ?? {});
+  if (!result.success)
+    throw badRequest(
+      result.error.issues[0]?.message ?? "Check the form",
+      result.error.issues,
+    );
