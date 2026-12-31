@@ -60,10 +60,10 @@ export type RawReading = {
 export const readingTask = (title: string, description: string) =>
   `Read this job posting and answer four questions about who may apply.
 Copy each quote word for word from the posting. Use an empty quote, null or "not_stated" when the posting does not say it.
-1. batch: which graduation years may apply?
-2. degree: is any branch allowed, or only computer science?
-3. years: what is the lowest number of years of work experience asked for? Freshers welcome means 0.
-4. place: may someone living in India do this job?
+1. batch: which graduation years may apply? For one year, give it twice. For "2028 or earlier" leave the start null. For "2027 or later" leave the end null. Start dates and internship dates are not graduation years.
+2. degree: "any_branch" when any degree, no degree, or engineering in general is accepted. "computer_science_only" when only computer science and close or related technical fields are. Otherwise "not_stated".
+3. years: what is the lowest number of years of work experience asked for? Freshers or new graduates welcome means 0. Ignore years that are only preferred.
+4. place: may someone living in India do this job? "yes" when it names India or work from anywhere, "no" when it asks for another country only.
 
 Title: ${title}
 Posting:
