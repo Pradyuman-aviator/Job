@@ -286,3 +286,11 @@ function cgpa(text: string, facts: Facts): EligibilityCheck | null {
         excerpt: hit.excerpt,
         resolveBy: "employer",
       },
+    );
+  return check(
+    "cgpa",
+    label,
+    facts.cgpa >= need ? "satisfied" : "excluded",
+    `Asks for ${need} out of ${scale}. You have ${facts.cgpa}.`,
+    { excerpt: hit.excerpt },
+  );
