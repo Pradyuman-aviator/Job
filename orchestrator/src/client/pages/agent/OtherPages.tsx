@@ -407,3 +407,12 @@ export function CoachPage() {
         </button>
       </>
     );
+  const coach = query.data;
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const { what, when, where, ifThen, ...goals } = read(event);
+    save.mutate({
+      plan: { what, when, where, ifThen },
+      goals: Object.fromEntries(
+        Object.entries(goals).map(([key, value]) => [key, Number(value)]),
+      ),
