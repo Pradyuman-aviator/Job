@@ -99,8 +99,12 @@ export function ProofPage() {
         <Empty art="stamp" title="Start with your resume" action={<Import />}>
           Each line becomes one piece of proof that you confirm, edit or block.
         </Empty>
-      ) : null}
-      <Import open={items.length === 0} />
+      ) : (
+        <details>
+          <summary>Add another resume</summary>
+          <Import />
+        </details>
+      )}
       {groups.map((group) => {
         const list = items.filter((item) => item.group === group);
         const open = list.filter((item) => item.status === "unconfirmed");
