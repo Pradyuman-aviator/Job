@@ -65,3 +65,16 @@ export const BAND: Record<FitBand, string> = {
   weak: "Little proof yet",
   unread: "Not enough text",
 };
+
+const LINKS: Array<[string, string]> = [
+  ["/", "Today"],
+  ["/openings", "Openings"],
+  ["/questions", "Questions"],
+  ["/applications", "Applications"],
+  ["/inbox", "Inbox"],
+  ["/proof", "Proof"],
+  ["/people", "People"],
+  ["/coach", "Coach"],
+  ["/sources", "Sources and rules"],
+];
+
