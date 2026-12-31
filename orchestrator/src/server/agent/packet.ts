@@ -50,3 +50,13 @@ async function readQuestions(
           questions: detail.questions,
           source: "Read from the employer's form",
         };
+      }
+    } catch {
+      // The usual questions below still help when the board is offline.
+    }
+  }
+  return {
+    questions: USUAL,
+    source:
+      "Usual questions. This employer's form could not be read in advance",
+  };
