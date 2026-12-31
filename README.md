@@ -24,7 +24,7 @@ After that, open **Today**. It holds at most ten jobs, and the same job is not s
 - Checks each job against your answers and quotes the sentence it used. If the posting does not say, the app says so.
 - Prepares an answer sheet, the proof to lead with and a message draft for jobs you choose to pursue.
 - Fills plain fields on Greenhouse, Lever and Ashby forms in a separate Chrome window.
-- For a job you choose to pursue, finds up to five people you do not know who may refer you. Each one comes with links to the public pages that tie them to the employer, and a message for you to edit and send.
+- For any company you type, or a job you choose to pursue, searches the web for up to ten people you do not know who may refer you. Each one comes with links to the public pages that tie them to the employer, and a message for you to edit and send.
 
 ## Finding people to ask
 
