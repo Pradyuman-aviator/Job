@@ -3,6 +3,7 @@ import { logger } from "@infra/logger";
 import { sanitizeUnknown } from "@infra/sanitize";
 import { discoverEmployers, prettify } from "./discover";
 import { pullFromJobOps } from "./inbox";
+import { runQwenWork } from "./pipeline";
 import { addSource, scanAll, scanStatus } from "./scan";
 import employers from "./seed-employers.json";
 import { readKv, writeKv } from "./store";
@@ -33,6 +34,8 @@ export async function runScan(withDiscovery: boolean): Promise<void> {
     await scanAll();
     pullFromJobOps();
     if (withDiscovery) await discoverEmployers();
+    // Runs on its own: the list is ready without waiting for a model.
+    void runQwenWork();
   } catch (error) {
     logger.error("Job Agent scan failed", { error: sanitizeUnknown(error) });
   } finally {
