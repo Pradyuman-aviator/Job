@@ -26,3 +26,14 @@ const middle = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 const inr = (value: number) => `₹${Math.round(value).toLocaleString("en-IN")}`;
 
+export function payRanges(
+  posts: Array<Pick<Posting, "description">>,
+): CoachState["pay"] {
+  const pay = posts.map((post) => readPay(post.description));
+  const row = (
+    label: string,
+    ranges: Array<{ low: number; high: number } | null>,
+  ) => {
+    const found = ranges.filter(
+      (range): range is { low: number; high: number } => range !== null,
+    );
