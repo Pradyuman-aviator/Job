@@ -39,6 +39,8 @@ export function checkClaims(
   draft: string,
   proof: ProofItem[],
   listed: string[],
+  /** Words that name the job, such as its title and ID, are not claims. */
+  jobWords: string[] = [],
 ): ClaimFinding[] {
   const confirmed = proof.filter((item) => item.status === "confirmed");
   const proven = new Set([
