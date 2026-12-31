@@ -253,3 +253,63 @@ agentRouter.post(
           found.employer,
           found.location,
         ),
+      ),
+    );
+  }),
+);
+agentRouter.get(
+  "/submissions",
+  asyncRoute(async (_req, res) => ok(res, listSubmissions())),
+);
+
+agentRouter.get(
+  "/questions",
+  asyncRoute(async (_req, res) =>
+    ok(res, {
+      pending: pendingQuestions(evaluateAll()),
+      answers: listAnswers(),
+      intents: INTENTS,
+    }),
+  ),
+);
+const answerKey = {
+  intent: text(60),
+  context: z.string().trim().max(200).default(""),
+};
+agentRouter.put(
+  "/answers",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ ...answerKey, value: text(500) }), req);
+    await attempt(() => saveAnswer(input.intent, input.context, input.value));
+    ok(res, null);
+  }),
+);
+agentRouter.delete(
+  "/answers",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object(answerKey), req);
+    deleteAnswer(input.intent, input.context);
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/proof",
+  asyncRoute(async (_req, res) =>
+    ok(res, { items: listProof(), listed: listedSkills() }),
+  ),
+);
+agentRouter.post(
+  "/proof/import",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({ text: text(200_000), name: z.string().max(200).optional() }),
+      req,
+    );
+    ok(res, importResume(input.text, input.name || "Pasted resume"));
+  }),
+);
+agentRouter.post(
+  "/proof/check-links",
+  asyncRoute(async (_req, res) => ok(res, await checkLinks())),
+);
