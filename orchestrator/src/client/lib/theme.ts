@@ -17,3 +17,11 @@ export function setTheme(theme: Theme) {
   } catch {
     // Private windows may refuse storage. The choice then lasts for this visit.
   }
+  for (const tell of listeners) tell();
+}
+
+export const useTheme = () =>
+  useSyncExternalStore((tell) => {
+    listeners.add(tell);
+    return () => listeners.delete(tell);
+  }, currentTheme);
