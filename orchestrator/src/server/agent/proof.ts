@@ -188,3 +188,68 @@ export function listProof(): ProofItem[] {
     tenant(),
   ).map(toItem);
 }
+export const listedSkills = () => readKv<string[]>("listed_skills", []);
+
+export function importResume(text: string, origin: string) {
+  const parsed = parseResume(text);
+  let added = 0;
+  let position = Number(
+    get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
+      ?.n ?? 0,
+  );
+  for (const item of parsed.items) {
+    if (item.text.length < 12) continue;
+    const known = get(
+      "SELECT id FROM agent_proof WHERE tenant_id=? AND grp=? AND text=?",
+      tenant(),
+      item.group,
+      item.text,
+    );
+    if (known) continue;
+    position += 1;
+    saveNew(item, origin, position);
+    added += 1;
+  }
+  if (parsed.listed.length > 0) writeKv("listed_skills", parsed.listed);
+  return { added, listed: parsed.listed.length };
+}
+
+function saveNew(item: ParsedProof, origin: string, position: number): string {
+  const id = newId();
+  const all = `${item.group}\n${item.text}`;
+  insert("agent_proof", {
+    id,
+    tenant_id: tenant(),
+    grp: item.group,
+    text: item.text,
+    source_url: item.url,
+    link_status: "unchecked",
+    link_checked_at: null,
+    status: "unconfirmed",
+    skills: JSON.stringify(skillsIn(all)),
+    domains: JSON.stringify(domainsIn(all)),
+    origin,
+    position,
+  });
+  return id;
+}
+
+export function addProof(group: string, text: string, url: string | null) {
+  const position =
+    Number(
+      get("SELECT MAX(position) n FROM agent_proof WHERE tenant_id=?", tenant())
+        ?.n ?? 0,
+    ) + 1;
+  return saveNew({ group, text, url }, "Added by you", position);
+}
+
+export function updateProof(
+  id: string,
+  change: { status?: ProofStatus; text?: string; sourceUrl?: string | null },
+): void {
+  const row: Row = {};
+  if (change.status) row.status = change.status;
+  if (change.sourceUrl !== undefined) {
+    row.source_url = change.sourceUrl;
+    row.link_status = "unchecked";
+  }
