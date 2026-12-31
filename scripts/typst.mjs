@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { getArchive } from "./get.mjs";
 
 const VERSION = "0.14.2";
 const FILES = {
