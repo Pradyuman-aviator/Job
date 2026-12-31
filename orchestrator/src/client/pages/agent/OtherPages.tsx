@@ -746,6 +746,83 @@ export function SourcesPage() {
   );
 }
 
+const PARTS: Array<[keyof QwenParts, string]> = [
+  ["search", "Look for jobs on company sites that have no job feed"],
+  ["read", "Read postings the rules could not settle"],
+  ["match", "Match oddly worded form questions to your saved answers"],
+  ["check", "Check a filled form before you submit it"],
+];
+const LOOKED = { found: "Jobs found", none: "No match", failed: "Not read" };
+
+function QwenPanel() {
+  const query = useAgent<{ parts: QwenParts; work: QwenWork; model: string }>(
+    "/qwen",
+    5_000,
+  );
+  const save = useAct(
+    (parts: QwenParts) => send("PUT", "/qwen", parts),
+    "Saved",
+  );
+  const start = useAct(() => send("POST", "/qwen/run"), "Qwen has started");
+  if (!query.data) return <Loading query={query} />;
+  const { parts, work, model } = query.data;
+  return (
+    <section id="qwen">
+      <h2>Where Qwen helps</h2>
+      <p className="soft">
+        The app reads feeds, applies clear rules and types your answers by
+        itself. Qwen ({model}) runs on this laptop and gets only what the rules
+        cannot settle. It never hides a job and never submits.
+      </p>
+      <div className="ja-form">
+        {PARTS.map(([key, label]) => (
+          <label key={key} className="check">
+            <input
+              type="checkbox"
+              checked={parts[key]}
+              disabled={save.isPending}
+              onChange={(event) =>
+                save.mutate({ ...parts, [key]: event.target.checked })
+              }
+            />
+            {label}
+          </label>
+        ))}
+        <div className="ja-actions">
+          <button
+            type="button"
+            disabled={work.running || start.isPending}
+            onClick={() => start.mutate()}
+          >
+            {work.running ? "Qwen is working" : "Run Qwen now"}
+          </button>
+        </div>
+        <p className="small soft" aria-live="polite">
+          {work.running
+            ? (work.now ?? "Starting")
+            : work.finishedAt
+              ? `Last run ${ago(work.finishedAt).toLowerCase()}. ${plural(work.read, "posting")} read, ${work.settled} with something the rules missed. ${plural(work.matched, "form question")} matched.`
+              : "Has not run yet. It runs after each check for new jobs."}
+        </p>
+        {work.error ? <p className="small hot">{work.error}</p> : null}
+        {work.employers.length > 0 ? (
+          <details>
+            <summary>Company sites Qwen looked at</summary>
+            <ul className="small">
+              {work.employers.map((item) => (
+                <li key={item.name}>
+                  <strong>{item.name}</strong>: {LOOKED[item.result]}.{" "}
+                  {item.detail}. {ago(item.at)}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 function RulesForm() {
   const query = useAgent<AgentRules>("/rules");
   const [draft, setDraft] = useState<Partial<AgentRules>>({});
