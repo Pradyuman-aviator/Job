@@ -81,3 +81,15 @@ export async function readOne(id: string): Promise<boolean> {
     ],
     format: READING_SCHEMA,
   });
+  const reading = checkReading(
+    JSON.parse(reply.content) as RawReading,
+    `${opening.title}\n${opening.location}\n${opening.description}`,
+  );
+  run(
+    `INSERT INTO agent_readings SELECT tenant_id, id, material, ?, ? FROM agent_openings WHERE tenant_id=? AND id=?
+     ON CONFLICT (tenant_id,opening_id) DO UPDATE SET material=excluded.material, at=excluded.at, reading=excluded.reading`,
+    nowIso(),
+    JSON.stringify(reading),
+    tenant(),
+    id,
+  );
