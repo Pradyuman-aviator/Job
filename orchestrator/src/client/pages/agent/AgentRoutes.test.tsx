@@ -42,10 +42,12 @@ const show = (screenPath: string, browserPath: string) =>
     <AppModeContext.Provider
       value={{ appMode: "self_hosted", isPending: false } as never}
     >
-      <MemoryRouter initialEntries={[browserPath]}>
-        <Address />
-        <AgentRoutes location={at(screenPath)} />
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[browserPath]}>
+          <Address />
+          <AgentRoutes location={at(screenPath)} />
+        </MemoryRouter>
+      </QueryClientProvider>
     </AppModeContext.Provider>,
   );
 
