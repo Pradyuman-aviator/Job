@@ -269,8 +269,12 @@
   border-radius: 0.85rem;
 }
 .ja-sheet {
-  background: var(--sheet);
-  border: 1.5px solid var(--rule);
+  padding: 1.35rem 1.5rem 1.4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+.ja-side > section:not(.ja-note) {
+  padding: 1.1rem 1.25rem 1.2rem;
 }
 .ja-title {
   padding: 1rem 1.15rem 0.9rem;
