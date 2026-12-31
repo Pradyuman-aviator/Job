@@ -229,3 +229,11 @@ export function TitleBlock({ item }: { item: EvaluatedOpening }) {
       ))}
     </dl>
   );
+}
+
+const DECISIONS = [
+  ["pursue", "Pursue"],
+  ["later", "Later"],
+  ["skip", "Skip"],
+] as const;
+
