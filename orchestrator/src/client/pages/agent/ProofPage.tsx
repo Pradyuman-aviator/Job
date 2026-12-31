@@ -1,5 +1,5 @@
 import type { ProofItem } from "@shared/agent-types";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { send, useAct, useAgent } from "./api";
 import { Empty, Head, Loading, plural } from "./parts";
 
