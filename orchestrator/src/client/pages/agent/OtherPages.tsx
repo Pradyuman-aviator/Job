@@ -392,3 +392,18 @@ export function CoachPage() {
   const toggle = useAct((coachOn: boolean) =>
     send("PUT", "/rules", { coachOn }),
   );
+  if (!query.data || !rules.data)
+    return <Loading query={query.data ? rules : query} />;
+  if (!rules.data.coachOn)
+    return (
+      <>
+        <Head title="Coach">The Coach is off. Nothing else depends on it.</Head>
+        <button
+          type="button"
+          className="main"
+          onClick={() => toggle.mutate(true)}
+        >
+          Turn on the Coach
+        </button>
+      </>
+    );
