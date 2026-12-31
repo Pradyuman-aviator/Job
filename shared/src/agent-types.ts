@@ -366,3 +366,34 @@ export type QwenRun = {
   /** False when the crawler was not there and Qwen worked without the web. */
   web: boolean;
 };
+
+export type FormCheck = {
+  /** Fields with something in them. */
+  fields: number;
+  issues: Array<{ label: string; problem: string }>;
+  /** False when only the fixed rules looked at the form. */
+  qwen: boolean;
+};
+/** The four places the local model may help. */
+export type QwenParts = {
+  search: boolean;
+  read: boolean;
+  match: boolean;
+  check: boolean;
+};
+export type QwenWork = {
+  running: boolean;
+  /** What it is doing now, in words. */
+  now: string | null;
+  finishedAt: string | null;
+  error: string | null;
+  read: number;
+  settled: number;
+  matched: number;
+  employers: Array<{
+    name: string;
+    at: string;
+    result: "found" | "none" | "failed";
+    detail: string;
+  }>;
+};
