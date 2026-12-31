@@ -278,6 +278,7 @@ export function OpeningsPage() {
     total: number;
     items: EvaluatedOpening[];
     unstated: number;
+    hidden: number;
   }>(
     `/openings?${new URLSearchParams({
       view,
