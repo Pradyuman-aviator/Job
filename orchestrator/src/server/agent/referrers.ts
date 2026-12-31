@@ -723,6 +723,8 @@ type Target = Job & {
   words: string[];
 };
 const keyOf = (id: string) => `referrers:${id}`;
+const COMPANIES = "referral_companies";
+const companies = () => readKv<Company[]>(COMPANIES, []);
 let running: { id: string; now: string } | null = null;
 
 export const getCollege = () => readKv<string>("college", "");
