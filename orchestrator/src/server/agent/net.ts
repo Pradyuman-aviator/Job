@@ -67,3 +67,10 @@ export async function publicFetch(
   }
   throw new Error("Too many redirects");
 }
+
+/** For the fixed job-board hosts this app already knows. */
+export async function getJson<T>(url: string, timeoutMs = 25_000): Promise<T> {
+  const response = await fetch(url, {
+    headers: HEADERS,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
