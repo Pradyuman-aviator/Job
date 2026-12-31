@@ -11,6 +11,7 @@ import { buildSheet, listAnswers } from "./answers";
 import { checkClaims } from "./claims";
 import { evaluateOne } from "./evaluate";
 import { feedFor } from "./feeds";
+import { listMatches, matchQuestions } from "./matching";
 import { listContacts } from "./people";
 import { listedSkills, listProof } from "./proof";
 import { getOpening, getSource } from "./scan";
@@ -120,6 +121,10 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     .map(({ item }) => item);
 
   const { questions, source } = await readQuestions(opening);
+  // Seconds the first time, remembered after. Without Qwen the row stays yours.
+  await matchQuestions(questions.map((item) => item.label)).catch(
+    () => undefined,
+  );
   const contact = listContacts(opening.employer)[0] ?? null;
   const text = draftIntro(opening, lead, contact?.name ?? null);
   const evidence = result.fit.skills
@@ -177,6 +182,7 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       opening.employer,
       opening.location,
       listAnswers(),
+      listMatches(),
     ),
     sheetSource: source,
     intro: {
