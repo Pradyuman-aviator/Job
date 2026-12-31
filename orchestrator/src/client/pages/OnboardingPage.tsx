@@ -17,8 +17,6 @@ import {
   ArrowRight,
   BriefcaseBusiness,
   Check,
-  Eye,
-  EyeOff,
   FileCheck2,
   MapPin,
   Sparkles,
