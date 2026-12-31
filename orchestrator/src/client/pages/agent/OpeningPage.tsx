@@ -464,7 +464,29 @@ function FillResult({ report }: { report: FillReport }) {
             : ""}
         </p>
       ) : null}
-    </>
+      {issues.length > 0 ? (
+        <div>
+          <h3>Look at these before you press Submit</h3>
+          <ul className="ja-why unknown">
+            {issues.map((issue) => (
+              <li key={issue.label}>
+                <strong>{issue.label}</strong>: {issue.problem}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {rest.length > 0 ? (
+        <div>
+          <h3>{issues.length > 0 ? "Also left for you" : "Left for you"}</h3>
+          <ul className="ja-why unknown">
+            {rest.map((row) => (
+              <li key={row.label}>{row.label}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </output>
   );
 }
 
