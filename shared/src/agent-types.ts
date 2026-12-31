@@ -213,3 +213,14 @@ export type SheetRow = {
   value: string | null;
   note: string;
 };
+
+export type Packet = {
+  openingId: string;
+  evidence: Array<{ need: string; required: boolean; proof: ProofItem | null }>;
+  resumeEdits: Array<{ change: string; because: string }>;
+  leadProof: ProofItem[];
+  sheet: SheetRow[];
+  sheetSource: string;
+  intro: { text: string; findings: ClaimFinding[]; to: string | null } | null;
+  interview: string[];
+};
