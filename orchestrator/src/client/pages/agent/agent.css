@@ -61,8 +61,9 @@
   opacity: 1;
 }
 .ja :focus-visible {
-  outline: 3px solid var(--hot);
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 0.6rem;
 }
 .ja .soft {
   color: var(--soft);
