@@ -106,3 +106,11 @@ export function run(query: string, ...args: unknown[]) {
     .prepare(query)
     .run(...args);
 }
+export function inTransaction<T>(work: () => T): T {
+  return sql().transaction(work)();
+}
+
+export const tenant = () => getActiveTenantId();
+export const newId = () => randomUUID();
+export const nowIso = () => new Date().toISOString();
+
