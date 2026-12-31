@@ -18,3 +18,12 @@ export type RawOpening = {
   deadlineAt: string | null;
   updatedToken: string | null;
 };
+export type Detail = {
+  description: string;
+  questions: FormQuestion[] | null;
+  deadlineAt?: string | null;
+};
+export type Feed = {
+  list(token: string): Promise<RawOpening[]>;
+  detail?(token: string, jobId: string): Promise<Detail>;
+};
