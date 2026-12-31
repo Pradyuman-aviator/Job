@@ -519,3 +519,54 @@ describe("reading outside text", () => {
     expect(isPrivateAddress("2606:4700::6810:84e5")).toBe(false);
   });
 });
+
+describe("real sentences the rules used to misread", () => {
+  it.each([
+    ["Graduating December 2027 or Spring 2028", [2027, 2028], null],
+    ["You will graduate between fall 2027 and summer 2028", [2027, 2028], null],
+    ["Expected graduation date by June 2028", [2028], "before"],
+    ["Graduating December 2027 or later", [2027], "after"],
+    ["Graduating in 2027 and seeking a job after graduation", [2027], null],
+    ["Graduates join our Summer 2027 internship", [], null],
+  ])("reads the batch in: %s", (text, years, open) => {
+    const batch = readBatches(text);
+    expect(batch.years).toEqual(years);
+    expect(batch.open).toBe(open);
+  });
+
+  it("never hides a job from a graduate inside a two-year range", () => {
+    const checks = checkEligibility(
+      {
+        title: "Engineering Intern",
+        location: "Bengaluru, India",
+        description: "Graduating December 2027 or Spring 2028.",
+      },
+      { ...facts, gradMonth: "2028-05" },
+      DEFAULT_RULES,
+    );
+    expect(checks.find((item) => item.key === "gradBatch")?.state).toBe(
+      "satisfied",
+    );
+  });
+
+  it.each([
+    ["Degree in Computer Science, Engineering, or related field", "satisfied"],
+    ["Bachelor's degree in Computer Science and Engineering", "conflict"],
+    ["Bachelor's degree in Software Engineering", "conflict"],
+  ])("reads the branch in: %s", (description, state) => {
+    const checks = checkEligibility(
+      { title: "Intern", location: "Pune, India", description },
+      { ...facts, branch: "Civil Engineering" },
+      DEFAULT_RULES,
+    );
+    expect(checks.find((item) => item.key === "degree")?.state).toBe(state);
+  });
+
+  it("does not take the founders' experience for a requirement", () => {
+    expect(
+      readYears(
+        "Founded by senior scientists and alumni with over 20 years of experience in rockets.",
+      ),
+    ).toBeNull();
+  });
+});
