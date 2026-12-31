@@ -43,6 +43,7 @@ import {
   listProof,
   updateProof,
 } from "@server/agent/proof";
+import { modelName } from "@server/agent/qwen";
 import {
   addSource,
   getOpening,
