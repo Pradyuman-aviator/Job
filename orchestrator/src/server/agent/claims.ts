@@ -75,3 +75,13 @@ export function checkClaims(
           return bad("You blocked this claim.", blocked.item.id);
         return bad(`No confirmed proof contains ${figures.join(", ")}.`);
       }
+      return [supported(sentence, match.item)];
+    }
+    const missing = skillsIn(sentence).filter((skill) => !proven.has(skill));
+    if (missing.length > 0)
+      return bad(`No confirmed proof for ${missing.join(", ")}.`);
+    const match = best(confirmed);
+    if (!match || match.score < 2)
+      return bad("No confirmed proof matches this sentence.");
+    return [supported(sentence, match.item)];
+  });
