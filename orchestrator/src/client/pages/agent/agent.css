@@ -342,6 +342,56 @@ body:has(.ja) {
   background: #fff;
   color: var(--ink);
 }
+.ja input:not([type="checkbox"]):not([type="file"]):hover,
+.ja textarea:hover,
+.ja select:hover {
+  border-color: var(--ink);
+}
+/* Typing in a box is normal, so it must not look like an error. */
+.ja input:not([type="checkbox"]):not([type="file"]):focus,
+.ja textarea:focus,
+.ja select:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+.ja .ja-drop {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  padding: 1.5rem 1.3rem;
+  border: 2px dashed var(--ink);
+  border-radius: 3px;
+  background: var(--sheet);
+  cursor: pointer;
+}
+.ja .ja-drop:hover,
+.ja .ja-drop.over {
+  background: #dfe8e4;
+}
+.ja .ja-drop.over {
+  border-style: solid;
+}
+.ja .ja-drop:focus-within {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
+}
+.ja .ja-drop[aria-busy="true"] {
+  cursor: progress;
+}
+.ja .ja-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ja .ja-drop output {
+  flex: 1 1 16rem;
+  max-width: 60ch;
+  font-weight: 400;
+}
 .ja textarea {
   min-height: 8rem;
   resize: vertical;
