@@ -19,3 +19,12 @@ if (major !== 22) {
   console.error(`This app needs Node 22. You have ${process.version}.`);
   process.exit(1);
 }
+
+const run = (what, command, args, options = {}) => {
+  console.log(what);
+  const { status } = spawnSync(command, args, {
+    cwd: app,
+    stdio: ["ignore", "ignore", "inherit"],
+    env: process.env,
+    ...options,
+  });
