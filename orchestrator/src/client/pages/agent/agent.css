@@ -114,3 +114,12 @@
   background: var(--ink);
   color: #fff;
 }
+.ja-nav .tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.ja-nav .rest {
+  margin-top: auto;
+  color: var(--soft);
+  font-size: 0.93rem;
+}
