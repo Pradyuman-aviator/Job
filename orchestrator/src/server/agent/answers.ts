@@ -90,3 +90,10 @@ export const INTENTS: IntentDefinition[] = [
     "number",
     180,
   ),
+  def(
+    "backlogs",
+    "How many active backlogs do you have?",
+    "Write 0 if none.",
+    "number",
+    120,
+  ),
