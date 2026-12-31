@@ -78,6 +78,7 @@ export const App: React.FC = () => {
 
   // Determine a stable key for transitions to avoid unnecessary unmounts when switching sub-tabs
   const pageKey = React.useMemo(() => {
+    if (isAgentPath(location.pathname)) return "agent";
     const firstSegment = location.pathname.split("/")[1] || "jobs";
     if (firstSegment === "jobs") {
       return "orchestrator";
