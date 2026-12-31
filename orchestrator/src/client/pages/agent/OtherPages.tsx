@@ -743,3 +743,120 @@ export function SourcesPage() {
   );
 }
 
+function RulesForm() {
+  const query = useAgent<AgentRules>("/rules");
+  const [draft, setDraft] = useState<Partial<AgentRules>>({});
+  const [change, setChange] = useState<RuleChange | null>(null);
+  const preview = useAct((body: Partial<AgentRules>) =>
+    send<RuleChange>("POST", "/rules/preview", body),
+  );
+  const save = useAct(
+    (body: Partial<AgentRules>) => send<RuleChange>("PUT", "/rules", body),
+    "Rules saved",
+  );
+  if (!query.data) return <Loading query={query} />;
+  const rules = { ...query.data, ...draft };
+  const set = (next: Partial<AgentRules>) => {
+    const all = { ...draft, ...next };
+    setDraft(all);
+    preview.mutate(all, { onSuccess: setChange });
+  };
+  const names = (list: RuleChange["added"]) => (
+    <ul className="small">
+      {list.slice(0, 15).map((job) => (
+        <li key={job.id}>
+          <Link to={`/openings/${job.id}`}>{job.title}</Link>, {job.employer}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section id="rules">
+      <h2>Rules</h2>
+      <div className="ja-form">
+        <div className="ja-row">
+          <label>
+            Most years of experience a job may ask for
+            <select
+              value={rules.maxYears}
+              onChange={(event) =>
+                set({ maxYears: Number(event.target.value) })
+              }
+            >
+              {[0, 1, 2, 3, 4].map((years) => (
+                <option key={years} value={years}>
+                  {years}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Jobs to review a day
+            <select
+              value={rules.dailyLimit}
+              onChange={(event) =>
+                set({ dailyLimit: Number(event.target.value) })
+              }
+            >
+              {[3, 5, 8, 10].map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={rules.allowSenior}
+            onChange={(event) => set({ allowSenior: event.target.checked })}
+          />
+          Show senior and lead titles
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={rules.includeRemoteUnstated}
+            onChange={(event) =>
+              set({ includeRemoteUnstated: event.target.checked })
+            }
+          />
+          Show remote jobs that do not say which countries they hire in
+        </label>
+        {Object.keys(draft).length > 0 && change ? (
+          <div className="ja-note" aria-live="polite">
+            <p>
+              This brings back {plural(change.added.length, "job")} and excludes{" "}
+              {plural(change.removed.length, "more job")}.
+            </p>
+            {change.added.length + change.removed.length > 0 ? (
+              <details>
+                <summary>See which</summary>
+                {change.added.length > 0 ? <h3>Brought back</h3> : null}
+                {names(change.added)}
+                {change.removed.length > 0 ? <h3>Excluded</h3> : null}
+                {names(change.removed)}
+              </details>
+            ) : null}
+            <div className="ja-actions" style={{ marginTop: "0.6rem" }}>
+              <button
+                type="button"
+                className="main"
+                disabled={save.isPending}
+                onClick={() =>
+                  save.mutate(draft, { onSuccess: () => setDraft({}) })
+                }
+              >
+                Save rules
+              </button>
+              <button type="button" onClick={() => setDraft({})}>
+                Keep the old rules
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
