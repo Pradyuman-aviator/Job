@@ -20,3 +20,10 @@ const def = (
   sensitive = false,
 ): IntentDefinition => ({ id, label, help, unit, freshDays, sensitive });
 
+export const INTENTS: IntentDefinition[] = [
+  def(
+    "grad_month",
+    "When do you graduate?",
+    "Month and year on your degree. Used to check batch rules.",
+    "month",
+  ),
