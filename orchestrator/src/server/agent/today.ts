@@ -65,6 +65,7 @@ export function pendingQuestions(
   list: EvaluatedOpening[],
   answers = listAnswers(),
   hasProof = listProof().some((item) => item.status === "confirmed"),
+  matches = listMatches(),
 ): PendingQuestion[] {
   const found = new Map<string, PendingQuestion>();
   const add = (
