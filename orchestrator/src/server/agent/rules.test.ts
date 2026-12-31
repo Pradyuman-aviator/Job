@@ -120,3 +120,12 @@ describe("eligibility", () => {
     );
     expect(find(checks, "degree")?.state).toBe("excluded");
   });
+  it("reads places", () => {
+    expect(readPlace("Bengaluru")).toBe("india");
+    expect(readPlace("Remote, India")).toBe("india");
+    expect(readPlace("San Francisco; Hyderabad")).toBe("india");
+    expect(readPlace("Remote")).toBe("remote_unstated");
+    expect(readPlace("Remote, APAC")).toBe("remote_open");
+    expect(readPlace("Remote - US")).toBe("elsewhere");
+    expect(readPlace("Berlin, Germany")).toBe("elsewhere");
+  });
