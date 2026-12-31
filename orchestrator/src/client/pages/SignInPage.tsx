@@ -261,8 +261,11 @@ export function SignInPage() {
           <form className="space-y-4" onSubmit={handleSubmit}>
             {authMode === "signup" ? (
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="auth-username">
-                  Username
+                <label
+                  className="text-sm font-medium"
+                  htmlFor="auth-display-name"
+                >
+                  Name
                 </label>
                 <Input
                   id="auth-username"
