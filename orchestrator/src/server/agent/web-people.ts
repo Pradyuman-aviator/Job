@@ -68,3 +68,22 @@ export function readLinkedInHit(
   } catch {
     return null;
   }
+  if (!/(?:^|\.)linkedin\.com$/.test(link.hostname)) return null;
+  const url = `https://www.linkedin.com${link.pathname}`;
+  if (link.pathname.startsWith("/in/")) {
+    const [name = "", ...rest] = tidy(hit.title).split(/\s+[-–|]\s+/);
+    const about = rest.join(", ");
+    const lines = [about, ...hit.snippet.split(/\s+[·•]\s+/)];
+    if (!isPerson(name) || !lines.some((line) => worksNow(line, employer)))
+      return null;
+    if (lines.some((line) => leftThere(line, employer))) return null;
+    const role = clip(tidy(about || lines[1] || ""), 140);
+    const hires = HIRES.test(role);
+    return {
+      name,
+      about: role,
+      why: `Their LinkedIn line names ${employer}${hires ? ", and they work in hiring" : ""}. Seen in a web search, so check the profile`,
+      hook: "your LinkedIn profile",
+      source: { label: "LinkedIn profile", url },
+      score: (hires ? 9 : 4) + need(role),
+    };
