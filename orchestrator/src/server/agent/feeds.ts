@@ -127,3 +127,12 @@ const lever: Feed = {
           ...(job.lists ?? []).map(
             (list) => `${list.text}\n${htmlToText(list.content)}`,
           ),
+          job.additionalPlain,
+        ]
+          .filter(Boolean)
+          .join("\n\n")
+          .trim(),
+        postedAt: iso(job.createdAt),
+        deadlineAt: null,
+        updatedToken: null,
+      };
