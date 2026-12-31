@@ -256,3 +256,50 @@ function ReferrerRow({ id, person }: { id: string; person: Referrer }) {
       }),
     "Noted. They are in People, with a follow-up date.",
   );
+  return (
+    <li>
+      <h3>{person.name}</h3>
+      {person.about ? <p>{person.about}</p> : null}
+      <p className="small soft">{person.why}.</p>
+      <ul className="small">
+        {person.sources.map((source) => (
+          <li key={source.url}>
+            <a href={source.url} target="_blank" rel="noreferrer">
+              {source.label}
+            </a>
+          </li>
+        ))}
+        {person.sources.some(
+          (source) => source.url === person.linkedin,
+        ) ? null : (
+          <li>
+            <a href={person.linkedin} target="_blank" rel="noreferrer">
+              Look for {person.name} on LinkedIn
+            </a>
+          </li>
+        )}
+      </ul>
+      <details>
+        <summary>Message for {person.name}</summary>
+        <MessageBox
+          key={person.message}
+          about={{ referralId: id }}
+          draft={{ text: person.message, findings: person.findings }}
+        />
+        {person.messagedAt ? (
+          <p className="small soft">
+            You messaged them on {day(person.messagedAt)}.
+          </p>
+        ) : (
+          <button
+            type="button"
+            style={{ marginTop: "0.6rem" }}
+            disabled={sent.isPending}
+            onClick={() => sent.mutate()}
+          >
+            I sent it
+          </button>
+        )}
+      </details>
+    </li>
+  );
