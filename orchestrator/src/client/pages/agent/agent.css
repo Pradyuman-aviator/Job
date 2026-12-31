@@ -749,14 +749,7 @@
 }
 .ja-entry-form > * {
   width: 100%;
-  max-width: 26rem;
-}
-.ja-entry button[type="submit"] {
-  background: var(--ink);
-  color: #fff;
-}
-.ja-entry button[type="submit"]:hover {
-  background: #24505f;
+  max-width: 28rem;
 }
 .ja-entry-form .ja-form {
   margin-top: 1.4rem;
