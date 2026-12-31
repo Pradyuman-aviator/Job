@@ -177,6 +177,7 @@ export async function openAndFill(
     );
     browser.on("close", () => {
       browser = null;
+      open.clear();
     });
   }
   const page = await browser.newPage();
