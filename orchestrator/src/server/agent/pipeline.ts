@@ -120,7 +120,7 @@ async function readUnclear(state: QwenWork): Promise<void> {
   );
   for (const { opening } of open.slice(0, READ_LIMIT)) {
     state.now = `Reading ${opening.title} at ${opening.employer}`;
-    if (await readOne(opening.id)) state.settled += 1;
+    if (await readOne(opening.id, model)) state.settled += 1;
     state.read += 1;
   }
 }
