@@ -866,7 +866,7 @@
   .ja-entry-art .ja-doodle {
     width: min(70%, 15rem);
   }
-  .ja-entry-art p:last-child {
+  .ja-entry-art > p:last-child {
     font-size: 1.1rem;
   }
   .ja-entry-form {
