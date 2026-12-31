@@ -383,9 +383,13 @@
   background: var(--hover);
 }
 .ja button.main,
-.ja .btn.main {
-  background: var(--ink);
-  color: #fff;
+.ja .btn.main,
+.ja-entry button[type="submit"],
+.ja button[aria-pressed="true"],
+.ja-nav li a[aria-current="page"] {
+  background: none;
+  color: var(--on-colour);
+  border-image: var(--edge-yellow) 48 fill / 20px / 10px stretch;
 }
 .ja button.main:hover,
 .ja .btn.main:hover {
