@@ -160,3 +160,13 @@ export type IntentDefinition = {
   /** Always shown for approval on each form, even when saved. */
   sensitive: boolean;
 };
+
+export type SavedAnswer = {
+  intent: string;
+  context: string;
+  value: string;
+  unit: AnswerUnit;
+  approvedAt: string;
+  expiresAt: string | null;
+  stale: boolean;
+};
