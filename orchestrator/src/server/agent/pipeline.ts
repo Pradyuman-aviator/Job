@@ -169,7 +169,9 @@ async function searchEmployers(
         if (result?.status === "added") added += 1;
       }
       // A page that could not be read is not the same as "no jobs".
-      if (steps.some((step) => step.ok)) {
+      if (answer.jobs.length === 0 && (answer.dropped ?? 0) > 0)
+        entry.detail = `Jobs may be listed, but their links could not be read. Look yourself: ${site}`;
+      else if (steps.some((step) => step.ok)) {
         entry.result = answer.jobs.length > 0 ? "found" : "none";
         entry.detail =
           answer.jobs.length > 0
