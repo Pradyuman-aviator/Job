@@ -66,3 +66,10 @@ const NOT_FOUND = "Not on GitHub";
 const plural = (count: number, one: string) =>
   `${count} ${one}${count === 1 ? "" : "s"}`;
 
+type Org = {
+  login: string;
+  name: string | null;
+  blog: string | null;
+  html_url: string;
+  is_verified?: boolean;
+};
