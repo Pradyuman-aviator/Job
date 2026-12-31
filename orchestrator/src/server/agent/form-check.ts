@@ -258,6 +258,8 @@ export function checkByRules(
       });
     else if (saved?.stale)
       issues.push({ label, problem: "Your saved answer is old. Confirm it" });
+    else if (agreed === null)
+      doubts.push({ ...field, saved: saved?.value ?? null });
   }
   return issues;
 }
