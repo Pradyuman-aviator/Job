@@ -278,3 +278,11 @@ export async function peopleOnGitHub(
       sources,
       score: guess(login) + (says ? 2 : 0) + (inIndia ? 1.5 : 0),
     });
+  }
+  return people.length
+    ? null
+    : `GitHub shows nobody who publicly says they work at ${job.employer}.`;
+}
+
+/* Team pages and blogs, through WebCrawler */
+
