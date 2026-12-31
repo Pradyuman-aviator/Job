@@ -222,9 +222,15 @@ describe("role fit", () => {
   });
   it("counts only confirmed proof", () => {
     const text = `Python and Kubernetes. ${"We build tools for developers. ".repeat(15)}`;
-    const item = (status: ProofItem["status"]) => [{ ...proof("p", "Python tool on Kubernetes"), status }];
-    expect(scoreFit("Engineer", text, item("confirmed"), []).skills[0].proofIds).toHaveLength(1);
-    expect(scoreFit("Engineer", text, item("unconfirmed"), []).skills[0].proofIds).toHaveLength(0);
+    const item = (status: ProofItem["status"]) => [
+      { ...proof("p", "Python tool on Kubernetes"), status },
+    ];
+    expect(
+      scoreFit("Engineer", text, item("confirmed"), []).skills[0].proofIds,
+    ).toHaveLength(1);
+    expect(
+      scoreFit("Engineer", text, item("unconfirmed"), []).skills[0].proofIds,
+    ).toHaveLength(0);
   });
 });
 
