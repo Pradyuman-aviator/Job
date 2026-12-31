@@ -227,7 +227,7 @@ agentRouter.get(
     ok(res, {
       evaluated: evaluateOne(found.id),
       description: found.description,
-      contacts: listContacts(found.employer),
+      contacts: listKnown(found.employer),
       submission: getSubmission(found.id),
     });
   }),
