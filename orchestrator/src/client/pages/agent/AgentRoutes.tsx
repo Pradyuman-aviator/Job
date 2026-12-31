@@ -29,12 +29,7 @@ export function AgentRoutes({ location }: { location: Location }) {
   if (isPending) return null;
   if (appMode === "hosted") return <Navigate to="/jobs/ready" replace />;
   if (!hasAuthenticatedSession())
-    return (
-      <Navigate
-        to={buildSignInPath(`${location.pathname}${location.search}`)}
-        replace
-      />
-    );
+    return <AskSignIn next={`${location.pathname}${location.search}`} />;
   return (
     <Shell>
       <Routes location={location}>
