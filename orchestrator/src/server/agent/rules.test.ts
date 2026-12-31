@@ -72,7 +72,9 @@ describe("job identity", () => {
     const b = readJobAddress("https://amazon.jobs/jobs/10627794");
     expect(a.key).toBe("amazon:10572995");
     expect(b.key).toBe("amazon:10627794");
-    expect(readJobAddress("https://amazon.jobs/en/jobs/10572995").key).toBe(a.key);
+    expect(readJobAddress("https://amazon.jobs/en/jobs/10572995").key).toBe(
+      a.key,
+    );
   });
   it("recognises employer boards", () => {
     expect(readJobAddress("https://job-boards.greenhouse.io/cloudsek/jobs/6272361004?gh_src=a").key).toBe(
