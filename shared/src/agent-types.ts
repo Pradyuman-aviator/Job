@@ -122,6 +122,12 @@ export type Opening = {
 
 export type FormQuestion = { label: string; required: boolean; type: string };
 
+/** Rupees as the posting states them: a month for a stipend, a year for CTC. */
+export type StatedPay = {
+  stipend: { low: number; high: number } | null;
+  ctc: { low: number; high: number } | null;
+};
+
 export type EvaluatedOpening = {
   opening: Omit<Opening, "description">;
   checks: EligibilityCheck[];
@@ -129,6 +135,7 @@ export type EvaluatedOpening = {
   fit: RoleFit;
   priority: number;
   why: string[];
+  pay: StatedPay;
   /** Why this may be a job nobody is hiring for, or null. */
   ghost: string | null;
   blockers: string[];
