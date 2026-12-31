@@ -89,7 +89,10 @@ export function evaluate(
   material: string,
   context: Context,
 ): Omit<EvaluatedOpening, "siblings"> {
-  const key = `${opening.id}|${material}|${context.stamp}`;
+  // An edited posting makes the old reading worthless.
+  const read = context.readings.get(opening.id);
+  const reading = read?.material === material ? read : undefined;
+  const key = `${opening.id}|${material}|${context.stamp}|${reading?.at}`;
   let known = cache.get(key);
   if (!known) {
     known = {
