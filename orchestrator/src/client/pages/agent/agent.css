@@ -350,3 +350,123 @@
   margin-bottom: 1.1rem;
 }
 
+/* Lists with rules between rows, not separate cards */
+.ja-list {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+}
+.ja-list > li {
+  padding: 0.8rem 1.15rem;
+}
+.ja-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.ja-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 1.2rem;
+  align-items: center;
+}
+.ja-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ja blockquote {
+  border-left: 2px solid var(--line);
+  padding-left: 0.75rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.ja-note {
+  background: var(--hold-bg);
+  border: 1.5px solid var(--hold);
+  padding: 0.75rem 1rem;
+}
+.ja-note.hot-note {
+  background: var(--hot-bg);
+  border-color: var(--hot);
+}
+.ja-state {
+  font: 600 0.95rem / 1.2 var(--head);
+  white-space: nowrap;
+}
+.ja-state.satisfied,
+.ja-state.ready,
+.ja-state.ok {
+  color: var(--ok);
+}
+.ja-state.missing,
+.ja-state.conflict,
+.ja-state.needs_you,
+.ja-state.suspicious {
+  color: var(--hold);
+}
+.ja-state.excluded,
+.ja-state.failed {
+  color: var(--hot);
+}
+.ja-plan {
+  counter-reset: step;
+  display: grid;
+}
+.ja-plan li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  gap: 0 0.4rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+.ja-plan li::before {
+  content: counter(step);
+  font: 600 1.05rem / 1.4 var(--head);
+}
+.ja-plan small {
+  grid-column: 2 / -1;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.ja-plan a {
+  font-weight: 600;
+}
+.ja-empty {
+  display: grid;
+  grid-template-columns: minmax(9rem, 17rem) minmax(0, 1fr);
+  gap: 1.6rem;
+  align-items: center;
+  padding: 1rem 0;
+}
+.ja-empty img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.ja-empty h2 {
+  margin-bottom: 0.4rem;
+}
+.ja-empty .ja-actions {
+  margin-top: 1rem;
+}
+.ja-meter {
+  height: 0.6rem;
+  border: 1.5px solid var(--ink);
+  margin-top: 0.35rem;
+}
+.ja-meter span {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+.ja-post {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: 72ch;
+}
+.ja details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.35rem 0;
+}
+
