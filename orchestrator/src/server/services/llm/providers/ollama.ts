@@ -24,6 +24,29 @@ const toNativeMessage = ({ role, content }: LlmMessage) => {
   };
 };
 
+/**
+ * Qwen thinks at length by default and can end with an empty answer. Only
+ * Ollama's own address can turn that off and read a longer prompt.
+ */
+export const usesNativeChat = (model: string) => /qwen|jobpilot/i.test(model);
+
+export const buildNativeChatRequest = (args: {
+  baseUrl: string;
+  model: string;
+  messages: LlmMessage[];
+  format?: unknown;
+}) => ({
+  url: joinUrl(args.baseUrl, "/api/chat"),
+  body: {
+    model: args.model,
+    messages: args.messages.map(toNativeMessage),
+    stream: false,
+    think: false,
+    options: { temperature: 0, presence_penalty: 0, num_ctx: CONTEXT },
+    ...(args.format ? { format: args.format } : {}),
+  },
+});
+
 export const ollamaStrategy = createProviderStrategy({
   provider: "ollama",
   defaultBaseUrl: "http://localhost:11434",
