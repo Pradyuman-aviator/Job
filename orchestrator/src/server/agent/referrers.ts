@@ -680,3 +680,12 @@ export async function findReferrers(
       notes.push(`The website was not read to the end. ${reason(error)}`);
     }
   }
+  return { people: pickBest(people), notes };
+}
+
+const siteOf = async (employer: string) =>
+  hostOf(
+    (await listYcIndia()).find(
+      (item) => normalizeName(item.name) === normalizeName(employer),
+    )?.website ?? null,
+  );
