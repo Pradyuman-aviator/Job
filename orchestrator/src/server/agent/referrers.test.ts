@@ -1,0 +1,114 @@
+// @vitest-environment node
+import type { Opening, ProofItem } from "@shared/agent-types";
+import { describe, expect, it, vi } from "vitest";
+import { checkClaims } from "./claims";
+import type { Chat, Toolbox } from "./qwen";
+import {
+  alumniLink,
+  draftToStranger,
+  type Found,
+  findReferrers,
+  isEmployersOrg,
+  pickBest,
+  type Read,
+  roleBeside,
+  worksThere,
+} from "./referrers";
+
+vi.mock("@server/db/index", () => ({ db: {} }));
+vi.mock("@server/repositories/jobs", () => ({}));
+
+const job = {
+  title: "Backend Intern",
+  employer: "Acme",
+  description: "You will write Python.",
+};
+const org = {
+  login: "acme",
+  name: "Acme Inc",
+  blog: "https://www.acme.example",
+  html_url: "https://github.com/acme",
+};
+const repo = (name: string, language: string) => ({
+  name,
+  full_name: `acme/${name}`,
+  html_url: `https://github.com/acme/${name}`,
+  language,
+  description: "",
+  topics: [],
+  fork: false,
+  archived: false,
+});
+const person = (login: string, company: string | null, bio = "") => ({
+  login,
+  name: `${login} Example`,
+  company,
+  bio,
+  location: null,
+  html_url: `https://github.com/${login}`,
+});
+const by = (login: string, type = "User") => ({ author: { login, type } });
+
+const PAGES: Record<string, unknown> = {
+  "/orgs/acme": org,
+  "/orgs/acme/repos?sort=pushed&per_page=50": [
+    repo("site", "Ruby"),
+    repo("engine", "Python"),
+  ],
+  "/orgs/acme/public_members?per_page=100": [{ login: "Meena" }],
+  "/users/Meena": person("Meena", null, "mail me: meena@acme.example"),
+  "/users/Ravi": person("Ravi", "@acme"),
+  "/users/Visitor": person("Visitor", null),
+  "/users/Mover": person("Mover", "Globex"),
+};
+const read: Read = async <T>(path: string) => {
+  if (path.startsWith("/repos/acme/engine/commits"))
+    return [
+      by("Ravi"),
+      by("Ravi"),
+      by("Visitor"),
+      by("Mover"),
+      by("acme-ci[bot]", "Bot"),
+    ] as T;
+  if (path.startsWith("/repos/")) return [] as T;
+  if (!(path in PAGES)) throw new Error("Not on GitHub");
+  return PAGES[path] as T;
+};
+const site: Record<string, { text: string; links?: string[][] }> = {
+  "https://acme.example": {
+    text: "Home",
+    links: [["Our team", "https://acme.example/team"]],
+  },
+  "https://acme.example/team": {
+    text: "Asha Rao Talent Partner. Kiran Dev, CTO at Globex: we love Acme.",
+  },
+};
+const toolbox: Toolbox = {
+  tools: [],
+  close: async () => undefined,
+  call: async (_name, input) => {
+    const page = site[String(input.url)];
+    return page
+      ? {
+          ok: true,
+          text: JSON.stringify({
+            url: input.url,
+            title: "Acme team",
+            text: page.text,
+            links: (page.links ?? []).map(([text, url]) => ({ text, url })),
+          }),
+        }
+      : { ok: false, text: "" };
+  },
+};
+const ask: Chat = async () => ({
+  role: "assistant",
+  content: JSON.stringify({
+    people: [
+      { name: "Asha Rao", role: "Talent Partner" },
+      { name: "Kiran Dev", role: "CTO" },
+      { name: "Invented Person", role: "Recruiter" },
+    ],
+  }),
+});
+
