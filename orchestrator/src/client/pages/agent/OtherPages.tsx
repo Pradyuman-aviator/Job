@@ -246,3 +246,14 @@ export function PeoplePage() {
     (id: string) => send("POST", `/people/${id}/messaged`),
     "Noted",
   );
+  const remove = useAct(
+    (id: string) => send("DELETE", `/people/${id}`),
+    "Removed",
+  );
+  const [filter, setFilter] = useState("");
+  if (!query.data) return <Loading query={query} />;
+  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) load.mutate(await file.text());
+    event.target.value = "";
+  };
