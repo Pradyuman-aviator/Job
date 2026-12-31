@@ -189,7 +189,7 @@ function degree(text: string, facts: Facts): EligibilityCheck {
     text,
     /\b(any (?:branch|discipline|stream|degree|engineering)|all branches|equivalent (?:practical |work )?experience|no degree|regardless of (?:degree|branch))\b[^.\n]{0,60}/i,
   );
-  const cs = find(
+  const cs = findStudy(
     text,
     /\b(?:computer science|computer engineering|software engineering|information technology|CSE?\/?IT|\bCSE\b)\b[^.\n]{0,140}/i,
   );
