@@ -551,8 +551,9 @@
   .ja-two {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ja-two.side-first .ja-side {
-    order: -1;
+  .ja-today > .ja-side,
+  .ja-today > .ja-stack {
+    grid-area: auto;
   }
 }
 @media (max-width: 48rem) {
