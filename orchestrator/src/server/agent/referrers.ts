@@ -93,3 +93,194 @@ type Person = {
   html_url: string;
 };
 
+const hostOf = (link: string | null) => {
+  try {
+    const url = new URL(
+      /^https?:/i.test(link ?? "") ? `${link}` : `https://${link}`,
+    );
+    return url.hostname.includes(".") ? url.hostname.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
+};
+
+/** A login that only looks like the employer's name may belong to anybody. */
+export function isEmployersOrg(org: Org, employer: string): boolean {
+  const key = normalizeName(employer).replace(/ /g, "");
+  if (!key) return false;
+  const named = [org.name ?? "", org.login].some(
+    (name) => normalizeName(name).replace(/ /g, "") === key,
+  );
+  return named && (org.is_verified === true || hostOf(org.blog).includes(key));
+}
+
+async function findOrg(employer: string, read: Read): Promise<Org | null> {
+  const key = normalizeName(employer);
+  const missing = (error: unknown) => {
+    if (error instanceof Error && error.message === NOT_FOUND) return null;
+    throw error;
+  };
+  for (const login of new Set([
+    key.replace(/ /g, ""),
+    key.replace(/ /g, "-"),
+  ])) {
+    if (!login) continue;
+    const org = await read<Org>(`/orgs/${login}`).catch(missing);
+    if (org && isEmployersOrg(org, employer)) return org;
+  }
+  const { items } = await read<{ items: Array<{ login: string }> }>(
+    `/search/users?q=${encodeURIComponent(`${employer} type:org`)}&per_page=3`,
+  );
+  for (const { login } of items) {
+    const org = await read<Org>(`/orgs/${login}`).catch(missing);
+    if (org && isEmployersOrg(org, employer)) return org;
+  }
+  return null;
+}
+
+/** What a profile says about working at the employer. Null when it is silent. */
+export function worksThere(
+  person: Pick<Person, "company" | "bio">,
+  employer: string,
+  login: string,
+): boolean | null {
+  const key = normalizeName(employer);
+  const mine = (text: string) => {
+    const name = normalizeName(text);
+    return (
+      name === key ||
+      name.startsWith(`${key} `) ||
+      name === normalizeName(login)
+    );
+  };
+  const bio = person.bio ?? "";
+  const past = new RegExp(
+    `\\b(?:ex|former(?:ly)?|previously|past|was)\\b[^.;|\\n]{0,40}${key.replace(/ /g, "\\W+")}`,
+    "i",
+  );
+  if (past.test(bio) || past.test(person.company ?? "")) return false;
+  const company = person.company?.trim();
+  if (!company) return null;
+  return company.split(/[,|/&;]|\band\b|\s@/i).some(mine);
+}
+
+const noContact = (text: string) =>
+  text
+    .replace(/\S+\s*(?:@|\[at\]|\(at\))\s*\S+\.\S+/gi, "")
+    .replace(/\+?\d[\d\s-]{8,}\d/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const clip = (text: string, most: number) =>
+  text.length <= most ? text : `${text.slice(0, most).replace(/\s\S*$/, "")}…`;
+
+export async function peopleOnGitHub(
+  job: Job,
+  read: Read,
+  notMe = "",
+  /** Filled as it goes, so a limit reached midway loses nothing. */
+  found: { people: Found[]; site: string } = { people: [], site: "" },
+): Promise<string | null> {
+  const org = await findOrg(job.employer, read);
+  if (!org) return `No GitHub organisation could be tied to ${job.employer}.`;
+  found.site = hostOf(org.blog);
+  const need = skillsIn(`${job.title}\n${job.description}`);
+  const repos = (
+    await read<Repo[]>(`/orgs/${org.login}/repos?sort=pushed&per_page=50`)
+  )
+    .filter((repo) => !repo.fork && !repo.archived)
+    .map((repo) => {
+      const about = skillsIn(
+        `${repo.language ?? ""} ${repo.name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`,
+      );
+      return { repo, shared: about.filter((skill) => need.includes(skill)) };
+    })
+    // The sort is stable, so the most recently changed stay in front.
+    .sort((a, b) => b.shared.length - a.shared.length)
+    .slice(0, 4);
+  const members = new Set(
+    (
+      await read<Array<{ login: string }>>(
+        `/orgs/${org.login}/public_members?per_page=100`,
+      )
+    ).map((member) => member.login),
+  );
+  const since = new Date(Date.now() - 270 * 86_400_000).toISOString();
+  const work = new Map<
+    string,
+    { commits: number; repo: Repo; shared: string[] }
+  >();
+  for (const { repo, shared } of repos) {
+    const commits = await read<Commit[]>(
+      `/repos/${repo.full_name}/commits?per_page=100&since=${since}`,
+    ).catch((error: Error) => {
+      // An empty repository answers with an error of its own.
+      if (/limited number/.test(error.message)) throw error;
+      return [];
+    });
+    const counts = new Map<string, number>();
+    for (const { author } of commits)
+      if (author?.type === "User" && !/bot\b|-ci$/i.test(author.login))
+        counts.set(author.login, (counts.get(author.login) ?? 0) + 1);
+    for (const [login, count] of counts)
+      if (count > (work.get(login)?.commits ?? 0))
+        work.set(login, { commits: count, repo, shared });
+  }
+  const guess = (login: string) => {
+    const mine = work.get(login);
+    return (
+      (members.has(login) ? 3 : 0) +
+      Math.min(mine?.commits ?? 0, 8) / 2 +
+      (mine?.shared.length ? 2 : 0)
+    );
+  };
+  const logins = [...new Set([...work.keys(), ...members])]
+    .filter((login) => login.toLowerCase() !== notMe.toLowerCase())
+    .sort((a, b) => guess(b) - guess(a))
+    .slice(0, 12);
+  const { people } = found;
+  for (const login of logins) {
+    // Two spare, because the website may add to or reorder the list.
+    if (people.length >= MOST + 2) break;
+    const person = await read<Person>(`/users/${login}`);
+    const says = worksThere(person, job.employer, org.login);
+    // Anyone can send code to a public project, so a commit is not enough.
+    if (says === false || (says === null && !members.has(login))) continue;
+    const mine = work.get(login);
+    const sources = [{ label: "GitHub profile", url: person.html_url }];
+    if (mine)
+      sources.push({
+        label: `Commits to ${mine.repo.name}`,
+        url: `${mine.repo.html_url}/commits?author=${login}`,
+      });
+    if (members.has(login))
+      sources.push({
+        label: `Public members of ${org.login}`,
+        url: `https://github.com/orgs/${org.login}/people`,
+      });
+    const inIndia = readPlace(person.location ?? "") === "india";
+    people.push({
+      name: person.name?.trim() || login,
+      about: clip(noContact(person.bio ?? ""), 140),
+      why: [
+        says
+          ? `Their GitHub profile names ${job.employer}`
+          : `Public member of ${job.employer} on GitHub`,
+        mine
+          ? `${mine.commits === 100 ? "100 or more" : plural(mine.commits, "commit")}${mine.commits === 100 ? " commits" : ""} to ${mine.repo.name} in the last nine months${mine.shared.length ? `, which uses ${mine.shared.slice(0, 2).join(" and ")} like this job` : ""}`
+          : null,
+        inIndia ? "in India" : null,
+      ]
+        .filter(Boolean)
+        .join("; "),
+      hook: mine
+        ? `your commits to ${mine.repo.name} on GitHub`
+        : `the ${job.employer} page on GitHub`,
+      sources,
+      score: guess(login) + (says ? 2 : 0) + (inIndia ? 1.5 : 0),
+    });
+  }
+  return people.length
+    ? null
+    : `GitHub shows nobody who publicly says they work at ${job.employer}.`;
+}
+
