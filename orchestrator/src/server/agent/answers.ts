@@ -461,3 +461,10 @@ export function buildSheet(
         value: null,
         note: "Private question. The app never fills this.",
       };
+    if (read.consent)
+      return {
+        ...base,
+        status: "yours_to_tick",
+        value: null,
+        note: "Read it and accept it yourself.",
+      };
