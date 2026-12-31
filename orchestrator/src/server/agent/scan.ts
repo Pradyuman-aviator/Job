@@ -262,3 +262,26 @@ export async function recordScan(
         state: missed >= 2 ? "closed" : "unconfirmed",
         closed_at: missed >= 2 ? now : null,
       });
+    }
+  });
+  return { added, changed, closed };
+}
+
+function findRepost(
+  employer: string,
+  raw: RawOpening,
+  key: string,
+): string | null {
+  const since = new Date(Date.now() - 150 * 86_400_000).toISOString();
+  const wanted = titleKey(employer, raw.title);
+  const match = all(
+    "SELECT id,title,location FROM agent_openings WHERE tenant_id=? AND employer=? AND state='closed' AND closed_at>? AND key<>?",
+    tenant(),
+    employer,
+    since,
+    key,
+  ).find(
+    (row) =>
+      titleKey(employer, String(row.title)) === wanted &&
+      flat(String(row.location)) === flat(raw.location),
+  );
