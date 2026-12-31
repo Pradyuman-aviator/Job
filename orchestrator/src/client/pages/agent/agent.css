@@ -402,6 +402,7 @@ body:has(.ja) {
   align-items: start;
 }
 .ja label.check input {
+  flex: none;
   width: 1.15rem;
   height: 1.15rem;
   margin-top: 0.18rem;
