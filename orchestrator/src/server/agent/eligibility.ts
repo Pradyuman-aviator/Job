@@ -116,3 +116,12 @@ export function readBatches(text: string): {
       const [low, high] = [Math.min(...years), Math.max(...years)];
       years = Array.from({ length: high - low + 1 }, (_, i) => low + i);
     }
+    const open = /or later|onwards|and after|\bafter\b|no earlier/i.test(
+      hit.excerpt,
+    )
+      ? "after"
+      : /or earlier|\bbefore\b|\bby\b|no later/i.test(hit.excerpt)
+        ? "before"
+        : null;
+    return { years: [...new Set(years)].sort(), excerpt: hit.excerpt, open };
+  }
