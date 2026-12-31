@@ -45,3 +45,13 @@ export function matchOpenings(
       item.requisitionId.length >= 5 &&
       text.includes(item.requisitionId),
   );
+  if (byId.length === 1) return { openingId: byId[0].id, candidates: [] };
+  const named = openings.filter((item) => {
+    const name = normalizeName(item.employer);
+    return name.length > 1 && flat.includes(` ${name} `);
+  });
+  if (named.length === 1) return { openingId: named[0].id, candidates: [] };
+  const body = normalizeTitle(text);
+  const titled = named.filter((item) =>
+    body.includes(normalizeTitle(item.title)),
+  );
