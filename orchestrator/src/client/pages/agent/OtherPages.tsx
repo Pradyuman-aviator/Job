@@ -797,3 +797,27 @@ function RulesForm() {
               onChange={(event) =>
                 set({ dailyLimit: Number(event.target.value) })
               }
+            >
+              {[3, 5, 8, 10].map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={rules.allowSenior}
+            onChange={(event) => set({ allowSenior: event.target.checked })}
+          />
+          Show senior and lead titles
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={rules.includeRemoteUnstated}
+            onChange={(event) =>
+              set({ includeRemoteUnstated: event.target.checked })
+            }
