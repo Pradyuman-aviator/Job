@@ -148,3 +148,8 @@ describe("keepToResume", () => {
           headline: "Rust Developer",
           skills: [{ name: "Skills", keywords: ["Rust"] }],
         },
+        person,
+      ),
+    ).toEqual({ headline: "", summary: "", skills: [] });
+  });
+});
