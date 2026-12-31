@@ -177,3 +177,18 @@ describe("role fit", () => {
     expect(scoreFit("Engineer", text, item("confirmed"), []).skills[0].proofIds).toHaveLength(1);
     expect(scoreFit("Engineer", text, item("unconfirmed"), []).skills[0].proofIds).toHaveLength(0);
   });
+});
+
+function proof(id: string, text: string, group = "Project"): ProofItem {
+  return {
+    id,
+    group,
+    text,
+    sourceUrl: null,
+    linkStatus: "ok",
+    linkCheckedAt: null,
+    status: "confirmed",
+    skills: skillsIn(`${group} ${text}`),
+    domains: [],
+    origin: "test",
+  };
