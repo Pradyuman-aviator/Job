@@ -55,9 +55,7 @@ export const ollamaStrategy = createProviderStrategy({
   validationPaths: ["/v1/models", "/api/tags"],
   buildRequest: ({ mode, baseUrl, apiKey, model, messages, jsonSchema }) => {
     const headers = buildHeaders({ apiKey, provider: "ollama" });
-    // Qwen thinks at length by default and can end with an empty answer. Only
-    // Ollama's own address can turn that off and read a longer prompt.
-    if (/qwen|jobpilot/i.test(model))
+    if (usesNativeChat(model))
       return {
         url: joinUrl(baseUrl, "/api/chat"),
         headers,
