@@ -1,5 +1,5 @@
-import type { EvaluatedOpening } from "@shared/agent-types";
-import { type FormEvent, useState } from "react";
+import type { EvaluatedOpening, QwenJob, QwenRun } from "@shared/agent-types";
+import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { send, useAct, useAgent } from "./api";
 import { BAND, day, Empty, Head, Loading, plural } from "./parts";
