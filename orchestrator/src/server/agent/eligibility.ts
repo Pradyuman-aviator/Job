@@ -103,7 +103,7 @@ export function readBatches(text: string): {
     // "Summer 2027 internship" and "start in July 2027" must not lend their
     // year. "Graduating in Spring 2028" must keep it.
     const cleaned = hit.text.replace(
-      /\b(?:summer|winter|spring|fall|autumn|intern(?:ship)?)\s+20[2-3]\d\b|\b20[2-3]\d\s+(?:summer|winter|intern(?:ship)?s?)\b/gi,
+      /\b(?:intern(?:ship)?s?|start\w*|join\w*|begin\w*|available|commenc\w*)\b[^.\n]{0,30}?\b20[2-3]\d\b|\b20[2-3]\d\s+(?:(?:summer|winter)\s+)?(?:intern(?:ship)?s?|start|cohort|program(?:me)?)\b/gi,
       " ",
     );
     let years = [...cleaned.matchAll(/\b(20[2-3]\d)\b/g)].map((m) =>
