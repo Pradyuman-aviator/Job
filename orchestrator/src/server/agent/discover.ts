@@ -129,3 +129,14 @@ export async function discoverEmployers(
       if (error instanceof Error && error.message.includes("404"))
         tried[key] = nowIso();
     }
+  });
+  writeKv("discovery_tried", tried);
+  writeKv("last_discovery", nowIso());
+  return { checked: batch.length, added };
+}
+
+export const prettify = (token: string) =>
+  token
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
