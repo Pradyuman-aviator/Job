@@ -103,11 +103,12 @@ export function evaluate(
   // An edited posting makes the old reading worthless.
   const read = context.readings.get(opening.id);
   const reading = read?.material === material ? read : undefined;
-  const key = `${opening.id}|${material}|${context.stamp}|${reading?.at}`;
-  let known = cache.get(key);
-  if (!known) {
-    known = {
-      checks: applyReading(
+  const posting = `${opening.id}|${material}`;
+  const checks = remember(
+    checked,
+    `${posting}|${context.answersStamp}|${reading?.at}`,
+    () =>
+      applyReading(
         checkEligibility(opening, context.facts, context.rules),
         reading?.reading,
         context.facts,
