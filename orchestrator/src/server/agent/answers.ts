@@ -468,3 +468,10 @@ export function buildSheet(
         value: null,
         note: "Read it and accept it yourself.",
       };
+    if (!read.intent)
+      return {
+        ...base,
+        status: "needs_you",
+        value: null,
+        note: "No saved answer matches this wording.",
+      };
