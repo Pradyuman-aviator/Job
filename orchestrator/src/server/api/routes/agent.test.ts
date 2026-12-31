@@ -220,3 +220,23 @@ describe.sequential("Job Agent", () => {
       (await list("excluded")).map((item) => item.opening.requisitionId),
     ).toEqual(["Q-2"]);
   });
+
+  it("refuses to start again while an application is uncertain", async () => {
+    await scan.recordScan(source, [raw("S-1")]);
+    const id = (await list())[0].opening.id;
+    const send = (body: unknown) =>
+      call<{ state: string }>("POST", `/openings/${id}/submission`, body);
+    await send({ state: "preparing" });
+    expect((await send({ state: "uncertain" })).data.state).toBe("uncertain");
+    const again = await send({ state: "preparing" });
+    expect(again.status).toBe(400);
+    expect(again.error).toContain("Check with the employer");
+    expect((await call("POST", `/openings/${id}/fill`, {})).status).toBe(400);
+    expect(
+      (await send({ state: "preparing", checkedNotReceived: true })).data.state,
+    ).toBe("preparing");
+    await send({ state: "submitted", receipt: "Email of 31 Dec" });
+    expect(
+      (await send({ state: "preparing", checkedNotReceived: true })).status,
+    ).toBe(400);
+  });
