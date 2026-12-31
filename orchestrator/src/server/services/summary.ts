@@ -17,6 +17,7 @@ import {
   renderPromptTemplate,
 } from "./prompt-templates";
 import { filterProfileProjectsForAi } from "./resumeProjects";
+import { keepToResume, resumeTitles } from "./tailoring-truth";
 import {
   getWritingStyle,
   stripKeywordLimitFromConstraints,
