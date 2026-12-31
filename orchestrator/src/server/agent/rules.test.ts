@@ -24,3 +24,22 @@ import { parseResume } from "./proof";
 import { DEFAULT_RULES } from "./store";
 import { htmlToText } from "./text";
 
+// These tests are pure. Never open the real database.
+vi.mock("@server/db/index", () => ({ db: {} }));
+
+const facts: Facts = {
+  gradMonth: "2028-05",
+  degree: "B.Tech",
+  branch: "Civil Engineering",
+  cgpa: 8.1,
+  cgpaScale: 10,
+  backlogs: 0,
+  availableFrom: "2027-05-20",
+  fullTime: "yes",
+  cities: ["Bengaluru"],
+  relocate: "yes",
+  stipendMin: 20000,
+  ctcMin: null,
+  noc: null,
+  bond: "no",
+};
