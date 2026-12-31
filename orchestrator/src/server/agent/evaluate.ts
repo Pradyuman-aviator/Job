@@ -34,3 +34,26 @@ export type Context = {
   now: number;
   people: Map<string, number>;
 };
+
+export function readContext(rules = getRules()): Context {
+  const facts = readFacts();
+  const proof = listProof();
+  const listed = listedSkills();
+  const people = new Map<string, number>();
+  for (const row of all(
+    "SELECT company_key k, COUNT(*) n FROM agent_contacts WHERE tenant_id=? GROUP BY company_key",
+    tenant(),
+  ))
+    if (row.k) people.set(String(row.k), Number(row.n));
+  const stamp = createHash("sha1")
+    .update(
+      JSON.stringify([
+        facts,
+        rules,
+        listed,
+        proof.map((item) => [item.id, item.status, item.skills, item.domains]),
+      ]),
+    )
+    .digest("hex");
+  return { facts, rules, proof, listed, stamp, now: Date.now(), people };
+}
