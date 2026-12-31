@@ -387,3 +387,12 @@ export function saveAnswer(intent: string, context: string, raw: string): void {
     nowIso(),
     expires,
   );
+}
+
+export function deleteAnswer(intent: string, context: string): void {
+  run(
+    "DELETE FROM agent_answers WHERE tenant_id=? AND intent=? AND context=?",
+    tenant(),
+    intent,
+    context,
+  );
