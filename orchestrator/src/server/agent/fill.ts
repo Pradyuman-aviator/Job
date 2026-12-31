@@ -12,6 +12,10 @@ import type {
 } from "@shared/agent-types";
 import type { BrowserContext, Page } from "playwright-core";
 import { INTENT, readQuestion } from "./answers";
+import { checkForm, readFields } from "./form-check";
+import { listMatches, type Matches, matchQuestions } from "./matching";
+import { chat } from "./qwen";
+import { readKv } from "./store";
 
 export const FORM_HOSTS =
   /^(job-boards(\.eu)?\.greenhouse\.io|boards(\.eu)?\.greenhouse\.io|jobs(\.eu)?\.lever\.co|jobs\.ashbyhq\.com)$/;
