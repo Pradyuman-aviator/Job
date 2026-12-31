@@ -268,3 +268,12 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
             "",
           requisitionId: raw.jobId,
         };
+      } else reason = "The employer's board no longer lists this job.";
+    } else {
+      const response = await publicFetch(address.url);
+      if (response.ok) read = readJobPosting(await response.text()) ?? {};
+      else reason = `The page answered with ${response.status}.`;
+    }
+  } catch (error) {
+    reason = error instanceof Error ? error.message : reason;
+  }
