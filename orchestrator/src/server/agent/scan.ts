@@ -1,0 +1,103 @@
+/**
+ * Scanning and the life of an opening. A source that fails leaves its jobs
+ * untouched: "could not check" is never recorded as "nothing open".
+ */
+import { createHash } from "node:crypto";
+import { logger } from "@infra/logger";
+import { sanitizeUnknown } from "@infra/sanitize";
+import type {
+  AgentSource,
+  FormQuestion,
+  Opening,
+  ScanStatus,
+  SourceKind,
+  SourceState,
+} from "@shared/agent-types";
+import { readPlace } from "./eligibility";
+import { feedFor, type RawOpening } from "./feeds";
+import { readFamily, titleKey } from "./fit";
+import {
+  all,
+  get,
+  insert,
+  inTransaction,
+  newId,
+  nowIso,
+  patch,
+  type Row,
+  readKv,
+  run,
+  tenant,
+  writeKv,
+} from "./store";
+
+export type SourceRow = {
+  id: string;
+  kind: SourceKind;
+  token: string;
+  label: string;
+  added_via: string;
+  last_count: number | null;
+};
+
+export function toOpening(row: Row): Opening {
+  return {
+    id: String(row.id),
+    key: String(row.key),
+    sourceId: row.source_id as string | null,
+    sourceKind: row.source_kind as SourceKind,
+    sourceLabel: String(row.source_label),
+    employer: String(row.employer),
+    requisitionId: row.requisition_id as string | null,
+    title: String(row.title),
+    location: String(row.location),
+    url: String(row.url),
+    applyUrl: String(row.apply_url),
+    description: String(row.description),
+    postedAt: row.posted_at as string | null,
+    firstSeenAt: String(row.first_seen_at),
+    changedAt: row.changed_at as string | null,
+    verifiedAt: row.verified_at as string | null,
+    closedAt: row.closed_at as string | null,
+    deadlineAt: row.deadline_at as string | null,
+    state: row.state as Opening["state"],
+    route: row.route as Opening["route"],
+    decision: row.decision as Opening["decision"],
+    decidedAt: row.decided_at as string | null,
+    laterUntil: row.later_until as string | null,
+    changeNote: row.change_note as string | null,
+    firstShownOn: row.first_shown_on as string | null,
+    repostOf: row.repost_of as string | null,
+    questions: row.questions
+      ? (JSON.parse(String(row.questions)) as FormQuestion[])
+      : null,
+  };
+}
+
+export function getOpening(id: string): Opening | null {
+  const row = get(
+    "SELECT * FROM agent_openings WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
+  return row ? toOpening(row) : null;
+}
+
+const flat = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
+export const materialOf = (raw: {
+  title: string;
+  location: string;
+  description: string;
+  deadlineAt: string | null;
+}) =>
+  createHash("sha1")
+    .update(
+      [
+        flat(raw.title),
+        flat(raw.location),
+        flat(raw.description),
+        raw.deadlineAt,
+      ].join("|"),
+    )
+    .digest("hex");
+
