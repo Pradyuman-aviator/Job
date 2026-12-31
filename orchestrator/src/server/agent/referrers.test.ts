@@ -207,3 +207,12 @@ describe("finding people to ask", () => {
       sources: [{ label: url, url }],
       score,
     });
+    const best = pickBest([
+      found("Asha Rao", "a", 3),
+      found("asha rao", "b", 4),
+      ...[1, 2, 3, 4, 5, 6].map((n) => found(`Person ${n}`, `p${n}`, n)),
+    ]);
+    expect(best).toHaveLength(5);
+    expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
+      2,
+    );
