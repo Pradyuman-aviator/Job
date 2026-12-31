@@ -182,6 +182,7 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       opening.employer,
       opening.location,
       listAnswers(),
+      listMatches(),
     ),
     sheetSource: source,
     intro: {
