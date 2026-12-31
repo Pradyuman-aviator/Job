@@ -76,13 +76,102 @@ export async function readFields(page: Page): Promise<FormField[]> {
 }
 
 const digits = (value: string) => value.replace(/\D/g, "");
-const same = (typed: string, saved: string) => {
-  const flat = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/^https?:\/\/(?:www\.)?|\/+$/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+const flat = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/^https?:\/\/(?:www\.)?|\/+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+const EXACT = [
+  "email",
+  "phone",
+  "first_name",
+  "last_name",
+  "github",
+  "linkedin",
+  "portfolio",
+];
+
+/** Every date the text could mean, as year, month and day. Unnamed parts are null. */
+function readDates(value: string): Array<Array<number | null>> {
+  const text = value.toLowerCase().trim();
+  const year = Number(text.match(/\b20\d\d\b/)?.[0]);
+  if (!year) return [];
+  const rest = text.replace(String(year), " ");
+  const named = MONTHS.findIndex((month) =>
+    new RegExp(`\\b${month}[a-z]*\\b`).test(rest),
+  );
+  const numbers = (rest.match(/\d+/g) ?? []).map(Number);
+  if (named >= 0) return [[year, named + 1, numbers[0] ?? null]];
+  if (numbers.length === 0) return [[year, null, null]];
+  if (numbers.length === 1) return [[year, numbers[0], null]];
+  const [a, b] = numbers;
+  // 05/06/2027 is read as May or June, so neither is called wrong.
+  return /^20\d\d/.test(text)
+    ? [[year, a, b]]
+    : [
+        [year, b, a],
+        [year, a, b],
+      ].filter(([, month]) => month <= 12);
+}
+
+function readAmount(value: string): number | null {
+  const text = value.toLowerCase().replace(/(?<=\d),(?=\d)/g, "");
+  if (/^(?:none|nil|zero|no)\b/.test(text)) return 0;
+  const numbers = text.match(/\d+(?:\.\d+)?/g) ?? [];
+  if (numbers.length !== 1) return null;
+  const scale = /\blpa\b|lakh|\blacs?\b|\d\s*l\b/.test(text)
+    ? 100_000
+    : /\d\s*k\b|thousand/.test(text)
+      ? 1_000
+      : 1;
+  return Number(numbers[0]) * scale;
+}
+
+const DEGREES: Array<[string, RegExp]> = [
+  // Indian colleges and forms use B.E. and B.Tech for the same degree.
+  [
+    "btech",
+    /^(?:b\.?\s?tech|b\.?\s?e\b|bachelor'?s? of (?:technology|engineering))/i,
+  ],
+  ["bsc", /^(?:b\.?\s?sc|bachelor'?s? of science)\b/i],
+  ["mtech", /^(?:m\.?\s?tech|master'?s? of technology)\b/i],
+  ["mca", /^(?:mca|master'?s? of computer applications)\b/i],
+  ["bca", /^(?:bca|bachelor'?s? of computer applications)\b/i],
+];
+
+/** "ECE" and "Electronics & Communication" are one branch. */
+function sameBranch(typed: string, saved: string): boolean | null {
+  const [form, mine] = [typed, saved].map((value) =>
+    (value.toLowerCase().match(/[a-z]+/g) ?? []).filter(
+      (word) => !["and", "of", "in", "the", "b", "tech", "be"].includes(word),
+    ),
+  );
+  const initials = (words: string[]) => words.map((word) => word[0]).join("");
+  const plain = (words: string[]) =>
+    words.filter((word) => !/^engg?$|^engineering$/.test(word));
+  const [a, b] = [plain(form), plain(mine)];
+  if (a.length === 0 || a[0].startsWith("other")) return null;
+  const short = (one: string[], two: string[]) =>
+    one.length === 1 &&
+    [initials(two), initials(plain(two))].includes(one[0]) &&
+    two.length > 1;
+  if (short(a, mine) || short(b, form)) return true;
+  if (
+    a.every((word) => b.includes(word)) ||
+    b.every((word) => a.includes(word))
+  )
+    return true;
+  return a.some((word) => b.includes(word)) ? null : false;
+}
+
+/** Whether two ways of writing an answer agree. Null when rules cannot say. */
+export function agrees(
+  intent: string,
+  typed: string,
+  saved: string,
+): boolean | null {
   if (flat(typed) === flat(saved)) return true;
   // Phone boxes often add a country code or spaces.
   return (
