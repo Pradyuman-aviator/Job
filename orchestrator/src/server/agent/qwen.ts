@@ -189,3 +189,15 @@ export async function runQwen<T>(options: {
   } catch {
     throw new Error("Qwen's answer could not be read. Try again.");
   }
+  return { answer, steps, seen };
+}
+
+/** Keeps the newest pages whole and shortens older ones to fit its memory. */
+function trim(messages: Message[]): void {
+  let room = 24_000;
+  for (const message of [...messages].reverse()) {
+    if (message.role !== "tool") continue;
+    if (message.content.length > room)
+      message.content = `${message.content.slice(0, Math.max(room, 300))}\n(shortened)`;
+    room = Math.max(0, room - message.content.length);
+  }
