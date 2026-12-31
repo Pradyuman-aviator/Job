@@ -36,3 +36,19 @@ export type CheckState =
   | "missing"
   | "conflict";
 
+export type CheckKey =
+  | "gradBatch"
+  | "degree"
+  | "cgpa"
+  | "backlogs"
+  | "experience"
+  | "seniority"
+  | "location"
+  | "workAuth"
+  | "dates"
+  | "stipend"
+  | "ctc"
+  | "bond"
+  | "ppo"
+  | "noc";
+
