@@ -22,3 +22,14 @@ vi.mock("./OtherPages", () => ({
   SourcesPage: () => null,
 }));
 
+const Address = () => {
+  const { pathname, search } = useLocation();
+  return <output>{pathname + search}</output>;
+};
+const at = (pathname: string) => ({
+  pathname,
+  search: "",
+  hash: "",
+  state: null,
+  key: "test",
+});
