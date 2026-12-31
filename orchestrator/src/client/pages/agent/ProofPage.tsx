@@ -6,14 +6,18 @@ import { readResumeFile } from "./resume-file";
 
 type Data = { items: ProofItem[]; listed: string[] };
 
-function Import({ open }: { open: boolean }) {
-  const add = useAct(
-    (body: { text: string; name?: string }) =>
-      send<{ added: number; listed: number }>("POST", "/proof/import", body),
-    (result) =>
-      result.added > 0
-        ? `${plural(result.added, "line")} added. Check each one.`
-        : "Nothing new was found in that file",
+function Import() {
+  const said = (result: { added: number }) =>
+    result.added > 0
+      ? `${plural(result.added, "line")} added. Check each one.`
+      : "Nothing new was found in that resume";
+  const save = (body: { text: string; name?: string }) =>
+    send<{ added: number; listed: number }>("POST", "/proof/import", body);
+  const add = useAct(save, said);
+  const addFile = useAct(
+    async (file: File) =>
+      save({ text: await readResumeFile(file), name: file.name }),
+    said,
   );
   const pick = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
