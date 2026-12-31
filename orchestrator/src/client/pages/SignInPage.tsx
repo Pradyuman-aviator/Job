@@ -32,6 +32,7 @@ import {
 } from "../lib/remembered-auth-users";
 import { rememberPendingSsoFlow } from "../lib/sso-flow";
 import { SSO_PROVIDER_ICONS } from "../lib/sso-providers";
+import { Entry } from "./agent/Entry";
 
 type AuthMode = "sign-in" | "signup";
 
@@ -193,166 +194,164 @@ export function SignInPage() {
   const description =
     authMode === "signup"
       ? "Create your JobOps account for this hosted workspace."
-      : "Enter your JobOps username and password.";
+      : "Enter your username and password.";
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(120,119,198,0.08),_transparent_45%),linear-gradient(180deg,_rgba(15,23,42,0.02),_transparent_30%)] px-4 py-16">
-      <div className="mx-auto flex min-h-[70vh] max-w-md items-center">
-        <Card className="w-full border-border/60 bg-background/95 shadow-xl">
-          <CardHeader className="space-y-2">
-            <CardTitle className="text-2xl tracking-tight">{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {hostedSignupEnabled ? (
-              <Tabs
-                value={authMode}
-                onValueChange={(value) => resetFormFeedback(value as AuthMode)}
-                className="mb-5"
-              >
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger
-                    value="sign-in"
-                    onClick={() => resetFormFeedback("sign-in")}
-                  >
-                    Sign in
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="signup"
-                    onClick={() => resetFormFeedback("signup")}
-                  >
-                    Create account
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            ) : null}
-            {authMode === "sign-in" && rememberedUsers.length > 0 ? (
-              <div className="mb-5 space-y-2">
-                <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Remembered on this browser
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {rememberedUsers.map((user) => (
-                    <Button
-                      key={user.username}
-                      type="button"
-                      variant={
-                        username.trim() === user.username
-                          ? "secondary"
-                          : "outline"
-                      }
-                      size="sm"
-                      className="h-8 max-w-full px-2.5"
-                      disabled={isBusy}
-                      onClick={() => {
-                        setUsername(user.username);
-                        setPassword("");
-                        setErrorMessage(null);
-                      }}
-                    >
-                      <span className="truncate">
-                        {user.displayName ?? user.username}
-                      </span>
-                    </Button>
-                  ))}
-                </div>
+    <Entry>
+      <Card className="w-full border-0 bg-transparent shadow-none">
+        <CardHeader className="space-y-2">
+          <CardTitle className="text-2xl tracking-tight">{title}</CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {hostedSignupEnabled ? (
+            <Tabs
+              value={authMode}
+              onValueChange={(value) => resetFormFeedback(value as AuthMode)}
+              className="mb-5"
+            >
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger
+                  value="sign-in"
+                  onClick={() => resetFormFeedback("sign-in")}
+                >
+                  Sign in
+                </TabsTrigger>
+                <TabsTrigger
+                  value="signup"
+                  onClick={() => resetFormFeedback("signup")}
+                >
+                  Create account
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          ) : null}
+          {authMode === "sign-in" && rememberedUsers.length > 0 ? (
+            <div className="mb-5 space-y-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Remembered on this browser
               </div>
-            ) : null}
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              {authMode === "signup" ? (
-                <div className="space-y-2">
-                  <label
-                    className="text-sm font-medium"
-                    htmlFor="auth-display-name"
-                  >
-                    Name
-                  </label>
-                  <Input
-                    id="auth-display-name"
-                    autoComplete="name"
-                    value={displayName}
-                    onChange={(event) =>
-                      setDisplayName(event.currentTarget.value)
+              <div className="flex flex-wrap gap-2">
+                {rememberedUsers.map((user) => (
+                  <Button
+                    key={user.username}
+                    type="button"
+                    variant={
+                      username.trim() === user.username
+                        ? "secondary"
+                        : "outline"
                     }
-                    placeholder="Your name"
+                    size="sm"
+                    className="h-8 max-w-full px-2.5"
                     disabled={isBusy}
-                  />
-                </div>
-              ) : null}
-              <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="auth-username">
-                  Username
-                </label>
-                <Input
-                  id="auth-username"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(event) => setUsername(event.currentTarget.value)}
-                  placeholder="Enter username"
-                  disabled={isBusy}
-                />
+                    onClick={() => {
+                      setUsername(user.username);
+                      setPassword("");
+                      setErrorMessage(null);
+                    }}
+                  >
+                    <span className="truncate">
+                      {user.displayName ?? user.username}
+                    </span>
+                  </Button>
+                ))}
               </div>
+            </div>
+          ) : null}
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            {authMode === "signup" ? (
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="auth-password">
-                  Password
+                <label
+                  className="text-sm font-medium"
+                  htmlFor="auth-display-name"
+                >
+                  Name
                 </label>
                 <Input
-                  id="auth-password"
-                  type="password"
-                  autoComplete={
-                    authMode === "signup" ? "new-password" : "current-password"
+                  id="auth-display-name"
+                  autoComplete="name"
+                  value={displayName}
+                  onChange={(event) =>
+                    setDisplayName(event.currentTarget.value)
                   }
-                  value={password}
-                  onChange={(event) => setPassword(event.currentTarget.value)}
-                  placeholder="Enter password"
+                  placeholder="Your name"
                   disabled={isBusy}
                 />
-              </div>
-              {errorMessage ? (
-                <p className="text-sm text-destructive" role="alert">
-                  {errorMessage}
-                </p>
-              ) : null}
-              <Button className="w-full" type="submit" disabled={isBusy}>
-                {isBusy
-                  ? authMode === "signup"
-                    ? "Creating account..."
-                    : "Signing in..."
-                  : authMode === "signup"
-                    ? "Create account"
-                    : "Sign in"}
-              </Button>
-            </form>
-            {ssoProviders.length > 0 ? (
-              <div className="mt-6 space-y-3">
-                <div className="flex items-center gap-3">
-                  <Separator className="flex-1" />
-                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    or continue with
-                  </span>
-                  <Separator className="flex-1" />
-                </div>
-                {ssoProviders.map((provider) => {
-                  const ProviderIcon = SSO_PROVIDER_ICONS[provider.id];
-                  return (
-                    <Button
-                      key={provider.id}
-                      type="button"
-                      variant="outline"
-                      className="w-full"
-                      disabled={isBusy}
-                      onClick={() => void handleSsoSignIn(provider)}
-                    >
-                      <ProviderIcon className="mr-2 h-4 w-4" />
-                      Continue with {provider.displayName}
-                    </Button>
-                  );
-                })}
               </div>
             ) : null}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="auth-username">
+                Username
+              </label>
+              <Input
+                id="auth-username"
+                autoComplete="username"
+                value={username}
+                onChange={(event) => setUsername(event.currentTarget.value)}
+                placeholder="Enter username"
+                disabled={isBusy}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="auth-password">
+                Password
+              </label>
+              <Input
+                id="auth-password"
+                type="password"
+                autoComplete={
+                  authMode === "signup" ? "new-password" : "current-password"
+                }
+                value={password}
+                onChange={(event) => setPassword(event.currentTarget.value)}
+                placeholder="Enter password"
+                disabled={isBusy}
+              />
+            </div>
+            {errorMessage ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errorMessage}
+              </p>
+            ) : null}
+            <Button className="w-full" type="submit" disabled={isBusy}>
+              {isBusy
+                ? authMode === "signup"
+                  ? "Creating account..."
+                  : "Signing in..."
+                : authMode === "signup"
+                  ? "Create account"
+                  : "Sign in"}
+            </Button>
+          </form>
+          {ssoProviders.length > 0 ? (
+            <div className="mt-6 space-y-3">
+              <div className="flex items-center gap-3">
+                <Separator className="flex-1" />
+                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  or continue with
+                </span>
+                <Separator className="flex-1" />
+              </div>
+              {ssoProviders.map((provider) => {
+                const ProviderIcon = SSO_PROVIDER_ICONS[provider.id];
+                return (
+                  <Button
+                    key={provider.id}
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={isBusy}
+                    onClick={() => void handleSsoSignIn(provider)}
+                  >
+                    <ProviderIcon className="mr-2 h-4 w-4" />
+                    Continue with {provider.displayName}
+                  </Button>
+                );
+              })}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+    </Entry>
   );
 }

@@ -479,6 +479,63 @@
   padding: 0.35rem 0;
 }
 
+/* Account and sign-in. Shared JobOps controls pick up the sheet colours here. */
+.ja.ja-entry {
+  --background: var(--sheet);
+  --card: transparent;
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --muted-foreground: var(--soft);
+  --border: var(--line);
+  --destructive: var(--hot);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.ja-entry-art {
+  padding: 2.4rem clamp(1.2rem, 5vw, 5rem);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+}
+.ja-entry-art img {
+  width: min(100%, 33rem);
+  height: auto;
+  align-self: center;
+  mix-blend-mode: multiply;
+}
+.ja-entry-art p:last-child {
+  font: 500 1.35rem / 1.35 var(--head);
+  max-width: 30ch;
+}
+.ja-entry-form {
+  background: var(--sheet);
+  border-left: 1.5px solid var(--rule);
+  padding: 2.4rem clamp(1.2rem, 5vw, 5rem);
+  display: grid;
+  align-content: center;
+}
+.ja-entry-form > * {
+  width: 100%;
+  max-width: 26rem;
+}
+.ja-entry button[type="submit"] {
+  background: var(--ink);
+  color: #fff;
+}
+.ja-entry button[type="submit"]:hover {
+  background: #24505f;
+}
+.ja-password {
+  position: relative;
+}
+.ja .ja-password input {
+  padding-right: 4.6rem;
+}
+.ja .ja-password button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
 @media (max-width: 62rem) {
   .ja-two {
     grid-template-columns: minmax(0, 1fr);
@@ -488,7 +545,8 @@
   }
 }
 @media (max-width: 48rem) {
-  .ja {
+  .ja,
+  .ja.ja-entry {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
@@ -535,5 +593,20 @@
   }
   .ja-empty img {
     max-width: 14rem;
+  }
+  .ja-entry-art {
+    padding: 1.2rem;
+  }
+  .ja-entry-art img {
+    width: min(70%, 15rem);
+  }
+  .ja-entry-art p:last-child {
+    font-size: 1.1rem;
+  }
+  .ja-entry-form {
+    border-left: 0;
+    border-top: 1.5px solid var(--rule);
+    padding: 1.6rem 1.2rem 3rem;
+    align-content: start;
   }
 }
