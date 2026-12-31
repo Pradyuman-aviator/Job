@@ -437,3 +437,71 @@ agentRouter.patch(
     ok(res, null);
   }),
 );
+
+agentRouter.get(
+  "/sources",
+  asyncRoute(async (_req, res) => ok(res, listSources())),
+);
+agentRouter.post(
+  "/sources",
+  asyncRoute(async (req, res) => {
+    const { url } = parse(
+      z.object({
+        url: z.string().trim().url("Paste the careers page link").max(2000),
+      }),
+      req,
+    );
+    const board = await attempt(() => readJobAddress(url).board);
+    if (!board)
+      throw badRequest(
+        "This careers page is not on Greenhouse, Lever, Ashby or SmartRecruiters. Add single job links instead.",
+      );
+    const token =
+      board.kind === "smartrecruiters"
+        ? new URL(url).pathname.split("/").filter(Boolean)[0]
+        : board.token;
+    // Read it before saving, so a wrong link never becomes a silent source.
+    await attempt(() => feedFor(board.kind).list(token));
+    const id = addSource(board.kind, token, prettify(token), "you");
+    const source = getSource(id);
+    const added = source ? await scanSource(source) : 0;
+    ok(res, { id, added }, 201);
+  }),
+);
+agentRouter.post(
+  "/sources/discover",
+  asyncRoute(async (_req, res) => ok(res, await discoverEmployers())),
+);
+agentRouter.post(
+  "/sources/:id/scan",
+  asyncRoute(async (req, res) => {
+    const source = getSource(param(req));
+    if (!source) throw notFound();
+    ok(res, { added: await attempt(() => scanSource(source)) });
+  }),
+);
+agentRouter.patch(
+  "/sources/:id",
+  asyncRoute(async (req, res) => {
+    const { state } = parse(
+      z.object({ state: z.enum(["watching", "paused"]) }),
+      req,
+    );
+    patch("agent_sources", param(req), { state });
+    ok(res, null);
+  }),
+);
+
+const rulesSchema = z
+  .object({
+    maxYears: z.number().int().min(0).max(10),
+    allowSenior: z.boolean(),
+    includeRemoteUnstated: z.boolean(),
+    dailyLimit: z.number().int().min(3).max(10),
+    coachOn: z.boolean(),
+  })
+  .partial();
+agentRouter.get(
+  "/rules",
+  asyncRoute(async (_req, res) => ok(res, getRules())),
+);
