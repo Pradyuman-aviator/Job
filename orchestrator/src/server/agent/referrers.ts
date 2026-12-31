@@ -217,3 +217,11 @@ export async function peopleOnGitHub(
       if (/limited number/.test(error.message)) throw error;
       return [];
     });
+    const counts = new Map<string, number>();
+    for (const { author } of commits)
+      if (author?.type === "User" && !/bot\b|-ci$/i.test(author.login))
+        counts.set(author.login, (counts.get(author.login) ?? 0) + 1);
+    for (const [login, count] of counts)
+      if (count > (work.get(login)?.commits ?? 0))
+        work.set(login, { commits: count, repo, shared });
+  }
