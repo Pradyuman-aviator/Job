@@ -527,10 +527,9 @@
   gap: 0.7rem;
 }
 
-/* Lists with rules between rows, not separate cards */
-.ja-list {
-  background: var(--sheet);
-  border: 1.5px solid var(--rule);
+/* Lists: one box, with a drawn line between rows */
+.ja-list > li {
+  padding: 1rem 1.3rem;
 }
 .ja-list > li {
   padding: 0.8rem 1.15rem;
