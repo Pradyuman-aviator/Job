@@ -139,3 +139,12 @@ async function readPdf(file: File): Promise<string> {
   } finally {
     await task.destroy();
   }
+}
+
+export async function readResumeFile(file: File): Promise<string> {
+  const kind = file.name.toLowerCase().match(/\.(pdf|tex|txt|md)$/)?.[1];
+  if (!kind) throw new Error("Choose a PDF, .tex, .txt or .md file.");
+  if (file.size > MAX_BYTES)
+    throw new Error("Choose a file smaller than 10 MB.");
+  return kind === "pdf" ? readPdf(file) : file.text();
+}
