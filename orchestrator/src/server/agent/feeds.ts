@@ -104,3 +104,26 @@ type LeverJob = {
   applyUrl: string;
   workplaceType?: string;
 };
+const lever: Feed = {
+  async list(token) {
+    const jobs = await getJson<LeverJob[]>(
+      `https://api.lever.co/v0/postings/${slug(token)}?mode=json`,
+    );
+    return jobs.map((job) => {
+      const places = job.categories?.allLocations?.length
+        ? job.categories.allLocations
+        : [job.categories?.location ?? ""];
+      if (job.workplaceType === "remote" && !/remote/i.test(places.join()))
+        places.push("Remote");
+      return {
+        jobId: job.id,
+        employer: null,
+        title: job.text.trim(),
+        location: places.filter(Boolean).join("; "),
+        url: job.hostedUrl,
+        applyUrl: job.applyUrl,
+        description: [
+          job.descriptionPlain,
+          ...(job.lists ?? []).map(
+            (list) => `${list.text}\n${htmlToText(list.content)}`,
+          ),
