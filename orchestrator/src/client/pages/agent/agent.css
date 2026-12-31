@@ -367,3 +367,15 @@
   gap: 0.3rem 1.2rem;
   align-items: center;
 }
+.ja-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ja blockquote {
+  border-left: 2px solid var(--line);
+  padding-left: 0.75rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
