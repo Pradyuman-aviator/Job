@@ -96,3 +96,11 @@ type LeverJob = {
     allLocations?: string[];
     commitment?: string;
   };
+  createdAt?: number;
+  descriptionPlain?: string;
+  lists?: Array<{ text: string; content: string }>;
+  additionalPlain?: string;
+  hostedUrl: string;
+  applyUrl: string;
+  workplaceType?: string;
+};
