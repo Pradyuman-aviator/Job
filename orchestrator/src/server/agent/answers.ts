@@ -62,3 +62,10 @@ export const INTENTS: IntentDefinition[] = [
     "yes_no",
     60,
   ),
+  def(
+    "stipend_min",
+    "Lowest monthly stipend you would accept?",
+    "Rupees per month. Never used as a yearly CTC.",
+    "inr_per_month",
+    120,
+  ),
