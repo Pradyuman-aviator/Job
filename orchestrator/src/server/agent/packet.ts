@@ -77,12 +77,8 @@ function shortClaim(text: string): string {
 const VERB =
   /^(built|fixed|added|authored|created|designed|wrote|led|made|shipped|replaced|broke|generated|deployed|developed|implemented|hardened|improved)\b/i;
 
-export function draftIntro(
-  opening: Opening,
-  lead: ProofItem[],
-  to: string | null,
-): string {
-  const claims = lead
+export const claimLines = (lead: ProofItem[]): string[] =>
+  lead
     .filter((item) => VERB.test(item.text))
     .slice(0, 2)
     .map((item) => {
