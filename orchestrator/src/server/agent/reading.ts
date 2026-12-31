@@ -122,7 +122,6 @@ export function checkReading(raw: RawReading, posting: string): Reading {
         ? { quote: degree_quote, anyBranch: raw.degree_rule === "any_branch" }
         : null,
     years:
-      years !== null &&
       years >= 0 &&
       years <= 20 &&
       quoted(years_quote) &&
