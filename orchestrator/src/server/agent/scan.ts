@@ -31,3 +31,11 @@ import {
   writeKv,
 } from "./store";
 
+export type SourceRow = {
+  id: string;
+  kind: SourceKind;
+  token: string;
+  label: string;
+  added_via: string;
+  last_count: number | null;
+};
