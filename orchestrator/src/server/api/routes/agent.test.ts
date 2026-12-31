@@ -42,3 +42,10 @@ describe.sequential("Job Agent", () => {
   afterEach(async () => {
     await stopServer({ server, closeDb, tempDir });
   });
+
+  async function call<T>(method: string, path: string, body?: unknown) {
+    const response = await fetch(`${baseUrl}/api/agent${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
