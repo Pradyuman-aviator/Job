@@ -277,6 +277,9 @@ function PacketView({ id }: { id: string }) {
     () => send<FillReport>("POST", `/openings/${id}/fill`),
     "Form filled. Check it, then submit it yourself.",
   );
+  const recheck = useAct(() =>
+    send<FormCheck>("POST", `/openings/${id}/check-form`),
+  );
   const studio = useAct(() =>
     send<{ jobId: string }>("POST", `/openings/${id}/studio`),
   );
