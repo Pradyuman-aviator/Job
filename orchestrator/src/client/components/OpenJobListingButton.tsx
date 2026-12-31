@@ -11,6 +11,7 @@ interface OpenJobListingButtonProps {
   shortcut?: string;
   disabled?: boolean;
   size?: VariantProps<typeof buttonVariants>["size"];
+  variant?: VariantProps<typeof buttonVariants>["variant"];
   onClick?: () => void;
 }
 
@@ -19,6 +20,7 @@ export const OpenJobListingButton: React.FC<OpenJobListingButtonProps> = ({
   className,
   shortcut,
   size = "sm",
+  variant = "outline",
   disabled = false,
   onClick,
 }) => {
@@ -40,7 +42,7 @@ export const OpenJobListingButton: React.FC<OpenJobListingButtonProps> = ({
   return (
     <Button
       asChild
-      variant="outline"
+      variant={variant}
       size={size}
       className={cn("gap-1", className)}
     >
