@@ -131,3 +131,17 @@ async function nextEmployers(): Promise<Array<{ name: string; site: string }>> {
     .sort((a, b) => (looked[a.site] ?? "").localeCompare(looked[b.site] ?? ""))
     .slice(0, EMPLOYERS_A_RUN);
 }
+
+async function searchEmployers(
+  state: QwenWork,
+  toolbox: Toolbox,
+): Promise<void> {
+  const looked = readKv<Record<string, string>>("qwen_looked", {});
+  for (const { name, site } of await nextEmployers()) {
+    state.now = `Looking for jobs at ${name}`;
+    const entry: QwenWork["employers"][number] = {
+      name,
+      at: nowIso(),
+      result: "failed",
+      detail: "",
+    };
