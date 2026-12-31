@@ -602,6 +602,7 @@
 }
 .ja-state:is(.satisfied, .ready, .ok) {
   color: var(--ok);
+  background-image: var(--icon-tick);
 }
 .ja-state.missing,
 .ja-state.conflict,
