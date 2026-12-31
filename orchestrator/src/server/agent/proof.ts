@@ -242,3 +242,14 @@ export function addProof(group: string, text: string, url: string | null) {
     ) + 1;
   return saveNew({ group, text, url }, "Added by you", position);
 }
+
+export function updateProof(
+  id: string,
+  change: { status?: ProofStatus; text?: string; sourceUrl?: string | null },
+): void {
+  const row: Row = {};
+  if (change.status) row.status = change.status;
+  if (change.sourceUrl !== undefined) {
+    row.source_url = change.sourceUrl;
+    row.link_status = "unchecked";
+  }
