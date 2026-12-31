@@ -9,3 +9,15 @@ import {
   wasSeen,
 } from "./qwen";
 
+const text = { type: "string" };
+const ANSWER = {
+  type: "object",
+  properties: {
+    answer: text,
+    jobs: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { title: text, employer: text, location: text, url: text },
+        required: ["title", "employer", "location", "url"],
+      },
