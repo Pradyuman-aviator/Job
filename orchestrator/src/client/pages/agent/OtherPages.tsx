@@ -650,6 +650,13 @@ export function SourcesPage() {
     (a, b) =>
       Number(troubled(b)) - Number(troubled(a)) || b.openings - a.openings,
   );
+  const words = find.trim().toLowerCase();
+  const named = list.filter((source) =>
+    source.label.toLowerCase().includes(words),
+  );
+  // Employers with a problem come first and are never folded away.
+  const FIRST = Math.max(12, list.filter(troubled).length);
+  const shown = everyone || words ? named : named.slice(0, FIRST);
   return (
     <>
       <Head
