@@ -268,11 +268,13 @@ export function SignInPage() {
                   Name
                 </label>
                 <Input
-                  id="auth-username"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(event) => setUsername(event.currentTarget.value)}
-                  placeholder="Enter username"
+                  id="auth-display-name"
+                  autoComplete="name"
+                  value={displayName}
+                  onChange={(event) =>
+                    setDisplayName(event.currentTarget.value)
+                  }
+                  placeholder="Your name"
                   disabled={isBusy}
                 />
               </div>
