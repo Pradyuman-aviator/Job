@@ -45,7 +45,9 @@ export type Context = {
   rules: AgentRules;
   proof: ProofItem[];
   listed: string[];
-  stamp: string;
+  /** Eligibility depends on answers and rules, role fit only on proof. */
+  answersStamp: string;
+  proofStamp: string;
   now: number;
   people: Map<string, number>;
   readings: Map<string, { material: string; at: string; reading: Reading }>;
