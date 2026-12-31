@@ -485,3 +485,32 @@ export async function peopleOnSite(
       const page = await readPage(toolbox, url);
       add(page, "post");
     }
+  }
+
+  const people: Found[] = [];
+  for (const { page, kind } of pages) {
+    onStep(`Looking for names on ${page.url}`);
+    const named = await namesOn(page, job.employer, kind, ask);
+    const names = named.map((item) => item.name).filter(Boolean);
+    for (const { name, role } of named) {
+      if (!isName(name, job.employer)) continue;
+      const beside = roleBeside(page.text, name, role, job.employer, names);
+      if (beside === null) continue;
+      const score = roleScore(beside) + (kind === "post" && !beside ? 2 : 0);
+      if (score < 2) continue;
+      people.push({
+        name,
+        about: beside,
+        why:
+          kind === "team"
+            ? `Listed on a page about ${job.employer}`
+            : `Wrote a post on the ${job.employer} blog. Check that they still work there`,
+        hook:
+          kind === "team"
+            ? `the ${job.employer} website`
+            : `your post on the ${job.employer} blog`,
+        sources: [
+          {
+            label: clip(page.title || pathOf(page.url), 70),
+            url: page.url,
+          },
