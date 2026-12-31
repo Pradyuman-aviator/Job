@@ -207,66 +207,49 @@ function AccountSetup({ onComplete }: { onComplete: () => void }) {
   };
 
   return (
-    <>
-      <PageHeader
-        icon={UserPlus}
-        title="Create your workspace account"
-        subtitle="This private account owns your Job Ops workspace."
-      />
-      <PageMain>
-        <Card className="mx-auto max-w-2xl border-border/60 shadow-none">
-          <CardContent className="p-6 sm:p-8">
-            <form className="space-y-5" onSubmit={submit}>
-              <div className="space-y-5">
-                <Field label="Username">
-                  <Input
-                    aria-label="Username"
-                    autoComplete="username"
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field label="Password">
-                  <div className="relative">
-                    <Input
-                      aria-label="Password"
-                      autoComplete="new-password"
-                      className="pr-10"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      required
-                      minLength={8}
-                    />
-                    <button
-                      type="button"
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                      onClick={() => setShowPassword((visible) => !visible)}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </Field>
-              </div>
-              <div className="flex justify-end">
-                <Button type="submit" disabled={busy}>
-                  {busy ? "Creating account…" : "Create account"}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </PageMain>
-    </>
+    <Entry>
+      <h1>Create your account</h1>
+      <p className="soft">
+        It only exists on this computer and keeps other people out of your
+        answers.
+      </p>
+      <form className="ja-form" onSubmit={submit}>
+        <label>
+          Username
+          <input
+            autoComplete="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            required
+          />
+        </label>
+        <div className="ja-password">
+          <label>
+            Password
+            <input
+              autoComplete="new-password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={8}
+              placeholder="At least 8 characters"
+            />
+          </label>
+          <button
+            type="button"
+            className="plain"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword((visible) => !visible)}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+        <button type="submit" disabled={busy}>
+          {busy ? "Creating account" : "Create account"}
+        </button>
+      </form>
+    </Entry>
   );
 }
 
