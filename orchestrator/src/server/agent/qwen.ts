@@ -63,3 +63,12 @@ export const chat: Chat = async (body) => {
   return ((await response.json()) as { message: Message }).message;
 };
 
+/** The crawler is a separate project. It is optional. */
+export function crawlerDir(): string | null {
+  const root = resolve(process.cwd(), "..");
+  const places = process.env.WEB_CRAWLER_DIR
+    ? [process.env.WEB_CRAWLER_DIR]
+    : [join(root, "../WebCrawler"), join(root, "../../scout-mcp")];
+  return (
+    places.find((place) => existsSync(join(place, "package.json"))) ?? null
+  );
