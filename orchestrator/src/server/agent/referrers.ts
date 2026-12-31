@@ -423,3 +423,15 @@ export async function peopleOnSite(
     const host = hostOf(link);
     return host === base || host.endsWith(`.${base}`) || host === site;
   };
+  const pathOf = (link: string) => new URL(link).pathname;
+  const links = home.links.filter((link) => own(link.url));
+  const team = links
+    .filter((link) => TEAM.test(pathOf(link.url)))
+    .map((link) => link.url);
+  if (team.length === 0)
+    team.push(`https://${base}/about`, `https://${base}/team`);
+  const blog =
+    links.find(
+      (link) => /engineering|tech/i.test(link.url) && BLOG.test(link.url),
+    ) ?? links.find((link) => BLOG.test(link.url));
+
