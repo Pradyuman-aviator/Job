@@ -120,6 +120,9 @@ run("Checking the database.", process.execPath, [
   "src/server/db/migrate.ts",
 ]);
 
+const typst = await findTypst(root);
+if (typst) process.env.TYPST_BIN = typst;
+
 const log = join(process.env.DATA_DIR, "server.log");
 console.log("Starting.");
 const server = spawn(
