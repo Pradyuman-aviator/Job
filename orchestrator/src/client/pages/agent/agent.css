@@ -198,3 +198,13 @@
   border-block: 1px solid var(--rule);
   overflow: hidden;
 }
+.ja-block div {
+  padding: 0.4rem 0.75rem 0.5rem 1.15rem;
+  /* Each cell draws its own left rule; the first one hides under the frame. */
+  box-shadow: -1px 0 0 var(--line);
+  min-width: 0;
+}
+.ja-block dt {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
