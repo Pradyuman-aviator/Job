@@ -847,3 +847,16 @@ function RulesForm() {
                 onClick={() =>
                   save.mutate(draft, { onSuccess: () => setDraft({}) })
                 }
+              >
+                Save rules
+              </button>
+              <button type="button" onClick={() => setDraft({})}>
+                Keep the old rules
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
