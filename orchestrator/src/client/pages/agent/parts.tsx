@@ -351,6 +351,17 @@ export function Decide({ item }: { item: EvaluatedOpening }) {
   );
 }
 
+/** A warning, not a verdict. The job stays in the list. */
+export function GhostNote({ item }: { item: EvaluatedOpening }) {
+  if (!item.ghost) return null;
+  return (
+    <p className="ja-note">
+      <strong>May be a ghost job.</strong> {item.ghost} Ask someone there if
+      they are still hiring before you spend time on it.
+    </p>
+  );
+}
+
 export function OpeningCard({ item }: { item: EvaluatedOpening }) {
   const { opening } = item;
   return (
