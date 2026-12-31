@@ -69,3 +69,10 @@ function AnswerForm({
     (next: string) => send("PUT", "/answers", { intent, context, value: next }),
     "Answer saved",
   );
+  const id = `answer-${intent}-${context.replace(/\W+/g, "-")}`;
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    save.mutate(String(new FormData(event.currentTarget).get("value") ?? ""), {
+      onSuccess: done,
+    });
+  };
