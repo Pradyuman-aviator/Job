@@ -181,3 +181,10 @@ const toItem = (row: Row): ProofItem => ({
   domains: JSON.parse(String(row.domains)) as string[],
   origin: String(row.origin),
 });
+
+export function listProof(): ProofItem[] {
+  return all(
+    "SELECT * FROM agent_proof WHERE tenant_id=? ORDER BY position",
+    tenant(),
+  ).map(toItem);
+}
