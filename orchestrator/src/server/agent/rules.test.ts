@@ -192,3 +192,63 @@ function proof(id: string, text: string, group = "Project"): ProofItem {
     domains: [],
     origin: "test",
   };
+}
+
+describe("claims", () => {
+  const items = [
+    proof("a", "Added per-request latency (durationMs) to the request log used to catch performance regressions", "cBioPortal | Java, SQL"),
+    proof("b", "Authored 23 pull requests to the backend; 10 merged by maintainers", "cBioPortal | Java, SQL"),
+  ];
+  it("passes a defensible sentence and blocks an invented number", () => {
+    const [good, invented] = checkClaims(
+      "I added per-request latency to the cBioPortal request log. I reduced cBioPortal request latency by 40%.",
+      items,
+      [],
+    );
+    expect(good).toMatchObject({ ok: true, proofId: "a" });
+    expect(invented.ok).toBe(false);
+    expect(invented.reason).toContain("40%");
+  });
+  it("does not join numbers from different proof", () => {
+    expect(checkClaims("I authored 10 pull requests to the cBioPortal backend and 23 merged.", [items[0]], [])[0].ok).toBe(false);
+  });
+  it("blocks a skill that was never shown", () => {
+    expect(checkClaims("I built backend services in Rust.", items, [])[0].reason).toContain("Rust");
+  });
+  it("respects a claim you blocked, and warns about a dead link", () => {
+    const blocked = { ...items[1], status: "blocked" as const };
+    expect(checkClaims("I authored 23 pull requests to the backend.", [blocked], [])[0].reason).toContain("blocked");
+    const dead = { ...items[1], linkStatus: "broken" as const };
+    expect(checkClaims("I authored 23 pull requests to the backend.", [dead], [])[0].reason).toContain("link is dead");
+  });
+});
+
+describe("form questions (CloudSEK)", () => {
+  const saved = (intent: string, value: string, context = "") => ({
+    intent,
+    context,
+    value,
+    unit: "inr_per_month" as const,
+    approvedAt: "2026-12-31T00:00:00.000Z",
+    expiresAt: null,
+    stale: false,
+  });
+  it("leaves CTC blank when only a stipend is known", () => {
+    const rows = buildSheet(
+      [
+        { label: "What is your current CTC?", required: true, type: "input_text" },
+        { label: "What is your expected CTC?*", required: true, type: "input_text" },
+        { label: "What is your notice period?", required: false, type: "input_text" },
+        { label: "Are you comfortable working from our Bangalore office?", required: true, type: "select" },
+      ],
+      "CloudSEK",
+      "Bengaluru",
+      [saved("stipend_min", "20000"), saved("expected_stipend", "25000", "CloudSEK")],
+    );
+    expect(rows.map((row) => row.intent)).toEqual(["current_ctc", "expected_ctc", "notice_period", "location_ok"]);
+    expect(rows.every((row) => row.status === "needs_you" && row.value === null)).toBe(true);
+  });
+  it("keeps private and consent questions for you", () => {
+    expect(readQuestion("Gender", "X", "").personal).toBe(true);
+    expect(readQuestion("I consent to the privacy policy", "X", "").consent).toBe(true);
+  });
