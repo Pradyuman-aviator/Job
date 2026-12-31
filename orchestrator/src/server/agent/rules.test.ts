@@ -138,7 +138,10 @@ describe("eligibility", () => {
       facts,
       DEFAULT_RULES,
     );
-    expect(find(checks, "degree")).toMatchObject({ state: "conflict", resolveBy: "employer" });
+    expect(find(checks, "degree")).toMatchObject({
+      state: "conflict",
+      resolveBy: "employer",
+    });
     expect(verdictOf(checks)).toBe("check");
   });
   it("excludes a strict computer science rule", () => {
