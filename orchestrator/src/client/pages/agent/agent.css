@@ -807,7 +807,11 @@
   .ja-nav:not([data-open="true"]) ul {
     display: none;
   }
-  .ja-nav li a {
+  .ja-nav .rest {
+    margin-top: 0;
+  }
+  .ja-nav li a,
+  .ja .rest .ja-nav-button {
     min-height: 2.75rem;
     margin-left: 0;
   }
