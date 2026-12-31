@@ -103,6 +103,9 @@ export async function openCrawler(
         { timeout: 130_000 },
       );
       const parts = result.content as Array<{ type: string; text?: string }>;
+      const { status } = (result.structuredContent ?? {}) as {
+        status?: string;
+      };
       return {
         ok: !result.isError,
         text: parts.map((part) => part.text ?? "").join("\n"),
