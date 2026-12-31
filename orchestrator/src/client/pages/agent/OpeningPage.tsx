@@ -48,6 +48,7 @@ export function OpeningPage() {
         <div className="ja-stack">
           <div className="ja-sheet">
             <Facts item={item} />
+            <GhostNote item={item} />
             <div className="ja-foot">
               <Decide item={item} />
               <a
