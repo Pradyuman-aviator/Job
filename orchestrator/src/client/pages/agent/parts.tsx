@@ -41,3 +41,12 @@ export function until(value: string): string {
     ? `${plural(hours, "hour")} left`
     : `${plural(Math.round(hours / 24), "day")} left`;
 }
+export const clock = (value: string) =>
+  new Date(value).toLocaleString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
