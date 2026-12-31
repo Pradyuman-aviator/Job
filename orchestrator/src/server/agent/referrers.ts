@@ -893,7 +893,7 @@ export async function findReferrers(
   let { site } = github;
   if (!tools.toolbox)
     notes.push(
-      "Team pages and blogs were not read, because WebCrawler is off.",
+      "The web, team pages and blogs were not read, because WebCrawler is off.",
     );
   else {
     try {
