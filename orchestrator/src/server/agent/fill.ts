@@ -8,3 +8,10 @@ import type { SavedAnswer } from "@shared/agent-types";
 import type { BrowserContext, Page } from "playwright-core";
 import { INTENT, readQuestion } from "./answers";
 
+export const FORM_HOSTS =
+  /^(job-boards(\.eu)?\.greenhouse\.io|boards(\.eu)?\.greenhouse\.io|jobs(\.eu)?\.lever\.co|jobs\.ashbyhq\.com)$/;
+
+export type FillReport = {
+  filled: string[];
+  left: Array<{ label: string; reason: string }>;
+};
