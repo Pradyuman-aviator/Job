@@ -76,3 +76,11 @@ describe("Qwen and the web crawler", () => {
     expect(checked.dropped).toBe(3);
   });
 
+  it("stops a model that keeps calling tools", async () => {
+    const toolbox = box();
+    let count = 0;
+    const ask: Chat = async (body) => {
+      if (body.format) return final();
+      count += 1;
+      return callTool("find_jobs", { page: count });
+    };
