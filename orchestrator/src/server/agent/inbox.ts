@@ -159,3 +159,10 @@ export function listInbox(): InboxItem[] {
                 title: String(found.title),
                 location: String(found.location),
               },
+            ]
+          : [];
+      },
+    ),
+    done: Boolean(row.done),
+  }));
+}
