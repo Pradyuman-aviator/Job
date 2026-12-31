@@ -11,3 +11,30 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
+const VERSION = "0.14.2";
+const FILES = {
+  "win32-x64": [
+    "typst-x86_64-pc-windows-msvc.zip",
+    "51353994ac83218c3497052e89b2c432c53b9d4439cdc1b361e2ea4798ebfc13",
+  ],
+  "win32-arm64": [
+    "typst-aarch64-pc-windows-msvc.zip",
+    "1c4aaa0de000ab1787dda354c34f4fa1fe3c2525d3d038e692a3d7daa333d551",
+  ],
+  "darwin-x64": [
+    "typst-x86_64-apple-darwin.tar.xz",
+    "4e91d8e1e33ab164f949c5762e01ee3faa585c8615a2a6bd5e3677fa8506b249",
+  ],
+  "darwin-arm64": [
+    "typst-aarch64-apple-darwin.tar.xz",
+    "470aa49a2298d20b65c119a10e4ff8808550453e0cb4d85625b89caf0cedf048",
+  ],
+  "linux-x64": [
+    "typst-x86_64-unknown-linux-musl.tar.xz",
+    "a6044cbad2a954deb921167e257e120ac0a16b20339ec01121194ff9d394996d",
+  ],
+  "linux-arm64": [
+    "typst-aarch64-unknown-linux-musl.tar.xz",
+    "491b101aa40a3a7ea82a3f8a6232cabb4e6a7e233810082e5ac812d43fdcd47a",
+  ],
+};
