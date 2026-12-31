@@ -141,3 +141,11 @@ describe("eligibility", () => {
     expect(readLevel("SDE-1")).toBe("early");
     expect(readLevel("Software Engineer")).toBe("open");
   });
+  it("never turns a stipend into a CTC", () => {
+    const pay = readPay("Stipend: ₹40,000 per month for six months.");
+    expect(pay.stipend).toMatchObject({ low: 40000, high: 40000 });
+    expect(pay.ctc).toBeNull();
+    const both = readPay("Stipend of ₹50,000/month. Full-time CTC ₹12-18 LPA after conversion.");
+    expect(both.stipend?.low).toBe(50000);
+    expect(both.ctc).toMatchObject({ low: 1200000, high: 1800000 });
+  });
