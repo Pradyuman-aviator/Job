@@ -16,7 +16,8 @@ export type Reading = {
 };
 
 const text = { type: "string" };
-const number = { type: ["integer", "null"] };
+// No "null" choice: Qwen took it even right after quoting the year.
+const number = { type: "integer" };
 export const READING_SCHEMA = {
   type: "object",
   properties: {
@@ -47,23 +48,25 @@ export const READING_SCHEMA = {
 };
 export type RawReading = {
   batch_quote: string;
-  batch_from: number | null;
-  batch_to: number | null;
+  /** 0 when the posting names no graduation year. */
+  batch_from: number;
+  batch_to: number;
   degree_quote: string;
   degree_rule: string;
   years_quote: string;
-  years_minimum: number | null;
+  /** -1 when the posting asks for no number of years. */
+  years_minimum: number;
   place_quote: string;
   india_allowed: string;
 };
 
 export const readingTask = (title: string, description: string) =>
   `Read this job posting and answer four questions about who may apply.
-Copy each quote word for word from the posting. Use an empty quote, null or "not_stated" when the posting does not say it.
-1. batch: which graduation years may apply? For one year, give it twice. For "2028 or earlier" leave the start null. For "2027 or later" leave the end null. Start dates and internship dates are not graduation years.
-2. degree: "any_branch" when any degree, no degree, or engineering in general is accepted. "computer_science_only" when only computer science and close or related technical fields are. Otherwise "not_stated".
-3. years: what is the lowest number of years of work experience asked for? Freshers or new graduates welcome means 0. Ignore years that are only preferred.
-4. place: may someone living in India do this job? "yes" when it names India or work from anywhere, "no" when it asks for another country only.
+Copy each quote word for word from the posting. Use an empty quote when the posting does not say it.
+1. batch: the first and last graduation year that may apply. Give one year twice. Use 0 and 0 when no graduation year is named. Internship dates and start dates are not graduation years.
+2. degree: "any_branch" when any degree, or engineering in general, is accepted. "computer_science_only" when only computer science and close technical fields are. Otherwise "not_stated".
+3. years: the lowest total years of work experience that is required. Freshers or new graduates welcome means 0. Use -1 when no number is asked for, or when it is only preferred.
+4. place: may someone living in India do this job? "yes" when the work is in India or can be done from anywhere. "no" when it must be done from another country. Otherwise "not_stated".
 
 Title: ${title}
 Posting:
@@ -92,10 +95,11 @@ export function checkReading(raw: RawReading, posting: string): Reading {
     new RegExp(`20\\d\\d\\s?[/–-]\\s?${year % 100}(?!\\d)`).test(quote);
   const years = raw.years_minimum;
   const { batch_quote, degree_quote, years_quote, place_quote } = raw;
-  // One year alone means that year, unless the words leave an end open.
+  // "By 2028" also takes earlier years, and "2027 or later" later ones.
+  const one = raw.batch_from === raw.batch_to;
   const from =
-    raw.batch_from ?? (EARLIER.test(batch_quote) ? null : raw.batch_to);
-  const to = raw.batch_to ?? (LATER.test(batch_quote) ? null : raw.batch_from);
+    (one && EARLIER.test(batch_quote) ? null : raw.batch_from) || null;
+  const to = (one && LATER.test(batch_quote) ? null : raw.batch_to) || null;
   const named = [from, to].filter((year) => year !== null);
   return {
     batch:
@@ -118,7 +122,6 @@ export function checkReading(raw: RawReading, posting: string): Reading {
         ? { quote: degree_quote, anyBranch: raw.degree_rule === "any_branch" }
         : null,
     years:
-      years !== null &&
       years >= 0 &&
       years <= 20 &&
       quoted(years_quote) &&
