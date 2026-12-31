@@ -150,3 +150,13 @@ export type AnswerUnit =
   | "number"
   | "list";
 
+export type IntentDefinition = {
+  id: string;
+  label: string;
+  help: string;
+  unit: AnswerUnit;
+  /** Days before the answer should be confirmed again. */
+  freshDays: number | null;
+  /** Always shown for approval on each form, even when saved. */
+  sensitive: boolean;
+};
