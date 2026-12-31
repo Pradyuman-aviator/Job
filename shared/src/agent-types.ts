@@ -181,3 +181,19 @@ export type PendingQuestion = {
   affects: Array<{ id: string; title: string; employer: string }>;
   staleValue: string | null;
 };
+
+export type ProofStatus = "unconfirmed" | "confirmed" | "blocked";
+export type LinkStatus = "unchecked" | "ok" | "broken";
+
+export type ProofItem = {
+  id: string;
+  group: string;
+  text: string;
+  sourceUrl: string | null;
+  linkStatus: LinkStatus;
+  linkCheckedAt: string | null;
+  status: ProofStatus;
+  skills: string[];
+  domains: string[];
+  origin: string;
+};
