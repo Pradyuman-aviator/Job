@@ -314,3 +314,19 @@ export function readQuestion(
     context = employer;
   return { intent, context, consent: false, personal: false };
 }
+
+export function listAnswers(): SavedAnswer[] {
+  const now = nowIso();
+  return all(
+    "SELECT * FROM agent_answers WHERE tenant_id=? ORDER BY intent",
+    tenant(),
+  ).map((row) => ({
+    intent: String(row.intent),
+    context: String(row.context),
+    value: String(row.value),
+    unit: row.unit as SavedAnswer["unit"],
+    approvedAt: String(row.approved_at),
+    expiresAt: row.expires_at as string | null,
+    stale: Boolean(row.expires_at && String(row.expires_at) < now),
+  }));
+}
