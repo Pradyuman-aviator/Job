@@ -276,3 +276,10 @@ export type InboxItem = {
   candidates: Array<{ id: string; title: string; location: string }>;
   done: boolean;
 };
+
+export type PlanStep = {
+  title: string;
+  detail: string;
+  minutes: number;
+  link: string;
+};
