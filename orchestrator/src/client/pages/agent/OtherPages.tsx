@@ -91,3 +91,10 @@ const KIND: Record<InboxItem["kind"], string> = {
   receipt: "Receipt",
   other: "Other",
 };
+
+export function InboxPage() {
+  const query = useAgent<InboxItem[]>("/inbox");
+  const change = useAct(
+    (input: { id: string; body: Record<string, unknown> }) =>
+      send("PATCH", `/inbox/${input.id}`, input.body),
+  );
