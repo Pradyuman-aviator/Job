@@ -77,3 +77,56 @@ const STUDY =
 const OPEN_STUDY =
   /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b/i;
 
+/** Keeps a point only when its quote is in the posting and supports it. */
+export function checkReading(raw: RawReading, posting: string): Reading {
+  const quoted = (quote: string) =>
+    quote.trim().length >= 6 && wasSeen(posting, quote);
+  const says = (quote: string, value: number) =>
+    new RegExp(`(?<!\\d)${value}(?!\\d)`).test(quote);
+  const from = raw.batch_from ?? raw.batch_to;
+  const to = raw.batch_to ?? raw.batch_from;
+  const years = raw.years_minimum;
+  const { batch_quote, degree_quote, years_quote, place_quote } = raw;
+  return {
+    batch:
+      from !== null &&
+      to !== null &&
+      from <= to &&
+      from >= 2020 &&
+      to <= 2039 &&
+      quoted(batch_quote) &&
+      says(batch_quote, from) &&
+      says(batch_quote, to) &&
+      /graduat|batch|class of|pass|degree|stud/i.test(batch_quote)
+        ? { quote: batch_quote, from, to }
+        : null,
+    degree:
+      raw.degree_rule !== "not_stated" &&
+      quoted(degree_quote) &&
+      STUDY.test(degree_quote) &&
+      (raw.degree_rule === "any_branch"
+        ? OPEN_STUDY.test(degree_quote)
+        : /computer|software|\bcse?\b|\bit\b/i.test(degree_quote))
+        ? { quote: degree_quote, anyBranch: raw.degree_rule === "any_branch" }
+        : null,
+    years:
+      years !== null &&
+      years >= 0 &&
+      years <= 20 &&
+      quoted(years_quote) &&
+      (years === 0
+        ? /fresher|no (?:prior |previous )?(?:work )?experience|new grad|recent graduate|\b0\b/i.test(
+            years_quote,
+          )
+        : says(years_quote, years) && /year|yr/i.test(years_quote))
+        ? { quote: years_quote, years }
+        : null,
+    place:
+      raw.india_allowed !== "not_stated" &&
+      quoted(place_quote) &&
+      (raw.india_allowed === "yes"
+        ? INDIA.test(place_quote)
+        : ELSEWHERE.test(place_quote) && !INDIA.test(place_quote))
+        ? { quote: place_quote, india: raw.india_allowed === "yes" }
+        : null,
+  };
