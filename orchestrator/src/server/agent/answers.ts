@@ -300,8 +300,9 @@ export function readQuestion(
   const text = label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim();
   if (PRIVATE.test(text))
     return { intent: null, context: "", consent: false, personal: true };
-  const intent =
-    PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  const sure = PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  const learned = INTENT.has(matches[text]) ? matches[text] : null;
+  const intent = sure ?? (CONSENT.test(text) ? null : learned);
   if (!intent && CONSENT.test(text))
     return { intent: null, context: "", consent: true, personal: false };
   let context = "";
