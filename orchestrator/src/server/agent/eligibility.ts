@@ -648,3 +648,13 @@ function pay(text: string, facts: Facts): EligibilityCheck[] {
     facts.ctcMin,
     "a year",
   );
+  return out;
+}
+
+function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
+  const text = post.description;
+  const out: EligibilityCheck[] = [];
+  const auth = find(
+    text,
+    /\b(?:security clearance|(?:us|u\.s\.) citizen\w*|citizenship (?:is )?required|(?:not|unable to|cannot|don't) (?:offer |provide )?sponsor\w*|no (?:visa )?sponsorship)\b[^.\n]{0,80}/i,
+  );
