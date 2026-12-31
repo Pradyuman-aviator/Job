@@ -100,7 +100,8 @@ export function readBatches(text: string): {
   for (const pattern of patterns) {
     const hit = find(text, pattern);
     if (!hit) continue;
-    // "Summer 2027 internship ... graduating" must not lend its year.
+    // "Summer 2027 internship" and "start in July 2027" must not lend their
+    // year. "Graduating in Spring 2028" must keep it.
     const cleaned = hit.text.replace(
       /\b(?:summer|winter|spring|fall|autumn|intern(?:ship)?)\s+20[2-3]\d\b|\b20[2-3]\d\s+(?:summer|winter|intern(?:ship)?s?)\b/gi,
       " ",
