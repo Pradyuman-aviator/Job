@@ -34,12 +34,12 @@ const facts: Facts = {
 };
 const nothing: RawReading = {
   batch_quote: "",
-  batch_from: null,
-  batch_to: null,
+  batch_from: 0,
+  batch_to: 0,
   degree_quote: "",
   degree_rule: "not_stated",
   years_quote: "",
-  years_minimum: null,
+  years_minimum: -1,
   place_quote: "",
   india_allowed: "not_stated",
 };
@@ -87,9 +87,9 @@ describe("postings the rules could not settle", () => {
   });
 
   it.each([
-    ["Graduating by June 2028", null, 2028, { from: null, to: 2028 }],
-    ["Graduating in 2027 or later", 2027, null, { from: 2027, to: null }],
-    ["You graduate in 2027", 2027, null, { from: 2027, to: 2027 }],
+    ["Graduating by June 2028", 2028, 2028, { from: null, to: 2028 }],
+    ["Graduating in 2027 or later", 2027, 2027, { from: 2027, to: null }],
+    ["You graduate in 2027", 2027, 2027, { from: 2027, to: 2027 }],
     ["You are graduating in 2027/28", 2027, 2028, { from: 2027, to: 2028 }],
   ])("reads the years in: %s", (quote, from, to, want) => {
     const read = checkReading(
