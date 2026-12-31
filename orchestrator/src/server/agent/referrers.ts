@@ -797,7 +797,7 @@ export function readReferrers(id: string): ReferrerSearch {
         message,
         messagedAt: asked.get(normalizeName(person.name)) ?? null,
         findings: checkClaims(message, proof, skills, [
-          ...jobWords(opening),
+          ...target.words,
           person.hook,
         ]),
       };
