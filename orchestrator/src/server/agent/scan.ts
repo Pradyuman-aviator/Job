@@ -142,3 +142,14 @@ export async function recordScan(
       source.id,
     ).map((row) => [String(row.key), row]),
   );
+  const keyOf = (raw: RawOpening) =>
+    raw.key ?? `${source.kind}:${source.token.toLowerCase()}:${raw.jobId}`;
+
+  // Read full text first, outside the transaction, only where it is needed.
+  const full = new Map<string, Awaited<ReturnType<ReadDetail>>>();
+  const wanted = kept.filter((raw) => {
+    if (raw.description !== null || !readDetail) return false;
+    if (readFamily(raw.title).family === "off") return false;
+    const old = known.get(keyOf(raw));
+    return !old || !old.description || old.updated_token !== raw.updatedToken;
+  });
