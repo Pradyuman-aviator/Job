@@ -250,3 +250,16 @@ function cgpa(text: string, facts: Facts): EligibilityCheck | null {
       `Asks for ${percent.match[1]}%. A CGPA is not converted to a percentage without your college's rule.`,
       { excerpt: percent.excerpt, resolveBy: "you", needsAnswer: "percentage" },
     );
+  const hit = points as Found;
+  const need = Number(hit.match[1]);
+  const scale = hit.match[2] ? Number(hit.match[2]) : need > 4 ? 10 : null;
+  if (scale === null)
+    return check(
+      "cgpa",
+      label,
+      "conflict",
+      `Asks for ${need} but not on which scale.`,
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "employer",
+      },
