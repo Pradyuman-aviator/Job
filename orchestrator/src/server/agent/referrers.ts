@@ -673,3 +673,10 @@ export async function findReferrers(
           tools.ask,
           onStep,
         );
+        people.push(...found.people);
+        if (found.note) notes.push(found.note);
+      }
+    } catch (error) {
+      notes.push(`The website was not read to the end. ${reason(error)}`);
+    }
+  }
