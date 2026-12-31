@@ -119,7 +119,11 @@
   font-weight: 550;
   text-align: left;
   text-decoration: none;
-  border-radius: 3px;
+  border: 1px solid transparent;
+  border-image: none;
+  border-radius: 0.8rem;
+  background: none;
+  color: inherit;
 }
 .ja-nav li a:hover {
   background: #dfe8e4;
