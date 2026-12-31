@@ -688,3 +688,24 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
           "No dates or length stated.",
           { resolveBy: "employer" },
         ),
+      );
+    else
+      out.push(
+        facts.availableFrom
+          ? check(
+              "dates",
+              "Internship dates",
+              "preference",
+              `You are free from ${facts.availableFrom}. Compare with the posting.`,
+              { excerpt: dates.excerpt },
+            )
+          : check(
+              "dates",
+              "Internship dates",
+              "missing",
+              "Dates are stated. Yours are not confirmed.",
+              {
+                excerpt: dates.excerpt,
+                resolveBy: "you",
+                needsAnswer: "available_from",
+              },
