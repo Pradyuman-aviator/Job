@@ -247,10 +247,12 @@ async function readWithCrawler(
   crawler: Toolbox,
   url: string,
 ): Promise<{ description?: string }> {
-  const result = await crawler.call("scrape", { url }).catch(() => null);
-  return result?.ok && result.text.length > 300
-    ? { description: result.text.slice(0, 20_000) }
-    : {};
+  const result = await crawler
+    .call("scrape", { url, max_chars: 20_000 })
+    .catch(() => null);
+  if (!result?.ok) return {};
+  const { text } = JSON.parse(result.text) as { text?: string };
+  return text && text.length > 300 ? { description: text } : {};
 }
 
 export async function addLink(
