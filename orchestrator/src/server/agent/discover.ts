@@ -240,3 +240,18 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
     address.key,
     address.url,
   );
+  if (known) return { status: "known", id: String(known.id) };
+
+  let read: Omit<
+    Partial<NonNullable<ReturnType<typeof readJobPosting>>>,
+    never
+  > = {};
+  let reason = "This page does not share its job details with apps.";
+  let applyUrl = address.url;
+  let kind: SourceKind = "manual";
+  try {
+    if (address.board && address.jobId) {
+      const feed = feedFor(address.board.kind);
+      const raw = (await feed.list(address.board.token)).find(
+        (item) => item.jobId === address.jobId,
+      );
