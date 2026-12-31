@@ -71,3 +71,68 @@ const greenhouse: Feed = {
       updatedToken: job.updated_at ?? null,
     }));
   },
+  async detail(token, jobId) {
+    const job = await getJson<GreenhouseJob>(
+      `https://boards-api.greenhouse.io/v1/boards/${slug(token)}/jobs/${slug(jobId)}?questions=true`,
+    );
+    return {
+      description: htmlToText(job.content ?? ""),
+      deadlineAt: iso(job.application_deadline),
+      questions:
+        job.questions?.map((question) => ({
+          label: question.label.trim(),
+          required: Boolean(question.required),
+          type: question.fields[0]?.type ?? "text",
+        })) ?? null,
+    };
+  },
+};
+
+type LeverJob = {
+  id: string;
+  text: string;
+  categories?: {
+    location?: string;
+    allLocations?: string[];
+    commitment?: string;
+  };
+  createdAt?: number;
+  descriptionPlain?: string;
+  lists?: Array<{ text: string; content: string }>;
+  additionalPlain?: string;
+  hostedUrl: string;
+  applyUrl: string;
+  workplaceType?: string;
+};
+const lever: Feed = {
+  async list(token) {
+    const jobs = await getJson<LeverJob[]>(
+      `https://api.lever.co/v0/postings/${slug(token)}?mode=json`,
+    );
+    return jobs.map((job) => {
+      const places = job.categories?.allLocations?.length
+        ? job.categories.allLocations
+        : [job.categories?.location ?? ""];
+      if (job.workplaceType === "remote" && !/remote/i.test(places.join()))
+        places.push("Remote");
+      return {
+        jobId: job.id,
+        employer: null,
+        title: job.text.trim(),
+        location: places.filter(Boolean).join("; "),
+        url: job.hostedUrl,
+        applyUrl: job.applyUrl,
+        description: [
+          job.descriptionPlain,
+          ...(job.lists ?? []).map(
+            (list) => `${list.text}\n${htmlToText(list.content)}`,
+          ),
+          job.additionalPlain,
+        ]
+          .filter(Boolean)
+          .join("\n\n")
+          .trim(),
+        postedAt: iso(job.createdAt),
+        deadlineAt: null,
+        updatedToken: null,
+      };
