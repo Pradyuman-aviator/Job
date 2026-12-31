@@ -29,3 +29,15 @@
     sans-serif;
   letter-spacing: 0;
 }
+.ja *,
+.ja *::before {
+  box-sizing: border-box;
+}
+.ja h1,
+.ja h2,
+.ja h3 {
+  font-family: var(--head);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
