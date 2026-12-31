@@ -132,3 +132,72 @@ export function checkReading(raw: RawReading, posting: string): Reading {
   };
 }
 
+/** Rules that already reached an answer from the posting are left alone. */
+const isOpen = (item: EligibilityCheck) =>
+  item.resolveBy === "employer" &&
+  (item.state === "missing" || item.state === "conflict");
+const READABLE = ["gradBatch", "degree", "experience", "location"];
+export const isUnclear = (checks: EligibilityCheck[]) =>
+  checks.some((item) => READABLE.includes(item.key) && isOpen(item));
+
+export function applyReading(
+  checks: EligibilityCheck[],
+  reading: Reading | undefined,
+  facts: Facts,
+  maxYears: number,
+): EligibilityCheck[] {
+  if (!reading) return checks;
+  return checks.map((item) => {
+    if (!isOpen(item)) return item;
+    const settle = (ok: boolean, detail: string, quote: string) => ({
+      ...item,
+      state: ok ? ("satisfied" as const) : ("conflict" as const),
+      detail: `Qwen read: ${detail}`,
+      excerpt: quote,
+      resolveBy: ok ? ("nobody" as const) : ("employer" as const),
+    });
+    const { batch, degree, years, place } = reading;
+    if (item.key === "gradBatch" && batch) {
+      const said = [...new Set([batch.from, batch.to])].join(" to ");
+      if (!facts.gradMonth)
+        return {
+          ...item,
+          detail: `Qwen read: asks for ${said} graduates.`,
+          excerpt: batch.quote,
+          resolveBy: "you",
+          needsAnswer: "grad_month",
+        };
+      const mine = Number(facts.gradMonth.slice(0, 4));
+      return settle(
+        mine >= batch.from && mine <= batch.to,
+        `asks for ${said} graduates. You graduate in ${mine}.`,
+        batch.quote,
+      );
+    }
+    if (item.key === "degree" && degree) {
+      if (degree.anyBranch)
+        return settle(true, "open to other branches.", degree.quote);
+      if (item.state === "missing")
+        return settle(
+          /computer|software|information tech/i.test(facts.branch ?? ""),
+          "asks for a computer science branch.",
+          degree.quote,
+        );
+    }
+    if (item.key === "experience" && years && item.state === "missing")
+      return settle(
+        years.years <= maxYears,
+        years.years === 0
+          ? "open to freshers."
+          : `asks for ${years.years}+ years. Your rule allows up to ${maxYears}.`,
+        years.quote,
+      );
+    if (item.key === "location" && place)
+      return settle(
+        place.india,
+        place.india ? "open to India." : "limited to another country.",
+        place.quote,
+      );
+    return item;
+  });
+}
