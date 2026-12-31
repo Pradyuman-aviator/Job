@@ -181,3 +181,13 @@ export function loadOpenings(
     ...values,
   ).map((row) => ({ opening: toOpening(row), material: String(row.material) }));
 }
+
+/** Same employer and title in another city is a separate vacancy, linked. */
+export function evaluateAll(
+  context = readContext(),
+  where?: string,
+  ...values: string[]
+): EvaluatedOpening[] {
+  const list = loadOpenings(where, ...values).map(({ opening, material }) =>
+    evaluate(opening, material, context),
+  );
