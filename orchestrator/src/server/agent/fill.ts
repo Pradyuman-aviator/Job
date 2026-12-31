@@ -15,3 +15,19 @@ export type FillReport = {
   filled: string[];
   left: Array<{ label: string; reason: string }>;
 };
+
+/** Only these answers are typed without a second look. */
+const PLAIN = new Set([
+  "first_name",
+  "last_name",
+  "email",
+  "phone",
+  "linkedin",
+  "github",
+  "portfolio",
+  "degree",
+  "branch",
+  "cgpa",
+  "heard_from",
+]);
+
