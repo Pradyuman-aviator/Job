@@ -405,3 +405,72 @@ export function expireOld(now = nowIso()): void {
     now,
   );
 }
+
+export function addSource(
+  kind: SourceKind,
+  token: string,
+  label: string,
+  via: string,
+  state: SourceState = "watching",
+): string {
+  const clean =
+    kind === "smartrecruiters" ? token.trim() : token.trim().toLowerCase();
+  const old = get(
+    "SELECT id FROM agent_sources WHERE tenant_id=? AND kind=? AND token=?",
+    tenant(),
+    kind,
+    clean,
+  );
+  if (old) return String(old.id);
+  const id = newId();
+  insert("agent_sources", {
+    id,
+    tenant_id: tenant(),
+    kind,
+    token: clean,
+    label,
+    state,
+    added_via: via,
+    added_at: nowIso(),
+  });
+  return id;
+}
+
+export function getSource(id: string): SourceRow | null {
+  return (
+    (get(
+      "SELECT * FROM agent_sources WHERE id=? AND tenant_id=?",
+      id,
+      tenant(),
+    ) as unknown as SourceRow) ?? null
+  );
+}
+
+export function listSources(): AgentSource[] {
+  return all(
+    `SELECT s.*,
+      SUM(CASE WHEN o.state<>'closed' THEN 1 ELSE 0 END) openings,
+      SUM(CASE WHEN o.first_shown_on IS NOT NULL THEN 1 ELSE 0 END) shown,
+      SUM(CASE WHEN o.decision='pursue' THEN 1 ELSE 0 END) pursued
+     FROM agent_sources s
+     LEFT JOIN agent_openings o ON o.source_id=s.id AND o.tenant_id=s.tenant_id
+     WHERE s.tenant_id=? GROUP BY s.id ORDER BY s.label COLLATE NOCASE`,
+    tenant(),
+  ).map((row) => ({
+    id: String(row.id),
+    kind: row.kind as SourceKind,
+    token: String(row.token),
+    label: String(row.label),
+    state: row.state as SourceState,
+    health: row.health as AgentSource["health"],
+    lastAttemptAt: row.last_attempt_at as string | null,
+    lastSuccessAt: row.last_success_at as string | null,
+    lastError: row.last_error as string | null,
+    lastCount: row.last_count as number | null,
+    addedVia: String(row.added_via),
+    addedAt: String(row.added_at),
+    openings: Number(row.openings ?? 0),
+    shown: Number(row.shown ?? 0),
+    pursued: Number(row.pursued ?? 0),
+  }));
+}
