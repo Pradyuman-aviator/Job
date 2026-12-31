@@ -197,3 +197,68 @@ export function Empty({
       </div>
     </div>
   );
+}
+
+export function TitleBlock({ item }: { item: EvaluatedOpening }) {
+  const { opening, checks } = item;
+  const pay = checks.find(
+    (check) => check.key === "stipend" || check.key === "ctc",
+  );
+  const facts: Array<[string, ReactNode]> = [
+    ["Employer", opening.employer],
+    ["Place", opening.location || "Not stated"],
+    ["Pay", pay ? pay.detail.split(/\.\s|\.$/)[0] : "Not stated"],
+    ["Role fit", BAND[item.fit.band]],
+    ["Posted", day(opening.postedAt)],
+    opening.deadlineAt
+      ? [
+          "Closes",
+          <span key="due" className="hot">
+            {until(opening.deadlineAt)}
+          </span>,
+        ]
+      : ["Last checked", ago(opening.verifiedAt)],
+  ];
+  return (
+    <dl className="ja-block">
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const DECISIONS = [
+  ["pursue", "Pursue"],
+  ["later", "Later"],
+  ["skip", "Skip"],
+] as const;
+
+export function Decide({ item }: { item: EvaluatedOpening }) {
+  const { id, decision, title } = item.opening;
+  const act = useAct(
+    (next: string | null) =>
+      send("POST", `/openings/${id}/decision`, { decision: next }),
+    (_result, next) =>
+      next === "later" ? "Saved. It comes back in 3 days." : null,
+  );
+  return (
+    <>
+      {DECISIONS.map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          className={value === "pursue" ? "main" : undefined}
+          aria-pressed={decision ? decision === value : undefined}
+          aria-label={`${label}: ${title}`}
+          disabled={act.isPending}
+          onClick={() => act.mutate(decision === value ? null : value)}
+        >
+          {label}
+        </button>
+      ))}
+    </>
+  );
