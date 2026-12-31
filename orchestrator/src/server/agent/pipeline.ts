@@ -181,3 +181,10 @@ async function searchEmployers(
     } catch (error) {
       entry.detail = error instanceof Error ? error.message : "Did not finish";
     }
+    state.employers = [
+      entry,
+      ...state.employers.filter((item) => item.name !== name),
+    ].slice(0, 20);
+  }
+}
+
