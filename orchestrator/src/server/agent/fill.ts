@@ -118,3 +118,16 @@ export async function fillPage(
   }
   return report;
 }
+
+let browser: BrowserContext | null = null;
+
+export async function openAndFill(
+  url: string,
+  answers: SavedAnswer[],
+  employer: string,
+  location: string,
+): Promise<FillReport> {
+  if (!FORM_HOSTS.test(new URL(url).hostname))
+    throw new Error(
+      "Form filling works on Greenhouse, Lever and Ashby forms. Use the answer sheet here.",
+    );
