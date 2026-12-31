@@ -27,6 +27,13 @@ export function AgentRoutes({ location }: { location: Location }) {
   const { appMode, isPending } = useContext(AppModeContext);
   if (isPending) return null;
   if (appMode === "hosted") return <Navigate to="/jobs/ready" replace />;
+  if (!hasAuthenticatedSession())
+    return (
+      <Navigate
+        to={buildSignInPath(`${location.pathname}${location.search}`)}
+        replace
+      />
+    );
   return (
     <Shell>
       <Routes>
