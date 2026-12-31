@@ -61,3 +61,16 @@ const PAGES: Record<string, unknown> = {
   "/users/Visitor": person("Visitor", null),
   "/users/Mover": person("Mover", "Globex"),
 };
+const read: Read = async <T>(path: string) => {
+  if (path.startsWith("/repos/acme/engine/commits"))
+    return [
+      by("Ravi"),
+      by("Ravi"),
+      by("Visitor"),
+      by("Mover"),
+      by("acme-ci[bot]", "Bot"),
+    ] as T;
+  if (path.startsWith("/repos/")) return [] as T;
+  if (!(path in PAGES)) throw new Error("Not on GitHub");
+  return PAGES[path] as T;
+};
