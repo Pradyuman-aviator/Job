@@ -269,8 +269,8 @@ function renderEntryHeader(entry: LatexResumeEntry, metaSize: string): string {
   const title = renderLink(entry.title, entry.url);
   const date = entry.date
     ? `#text(size: ${metaSize})[${escapeTypstText(entry.date)}]`
-    : "[]";
-  return `#grid(columns: (1fr, auto), column-gutter: 1em, [*${title}*], [${date}])`;
+    : "";
+  return `#block(sticky: true, grid(columns: (1fr, auto), column-gutter: 1em, [*${title}*], [${date}]))`;
 }
 
 function renderSubheadingEntry(
