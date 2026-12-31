@@ -446,3 +446,12 @@ export async function peopleOnSite(
     const page = await readPage(toolbox, url);
     add(page, "team");
   }
+  // An About page often links to the page that has the names.
+  const deeper = pages
+    .flatMap(({ page }) => page.links)
+    .find(
+      (link) =>
+        own(link.url) &&
+        /\b(?:team|people|leadership)\/?$/i.test(pathOf(link.url)) &&
+        !pages.some(({ page }) => page.url === link.url),
+    );
