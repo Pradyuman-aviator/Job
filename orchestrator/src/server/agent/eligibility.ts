@@ -1,0 +1,61 @@
+/**
+ * India-aware eligibility. Reads the posting with fixed patterns, quotes the
+ * words it relied on, and keeps "not stated" separate from "not allowed".
+ * Technical skill is never used as evidence of eligibility.
+ */
+import type {
+  AgentRules,
+  CheckKey,
+  CheckState,
+  EligibilityCheck,
+  Verdict,
+} from "@shared/agent-types";
+import { excerptAt } from "./text";
+
+export type Facts = {
+  /** YYYY-MM */ gradMonth: string | null;
+  degree: string | null;
+  branch: string | null;
+  cgpa: number | null;
+  cgpaScale: number | null;
+  backlogs: number | null;
+  availableFrom: string | null;
+  fullTime: string | null;
+  cities: string[];
+  relocate: string | null;
+  stipendMin: number | null;
+  ctcMin: number | null;
+  noc: string | null;
+  bond: string | null;
+};
+
+export type Posting = {
+  title: string;
+  location: string;
+  description: string;
+};
+
+const INDIA =
+  /\b(india|bengaluru|bangalore|hyderabad|mumbai|navi mumbai|pune|gurgaon|gurugram|noida|new delhi|delhi|ncr|chennai|kolkata|ahmedabad|jaipur|kochi|chandigarh|mohali|indore|coimbatore|trivandrum|thiruvananthapuram|karnataka|telangana|maharashtra|haryana|tamil nadu|himachal)\b/i;
+const REMOTE = /\b(remote|anywhere|work from home|wfh|distributed)\b/i;
+const GLOBAL =
+  /\b(anywhere|worldwide|global(?:ly)?|any location|apac|asia|asia[- ]pacific)\b/i;
+
+export type Place = "india" | "remote_open" | "remote_unstated" | "elsewhere";
+
+export function readPlace(location: string): Place {
+  if (INDIA.test(location)) return "india";
+  if (REMOTE.test(location)) {
+    if (GLOBAL.test(location.replace(/remote/gi, ""))) return "remote_open";
+    const rest = location
+      .replace(
+        /remote|work from home|wfh|distributed|hybrid|friendly|first/gi,
+        "",
+      )
+      .replace(/[^a-z]/gi, "");
+    return rest ? "elsewhere" : "remote_unstated";
+  }
+  if (GLOBAL.test(location)) return "remote_open";
+  return location.trim() ? "elsewhere" : "remote_unstated";
+}
+
