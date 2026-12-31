@@ -107,3 +107,12 @@ describe("keepToResume", () => {
       { name: "Code", keywords: ["Python", "ReactJS", "Machine Learning"] },
     ]);
   });
+
+  it("keeps true sentences and removes the others", () => {
+    expect(
+      run({
+        summary:
+          "Software engineer who built recommendation systems at Northwind. Proven track record in Python. Knows network protocols and penetration testing. Supported 400 teams. Five years of Python.",
+      }).summary,
+    ).toBe("Software engineer who built recommendation systems at Northwind.");
+  });
