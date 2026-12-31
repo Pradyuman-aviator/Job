@@ -255,3 +255,14 @@ describe("the message and links", () => {
       /^Hi,/,
     ));
 
+  it("builds the alumni link from a name or the school's page", () => {
+    expect(alumniLink("Acme", "Example College")).toBe(
+      "https://www.linkedin.com/search/results/people/?keywords=Acme+Example+College",
+    );
+    expect(
+      alumniLink("Acme", "https://www.linkedin.com/school/example-college/"),
+    ).toBe(
+      "https://www.linkedin.com/school/example-college/people/?keywords=Acme",
+    );
+  });
+});
