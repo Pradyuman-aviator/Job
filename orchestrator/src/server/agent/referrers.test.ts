@@ -47,3 +47,17 @@ const person = (login: string, company: string | null, bio = "") => ({
   location: null,
   html_url: `https://github.com/${login}`,
 });
+const by = (login: string, type = "User") => ({ author: { login, type } });
+
+const PAGES: Record<string, unknown> = {
+  "/orgs/acme": org,
+  "/orgs/acme/repos?sort=pushed&per_page=50": [
+    repo("site", "Ruby"),
+    repo("engine", "Python"),
+  ],
+  "/orgs/acme/public_members?per_page=100": [{ login: "Meena" }],
+  "/users/Meena": person("Meena", null, "mail me: meena@acme.example"),
+  "/users/Ravi": person("Ravi", "@acme"),
+  "/users/Visitor": person("Visitor", null),
+  "/users/Mover": person("Mover", "Globex"),
+};
