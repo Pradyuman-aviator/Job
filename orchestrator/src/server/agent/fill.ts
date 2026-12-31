@@ -158,8 +158,6 @@ type Job = Pick<Opening, "id" | "title" | "employer" | "location" | "applyUrl">;
 export async function openAndFill(
   job: Job,
   answers: SavedAnswer[],
-  employer: string,
-  location: string,
 ): Promise<FillReport> {
   if (!FORM_HOSTS.test(new URL(url).hostname))
     throw new Error(
