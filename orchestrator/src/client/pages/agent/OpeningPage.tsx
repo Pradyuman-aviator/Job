@@ -387,6 +387,19 @@ function PacketView({ id }: { id: string }) {
               ? "Filling the form"
               : "Fill the simple fields for me"}
           </button>
+          {report ? (
+            <button
+              type="button"
+              disabled={recheck.isPending}
+              onClick={() =>
+                recheck.mutate(undefined, {
+                  onSuccess: (check) => setReport({ ...report, check }),
+                })
+              }
+            >
+              {recheck.isPending ? "Checking the form" : "Check the form again"}
+            </button>
+          ) : null}
         </div>
         <p className="small soft">
           Opens a separate Chrome window. It stops before Submit, and leaves
