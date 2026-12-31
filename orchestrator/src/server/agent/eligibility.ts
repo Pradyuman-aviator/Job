@@ -174,3 +174,12 @@ function degree(text: string, facts: Facts): EligibilityCheck {
     text,
     /\b(?:or|and)\s+(?:an?\s+)?(?:\w+\s+)?(?:related|similar|relevant|equivalent|quantitative|technical)\s*(?:technical |engineering |quantitative |stem )?(?:field|discipline|degree|branch|major|subject|stream)s?\b/i,
   );
+  if (any)
+    return check(
+      "degree",
+      label,
+      "satisfied",
+      "Open beyond a computer science degree.",
+      {
+        excerpt: any.excerpt,
+      },
