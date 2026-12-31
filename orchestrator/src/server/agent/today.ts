@@ -259,3 +259,10 @@ function makePlan(input: {
       minutes: 3,
       link: "/applications",
     });
+  if (input.questions > 0)
+    add({
+      title: `Answer ${some(Math.min(input.questions, 4), "question")}`,
+      detail: "Each answer settles several jobs.",
+      minutes: 3,
+      link: "/questions",
+    });
