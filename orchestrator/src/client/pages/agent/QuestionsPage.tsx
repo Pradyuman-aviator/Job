@@ -42,6 +42,15 @@ function Field({
   );
 }
 
+/** "2027-06" reads as June 2027. */
+const longDate = (value: string) =>
+  new Date(value).toLocaleDateString("en-IN", {
+    day: value.length > 7 ? "numeric" : undefined,
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
 const UNIT: Partial<Record<IntentDefinition["unit"], string>> = {
   inr_per_month: "Rupees a month",
   inr_per_year: "Rupees a year",
@@ -264,7 +273,9 @@ function Saved({
           {item.context ? ` (${item.context})` : ""}
         </p>
         <h3>
-          {item.value}
+          {item.unit === "month" || item.unit === "date"
+            ? longDate(item.value)
+            : item.value}
           {UNIT[item.unit] ? ` ${UNIT[item.unit]?.toLowerCase()}` : ""}
         </h3>
         <p className="small soft">
