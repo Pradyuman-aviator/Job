@@ -106,3 +106,12 @@ function parseTex(tex: string): ParsedResume {
           text: args.map(texToText).filter(Boolean).join(", "),
           url: null,
         });
+    } else if (match[1] === "resumeProjectHeading") {
+      group = texToText(args[0]);
+      groupUrl = firstLink(args.join(" "));
+    } else if (match[1] === "resumeItem") {
+      items.push({
+        group,
+        text: texToText(args[0]),
+        url: firstLink(args[0]) ?? groupUrl,
+      });
