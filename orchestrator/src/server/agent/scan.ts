@@ -404,3 +404,20 @@ export function expireOld(now = nowIso()): void {
     tenant(),
     now,
   );
+}
+
+export function addSource(
+  kind: SourceKind,
+  token: string,
+  label: string,
+  via: string,
+  state: SourceState = "watching",
+): string {
+  const clean =
+    kind === "smartrecruiters" ? token.trim() : token.trim().toLowerCase();
+  const old = get(
+    "SELECT id FROM agent_sources WHERE tenant_id=? AND kind=? AND token=?",
+    tenant(),
+    kind,
+    clean,
+  );
