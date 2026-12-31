@@ -126,3 +126,9 @@ server.on("exit", (code) => {
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
   process.on(signal, () => server.kill());
 
+const waiting = setInterval(async () => {
+  if (!(await isUp())) return;
+  clearInterval(waiting);
+  console.log(`Running at ${url}. Keep this window open. Close it to stop.`);
+  openBrowser();
+}, 700);
