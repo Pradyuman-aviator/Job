@@ -4,9 +4,18 @@
  */
 import { join } from "node:path";
 import { getDataDir } from "@server/config/dataDir";
-import type { SavedAnswer } from "@shared/agent-types";
+import type {
+  FormCheck,
+  Opening,
+  QwenParts,
+  SavedAnswer,
+} from "@shared/agent-types";
 import type { BrowserContext, Page } from "playwright-core";
 import { INTENT, readQuestion } from "./answers";
+import { checkForm, readFields } from "./form-check";
+import { listMatches, type Matches, matchQuestions } from "./matching";
+import { chat } from "./qwen";
+import { readKv } from "./store";
 
 export const FORM_HOSTS =
   /^(job-boards(\.eu)?\.greenhouse\.io|boards(\.eu)?\.greenhouse\.io|jobs(\.eu)?\.lever\.co|jobs\.ashbyhq\.com)$/;
@@ -14,6 +23,7 @@ export const FORM_HOSTS =
 export type FillReport = {
   filled: string[];
   left: Array<{ label: string; reason: string }>;
+  check?: FormCheck;
 };
 
 /** Only these answers are typed without a second look. */
@@ -36,6 +46,7 @@ export async function fillPage(
   answers: SavedAnswer[],
   employer: string,
   location: string,
+  matches: Matches = {},
 ): Promise<FillReport> {
   const report: FillReport = { filled: [], left: [] };
   const fields = page.locator(
@@ -90,7 +101,7 @@ export async function fillPage(
       skip("Never typed by this app");
       continue;
     }
-    const read = readQuestion(info.label, employer, location);
+    const read = readQuestion(info.label, employer, location, matches);
     if (read.personal || read.consent) {
       skip("Private or consent question");
       continue;
@@ -121,7 +132,9 @@ export async function fillPage(
     else if (info.tag === "SELECT" || info.combo) skip(`Choose ${saved.value}`);
     else {
       await field.fill(saved.value);
-      report.filled.push(info.label);
+      report.filled.push(
+        read.guessed ? `${info.label} (matched by Qwen)` : info.label,
+      );
     }
   }
   if (choices > 0)
@@ -133,13 +146,20 @@ export async function fillPage(
 }
 
 let browser: BrowserContext | null = null;
+/** Forms still open in the Chrome window, by job. */
+const open = new Map<string, Page>();
+
+/** With this part switched off, only the fixed rules check the form. */
+const checker = () =>
+  readKv<Partial<QwenParts>>("qwen_parts", {}).check === false ? null : chat;
+
+type Job = Pick<Opening, "id" | "title" | "employer" | "location" | "applyUrl">;
 
 export async function openAndFill(
-  url: string,
+  job: Job,
   answers: SavedAnswer[],
-  employer: string,
-  location: string,
 ): Promise<FillReport> {
+  const url = job.applyUrl;
   if (!FORM_HOSTS.test(new URL(url).hostname))
     throw new Error(
       "Form filling works on Greenhouse, Lever and Ashby forms. Use the answer sheet here.",
@@ -157,6 +177,7 @@ export async function openAndFill(
     );
     browser.on("close", () => {
       browser = null;
+      open.clear();
     });
   }
   const page = await browser.newPage();
@@ -170,5 +191,42 @@ export async function openAndFill(
     throw new Error(
       "The employer moved this form to another site. The page is open for you to finish.",
     );
-  return fillPage(page, answers, employer, location);
+  open.set(job.id, page);
+  page.on("close", () => open.get(job.id) === page && open.delete(job.id));
+  const labels = (await readFields(page)).map((field) => field.label);
+  await matchQuestions(labels).catch(() => undefined);
+  const report = await fillPage(
+    page,
+    answers,
+    job.employer,
+    job.location,
+    listMatches(),
+  );
+  report.check = await checkForm(
+    await readFields(page),
+    answers,
+    job,
+    listMatches(),
+    checker(),
+  );
+  return report;
+}
+
+/** Reads the form again after you finished it. Nothing on it is changed. */
+export async function checkOpenForm(
+  job: Job,
+  answers: SavedAnswer[],
+): Promise<FormCheck> {
+  const page = open.get(job.id);
+  if (!page || page.isClosed())
+    throw new Error("The form is not open. Fill it from here first.");
+  if (!FORM_HOSTS.test(new URL(page.url()).hostname))
+    throw new Error("That window has moved to another site.");
+  return checkForm(
+    await readFields(page),
+    answers,
+    job,
+    listMatches(),
+    checker(),
+  );
 }
