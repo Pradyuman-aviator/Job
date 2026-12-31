@@ -438,3 +438,11 @@
   align-items: center;
   padding: 1rem 0;
 }
+.ja-empty img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.ja-empty h2 {
+  margin-bottom: 0.4rem;
+}
