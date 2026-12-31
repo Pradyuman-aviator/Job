@@ -49,3 +49,13 @@ describe.sequential("Job Agent", () => {
       headers: { "content-type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
+    const json = (await response.json()) as {
+      ok: boolean;
+      data: T;
+      error?: { message: string };
+    };
+    return {
+      status: response.status,
+      data: json.data,
+      error: json.error?.message,
+    };
