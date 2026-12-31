@@ -144,7 +144,15 @@ export function evaluate(
     (item) => item.state === "missing" || item.state === "conflict",
   );
   priority -=
-    open.filter((item) => item.state === "conflict").length * 5 + open.length;
+    open.length +
+    open.reduce(
+      (sum, item) =>
+        // A junior title that wants years you do not have is a long shot.
+        sum +
+        (item.state !== "conflict" ? 0 : item.key === "experience" ? 25 : 5),
+      0,
+    ) +
+    (fit.family === "adjacent" ? 10 : 0);
   const mine = [
     ...new Set(open.map((item) => item.needsAnswer).filter(Boolean)),
   ];
