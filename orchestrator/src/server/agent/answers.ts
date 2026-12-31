@@ -111,3 +111,11 @@ export const INTENTS: IntentDefinition[] = [
     "yes_no",
     180,
   ),
+  def(
+    "current_ctc",
+    "What is your current CTC?",
+    "Yearly rupees. If you have never had a salary, answer 0 yourself.",
+    "inr_per_year",
+    90,
+    true,
+  ),
