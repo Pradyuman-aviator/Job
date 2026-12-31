@@ -188,11 +188,11 @@ export async function generateTailoring(
 
   return {
     success: true,
-    data: {
-      summary,
-      headline,
-      skills,
-    },
+    data: keepToResume(
+      { summary, headline, skills },
+      aiProfile,
+      stripHtmlTags(jobDescription),
+    ),
   };
 }
 
