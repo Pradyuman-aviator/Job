@@ -63,16 +63,6 @@ export function readContext(rules = getRules()): Context {
     tenant(),
   ))
     if (row.k) people.set(String(row.k), Number(row.n));
-  const stamp = createHash("sha1")
-    .update(
-      JSON.stringify([
-        facts,
-        rules,
-        listed,
-        proof.map((item) => [item.id, item.status, item.skills, item.domains]),
-      ]),
-    )
-    .digest("hex");
   const readings: Context["readings"] = new Map();
   const useReadings =
     readKv<Partial<QwenParts>>("qwen_parts", {}).read !== false;
