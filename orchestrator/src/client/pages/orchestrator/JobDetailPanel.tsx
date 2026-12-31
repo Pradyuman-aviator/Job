@@ -690,8 +690,6 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
     selectedJob.status === "ready" && hasJobListing && !hasOpenedJobListing;
   const markAppliedIsPrimary =
     selectedJob.status === "ready" && (!hasJobListing || hasOpenedJobListing);
-  const activeApplyCtaClassName =
-    "border-emerald-500/40 bg-emerald-600 hover:bg-emerald-500";
   return (
     <Tabs
       value={inspectorTab}
@@ -949,14 +947,13 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({
               <OpenJobListingButton
                 href={jobLink}
                 size="sm"
-                className={cn(openListingIsPrimary && activeApplyCtaClassName)}
+                variant={openListingIsPrimary ? "default" : "outline"}
                 shortcut="o"
                 disabled={!hasJobListing}
                 onClick={handleJobListingOpened}
               />
               <Button
                 variant={markAppliedIsPrimary ? "default" : "outline"}
-                className={cn(markAppliedIsPrimary && activeApplyCtaClassName)}
                 size="sm"
                 onClick={() => void handleMarkApplied()}
                 disabled={selectedJob.status !== "ready" || primaryBusy}
