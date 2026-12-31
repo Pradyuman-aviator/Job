@@ -92,3 +92,13 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
       match.index + match[0].length,
       match.index + match[0].length + 45,
     );
+    const before = text.slice(Math.max(0, match.index - 40), match.index);
+    const time =
+      after.match(
+        new RegExp(String.raw`^[\s,]*(?:at|by|,)?\s*${clock}(?=\s|\W|$)`, "i"),
+      ) ??
+      before.match(
+        new RegExp(
+          String.raw`${clock}\s*(?:\(?[a-z]{2,4}\)?)?\s*(?:on|,)?\s*$`,
+          "i",
+        ),
