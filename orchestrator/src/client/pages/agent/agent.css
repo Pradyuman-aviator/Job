@@ -584,6 +584,13 @@ body:has(.ja) {
 }
 .ja details.small > summary {
   padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ja details.small[open] > summary {
+  margin-bottom: 0.2rem;
 }
 
 /* Account and sign-in. Shared JobOps controls pick up the sheet colours here. */
