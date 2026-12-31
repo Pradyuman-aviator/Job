@@ -394,3 +394,16 @@ function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
           excerpt: years.excerpt,
           resolveBy: over && level === "early" ? "employer" : "nobody",
         },
+      ),
+    );
+  } else {
+    out.push(
+      check(
+        "experience",
+        "Experience",
+        level === "early" ? "satisfied" : "missing",
+        level === "early"
+          ? "Early-career role with no years stated."
+          : "No years of experience stated.",
+        { resolveBy: level === "early" ? "nobody" : "employer" },
+      ),
