@@ -203,3 +203,14 @@ export async function runQwenWork(): Promise<void> {
       toolbox = await openToolbox();
       if (toolbox) await searchEmployers(state, toolbox);
     }
+    if (parts.read) await readUnclear(state);
+    if (parts.match) {
+      state.now = "Matching form questions";
+      state.matched = await matchQuestions(
+        possible(evaluateAll())
+          .filter((item) => item.opening.questions?.length)
+          .slice(0, 60)
+          .flatMap((item) => item.opening.questions ?? [])
+          .filter((question) => question.required)
+          .map((question) => question.label),
+      );
