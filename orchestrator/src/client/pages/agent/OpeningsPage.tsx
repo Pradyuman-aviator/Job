@@ -339,6 +339,9 @@ function Row({ item }: { item: EvaluatedOpening }) {
         <p className="small soft">
           {excluded ? excluded.detail : (item.why[0] ?? item.nextAction)}
         </p>
+        {item.ghost ? (
+          <p className="small ja-ghost">May be a ghost job. {item.ghost}</p>
+        ) : null}
       </div>
       <div className="small ja-end">
         <span className="ja-state">{BAND[item.fit.band]}</span>
