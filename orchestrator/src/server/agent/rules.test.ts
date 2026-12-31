@@ -233,3 +233,15 @@ describe("form questions (CloudSEK)", () => {
     expiresAt: null,
     stale: false,
   });
+  it("leaves CTC blank when only a stipend is known", () => {
+    const rows = buildSheet(
+      [
+        { label: "What is your current CTC?", required: true, type: "input_text" },
+        { label: "What is your expected CTC?*", required: true, type: "input_text" },
+        { label: "What is your notice period?", required: false, type: "input_text" },
+        { label: "Are you comfortable working from our Bangalore office?", required: true, type: "select" },
+      ],
+      "CloudSEK",
+      "Bengaluru",
+      [saved("stipend_min", "20000"), saved("expected_stipend", "25000", "CloudSEK")],
+    );
