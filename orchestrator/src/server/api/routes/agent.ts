@@ -419,3 +419,16 @@ agentRouter.post(
       }),
       req,
     );
+    ok(res, { id: addEmail(input) }, 201);
+  }),
+);
+agentRouter.patch(
+  "/inbox/:id",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        openingId: z.string().max(100).optional(),
+        done: z.boolean().optional(),
+      }),
+      req,
+    );
