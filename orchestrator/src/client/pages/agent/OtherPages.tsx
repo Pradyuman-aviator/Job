@@ -200,3 +200,66 @@ export function InboxPage() {
                             body: { openingId: job.id },
                           })
                         }
+                      >
+                        {job.title}, {job.location || "place not stated"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <details className="small">
+                <summary>Read it</summary>
+                <p className="ja-post">{mail.body}</p>
+              </details>
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    change.mutate({ id: mail.id, body: { done: !mail.done } })
+                  }
+                >
+                  {mail.done ? "Mark as open" : "Mark as handled"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/* People */
+
+export function PeoplePage() {
+  const query = useAgent<Contact[]>("/people");
+  const load = useAct(
+    (text: string) =>
+      send<{ added: number; rows: number }>("POST", "/people/import", { text }),
+    (result) => `${plural(result.added, "person", "people")} added`,
+  );
+  const add = useAct(
+    (body: Record<string, string>) => send("POST", "/people", body),
+    "Person added",
+  );
+  const messaged = useAct(
+    (id: string) => send("POST", `/people/${id}/messaged`),
+    "Noted",
+  );
+  const remove = useAct(
+    (id: string) => send("DELETE", `/people/${id}`),
+    "Removed",
+  );
+  const [filter, setFilter] = useState("");
+  if (!query.data) return <Loading query={query} />;
+  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) load.mutate(await file.text());
+    event.target.value = "";
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { name, company, role } = read(event);
+    add.mutate({ name, company, role }, { onSuccess: () => form.reset() });
+  };
