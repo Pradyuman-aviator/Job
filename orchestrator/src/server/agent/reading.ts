@@ -62,11 +62,11 @@ export type RawReading = {
 
 export const readingTask = (title: string, description: string) =>
   `Read this job posting and answer four questions about who may apply.
-Copy each quote word for word from the posting. Use an empty quote when the posting does not say it.
-1. batch: the first and last graduation year that may apply. Give one year twice. Use 0 and 0 when no graduation year is named. Internship dates and start dates are not graduation years.
-2. degree: "any_branch" when any degree, or engineering in general, is accepted. "computer_science_only" when only computer science and close technical fields are. Otherwise "not_stated".
-3. years: the lowest total years of work experience that is required. Freshers or new graduates welcome means 0. Use -1 when no number is asked for, or when it is only preferred.
-4. place: may someone living in India do this job? "yes" when the work is in India or can be done from anywhere. "no" when it must be done from another country. Otherwise "not_stated".
+For each quote, copy the whole line or sentence word for word from the posting, never only the number. Use an empty quote "" when the posting does not say it.
+1. batch: find the line that says when applicants graduate, and give the first and last year in it. Give one year twice. Use 0 and 0 when no graduation year is named. Internship dates and start dates are not graduation years.
+2. degree: find the line about the degree or field of study. "any_branch" when it accepts any degree or stream, or lists "engineering" itself as a field, as in "Computer Science, Engineering or related". "computer_science_only" when it names computer science, IT, software or machine learning and only close technical fields. "not_stated" when there is no such line, or it names only other subjects such as business or design.
+3. years: the lowest total years of work experience that is required. Freshers or new graduates welcome means 0. Use -1 when no years of experience are mentioned at all, which is common for internships. Never answer 0 without a line that welcomes freshers, new graduates or "0" years.
+4. place: may someone living in India do this job? "yes" when a line puts the work in India or an Indian city, or lets people work from anywhere in the world. "no" when a line puts it in another country or asks for the right to work there. Otherwise "not_stated".
 
 Title: ${title}
 Posting:
