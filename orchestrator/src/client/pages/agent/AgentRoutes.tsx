@@ -41,6 +41,8 @@ export function AgentRoutes({ location }: { location: Location }) {
         <Route path="/applications" element={<ApplicationsPage />} />
         <Route path="/inbox" element={<InboxPage />} />
         <Route path="/proof" element={<ProofPage />} />
+        <Route path="/referrals" element={<ReferralsPage />} />
+        <Route path="/referrals/:id" element={<ReferralPage />} />
         <Route path="/people" element={<PeoplePage />} />
         <Route path="/coach" element={<CoachPage />} />
         <Route path="/sources" element={<SourcesPage />} />
