@@ -76,3 +76,12 @@ export type SkillMatch = {
   proofIds: string[];
   listed: boolean;
 };
+
+export type RoleFit = {
+  family: RoleFamily;
+  familyReason: string;
+  band: FitBand;
+  score: number;
+  skills: SkillMatch[];
+  domains: string[];
+};
