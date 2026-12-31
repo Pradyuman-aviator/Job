@@ -32,3 +32,14 @@ const facts: Facts = {
   noc: null,
   bond: null,
 };
+const nothing: RawReading = {
+  batch_quote: "",
+  batch_from: null,
+  batch_to: null,
+  degree_quote: "",
+  degree_rule: "not_stated",
+  years_quote: "",
+  years_minimum: null,
+  place_quote: "",
+  india_allowed: "not_stated",
+};
