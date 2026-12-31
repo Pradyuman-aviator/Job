@@ -182,3 +182,81 @@ export function OpeningPage() {
       </div>
     </>
   );
+}
+
+const SAID: Record<Submission["state"], string> = {
+  preparing: "You are preparing this application.",
+  submitted: "Sent. Waiting for the employer to confirm it.",
+  confirmed: "The employer confirmed they received it.",
+  uncertain:
+    "You are not sure it went through. Check your email and the employer's site before trying again.",
+};
+
+function SubmissionBox({
+  item,
+  submission,
+}: {
+  item: EvaluatedOpening;
+  submission: Submission | null;
+}) {
+  const { id, applyUrl } = item.opening;
+  const act = useAct((body: Record<string, unknown>) =>
+    send("POST", `/openings/${id}/submission`, body),
+  );
+  const state = submission?.state;
+  const button = (
+    label: string,
+    body: Record<string, unknown>,
+    main = false,
+  ) => (
+    <button
+      type="button"
+      className={main ? "main" : undefined}
+      disabled={act.isPending}
+      onClick={() => act.mutate(body)}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <section className={state === "uncertain" ? "ja-note" : undefined}>
+      <h2>Your application</h2>
+      <p>
+        {state ? SAID[state] : "Not started. You always press Submit yourself."}
+      </p>
+      {submission?.receipt ? (
+        <p className="small soft">Receipt: {submission.receipt}</p>
+      ) : null}
+      <div className="ja-actions" style={{ marginTop: "0.7rem" }}>
+        {!state || state === "preparing" ? (
+          <>
+            <a
+              className="btn main"
+              href={applyUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                if (!state) act.mutate({ state: "preparing" });
+              }}
+            >
+              Open the form
+            </a>
+            {button("I submitted it", { state: "submitted" })}
+            {button("Not sure it went", { state: "uncertain" })}
+          </>
+        ) : null}
+        {state === "submitted"
+          ? button("They confirmed it", { state: "confirmed" })
+          : null}
+        {state === "uncertain" ? (
+          <>
+            {button("It was received", { state: "confirmed" }, true)}
+            {button("Checked, not received", {
+              state: "preparing",
+              checkedNotReceived: true,
+            })}
+          </>
+        ) : null}
+      </div>
+    </section>
+  );
