@@ -60,3 +60,6 @@ describe("AgentRoutes", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "/sign-in?next=%2Fopenings",
     );
+    expect(screen.queryByText("openings")).not.toBeInTheDocument();
+  });
+});
