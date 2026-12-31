@@ -397,3 +397,13 @@
 .ja-state.ok {
   color: var(--ok);
 }
+.ja-state.missing,
+.ja-state.conflict,
+.ja-state.needs_you,
+.ja-state.suspicious {
+  color: var(--hold);
+}
+.ja-state.excluded,
+.ja-state.failed {
+  color: var(--hot);
+}
