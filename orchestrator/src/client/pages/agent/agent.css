@@ -342,8 +342,8 @@
   gap: 0.4rem;
 }
 .ja-why li {
-  padding-left: 1.15rem;
-  position: relative;
+  padding-left: 1.8rem;
+  background: var(--icon-tick) left 0.1em / 1.3rem no-repeat;
 }
 .ja-why li::before {
   content: "";
