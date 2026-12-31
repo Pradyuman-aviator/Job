@@ -200,3 +200,17 @@ describe("the filled form", () => {
       {},
       null,
     );
+    expect(result.qwen).toBe(false);
+    expect(result.issues.map((item) => item.label)).toEqual(["Email", "City"]);
+  });
+
+  it("adds what Qwen notices and ignores fields that do not exist", async () => {
+    const ask: Chat = async () => ({
+      role: "assistant",
+      content: JSON.stringify({
+        problems: [
+          { field: 1, problem: "Names Globex, not Acme" },
+          { field: 9, problem: "Nothing" },
+        ],
+      }),
+    });
