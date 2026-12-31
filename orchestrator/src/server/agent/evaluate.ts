@@ -227,3 +227,26 @@ export function evaluateOne(id: string): EvaluatedOpening | null {
       String(row.employer),
     ).find((item) => item.opening.id === id) ?? null
   );
+}
+
+/** Which decisions a rule change moves, worked out before it is saved. */
+export function compareRules(next: AgentRules): RuleChange {
+  const names = (list: EvaluatedOpening[]) =>
+    list.map(({ opening }) => ({
+      id: opening.id,
+      title: opening.title,
+      employer: opening.employer,
+    }));
+  const onRole = (list: EvaluatedOpening[]) =>
+    list.filter((item) => item.fit.family !== "off");
+  const before = onRole(evaluateAll(readContext()));
+  const after = onRole(evaluateAll(readContext(next)));
+  const was = new Map(before.map((item) => [item.opening.id, item.verdict]));
+  return {
+    rules: next,
+    added: names(
+      after.filter(
+        (item) =>
+          item.verdict !== "excluded" &&
+          was.get(item.opening.id) === "excluded",
+      ),
