@@ -18,3 +18,11 @@ export function send<T = null>(
     method,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
+}
+
+export function useAgent<T>(path: string, refreshMs?: number) {
+  return useQuery({
+    queryKey: [ROOT, path] as QueryKey,
+    queryFn: () => fetchApi<T>(`/agent${path}`),
+    refetchInterval: refreshMs ?? false,
+  });
