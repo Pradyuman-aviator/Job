@@ -413,3 +413,71 @@ function PacketView({ id }: { id: string }) {
       </section>
     </>
   );
+}
+
+function Intro({ intro }: { intro: NonNullable<Packet["intro"]> }) {
+  const [text, setText] = useState(intro.text);
+  const [findings, setFindings] = useState(intro.findings);
+  const [checked, setChecked] = useState(intro.text);
+  const check = useAct(
+    (draft: string) =>
+      send<NonNullable<Packet["intro"]>["findings"]>("POST", "/proof/claims", {
+        text: draft,
+      }),
+    () => null,
+  );
+  const bad = findings.filter((finding) => !finding.ok);
+  return (
+    <section>
+      <h2>{intro.to ? `Message to ${intro.to}` : "Short introduction"}</h2>
+      <label>
+        <span className="soft">
+          Edit it so it sounds like you. You send it yourself.
+        </span>
+        <textarea
+          rows={9}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+      </label>
+      {text !== checked ? (
+        <p className="small soft">Check your edits before you copy this.</p>
+      ) : bad.length > 0 ? (
+        <ul className="ja-note">
+          {bad.map((finding) => (
+            <li key={finding.sentence}>
+              “{finding.sentence}” {finding.reason}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small" style={{ color: "var(--ok)" }}>
+          Every claim matches your confirmed proof.
+        </p>
+      )}
+      <div className="ja-actions" style={{ marginTop: "0.6rem" }}>
+        <button
+          type="button"
+          disabled={check.isPending || text === checked}
+          onClick={() =>
+            check.mutate(text, {
+              onSuccess: (result) => {
+                setFindings(result);
+                setChecked(text);
+              },
+            })
+          }
+        >
+          Check claims
+        </button>
+        <button
+          type="button"
+          disabled={text !== checked || bad.length > 0}
+          onClick={() => void copy(text, "Message")}
+        >
+          Copy message
+        </button>
+      </div>
+    </section>
+  );
+}
