@@ -683,3 +683,81 @@ export async function findReferrers(
   return { people: pickBest(people), notes };
 }
 
+const siteOf = async (employer: string) =>
+  hostOf(
+    (await listYcIndia()).find(
+      (item) => normalizeName(item.name) === normalizeName(employer),
+    )?.website ?? null,
+  );
+
+export function startReferrers(id: string): ReferrerSearch {
+  const opening = getOpening(id);
+  if (!opening) throw new Error("This job is not on this laptop");
+  if (opening.decision !== "pursue")
+    throw new Error(
+      "Choose Pursue first. People are looked up only for those.",
+    );
+  if (running)
+    throw new Error("Another search for people is running. Wait for it.");
+  const mine = { id, now: "Starting" };
+  running = mine;
+  void (async () => {
+    let toolbox: Toolbox | null = null;
+    let result: { people: Found[]; notes: string[] };
+    try {
+      if (getParts().search) toolbox = await openToolbox();
+      const github =
+        listAnswers().find((item) => item.intent === "github")?.value ?? "";
+      result = await findReferrers(
+        opening,
+        {
+          read: readGitHub,
+          toolbox,
+          ask: chat,
+          siteOf,
+          notMe: github.match(/github\.com\/([\w-]+)/i)?.[1],
+        },
+        (now) => {
+          mine.now = now;
+        },
+      );
+    } catch (error) {
+      result = {
+        people: [],
+        notes: [error instanceof Error ? error.message : "It did not finish."],
+      };
+    } finally {
+      await toolbox?.close().catch(() => undefined);
+    }
+    const before = readKv<Saved | null>(keyOf(id), null)?.people ?? [];
+    if (result.people.length === 0 && before.length > 0)
+      result = {
+        people: before,
+        notes: [...result.notes, "The people from the last search are kept."],
+      };
+    writeKv(keyOf(id), { at: nowIso(), ...result });
+    running = null;
+  })();
+  return readReferrers(id);
+}
+
+/** You sent it. The person joins your People list, with one follow-up date. */
+export function noteReferrerMessaged(id: string, name: string): void {
+  const opening = getOpening(id);
+  const person = readKv<Saved | null>(keyOf(id), null)?.people.find(
+    (item) => item.name === name,
+  );
+  if (!opening || !person) throw new Error("This person is not in the list");
+  addContact({
+    name,
+    company: opening.employer,
+    role: person.about,
+    relation: STRANGER,
+    url: person.sources[0].url,
+    source: person.sources[0].label,
+  });
+  const contact = listContacts(opening.employer).find(
+    (item) => item.name === name,
+  );
+  if (contact) markMessaged(contact.id);
+}
