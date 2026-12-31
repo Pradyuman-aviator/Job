@@ -99,10 +99,10 @@ describe("generateTailoring", () => {
       "Output language for summary and skills: German",
     );
     expect(request?.messages?.[0]?.content).toContain(
-      "Do NOT translate, localize, or paraphrase the headline, even if the rest of the output is in German.",
+      "Copy it word for word, without translating it.",
     );
     expect(request?.messages?.[0]?.content).toContain(
-      'Keep "headline" in the exact original job-title wording from the JD.',
+      "MY PROFILE is the only source of facts about me.",
     );
     expect(request?.messages?.[0]?.content).toContain("Build APIs");
     expect(request?.messages?.[0]?.content).not.toContain("<strong>");
@@ -382,15 +382,20 @@ describe("generateTailoring", () => {
     });
 
     const result = await generateTailoring("Build APIs", {
-      basics: { name: "Test User", label: "Engineer" },
+      basics: {
+        name: "Test User",
+        label: "Engineer",
+        summary: "Backend work in TypeScript",
+      },
     });
 
+    // The resume says nothing about "Principal" or Node.js.
     expect(result).toEqual({
       success: true,
       data: {
         summary: "backend builder",
-        headline: "Principal Engineer",
-        skills: [{ name: "Backend", keywords: ["TypeScript", "Node.js"] }],
+        headline: "Engineer",
+        skills: [{ name: "Backend", keywords: ["TypeScript"] }],
       },
     });
   });
@@ -456,7 +461,7 @@ describe("generateTailoring", () => {
       success: true,
       data: {
         summary: "Sensitive candidate bio text that must not be logged",
-        headline: "",
+        headline: "Engineer",
         skills: [],
       },
     });
