@@ -86,6 +86,49 @@ describe("postings the rules could not settle", () => {
     });
   });
 
+  it.each([
+    ["Graduating by June 2028", null, 2028, { from: null, to: 2028 }],
+    ["Graduating in 2027 or later", 2027, null, { from: 2027, to: null }],
+    ["You graduate in 2027", 2027, null, { from: 2027, to: 2027 }],
+    ["You are graduating in 2027/28", 2027, 2028, { from: 2027, to: 2028 }],
+  ])("reads the years in: %s", (quote, from, to, want) => {
+    const read = checkReading(
+      { ...nothing, batch_quote: quote, batch_from: from, batch_to: to },
+      quote,
+    );
+    expect(read.batch).toEqual({ quote, ...want });
+  });
+
+  it("counts engineering in general as open, but not a computing branch", () => {
+    const open = (quote: string) =>
+      checkReading(
+        { ...nothing, degree_quote: quote, degree_rule: "any_branch" },
+        quote,
+      ).degree?.anyBranch;
+    expect(open("Degree in Computer Science, Engineering or similar")).toBe(
+      true,
+    );
+    expect(open("Degree in Computer Science and Engineering")).toBeUndefined();
+    expect(open("Degree in Software Engineering")).toBeUndefined();
+  });
+
+  it("does not turn away someone inside an open-ended year range", () => {
+    const after = applyReading(
+      checkEligibility(post, facts, DEFAULT_RULES),
+      {
+        batch: { quote: "by June 2028", from: null, to: 2028 },
+        degree: null,
+        years: null,
+        place: null,
+      },
+      { ...facts, gradMonth: "2027-06" },
+      1,
+    );
+    const batch = after.find((item) => item.key === "gradBatch");
+    expect(batch?.state).toBe("satisfied");
+    expect(batch?.detail).toContain("2028 or earlier");
+  });
+
   it("settles an open check and never hides a job", () => {
     const checks = checkEligibility(post, facts, DEFAULT_RULES);
     expect(isUnclear(checks)).toBe(true);
