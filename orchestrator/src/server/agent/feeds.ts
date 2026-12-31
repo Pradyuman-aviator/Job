@@ -273,3 +273,12 @@ const jobicy: Feed = {
       updatedToken: null,
     }));
   },
+};
+
+const FEEDS: Partial<Record<SourceKind, Feed>> = {
+  greenhouse,
+  lever,
+  ashby,
+  smartrecruiters,
+  jobicy,
+};
