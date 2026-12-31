@@ -90,3 +90,60 @@ export function OpeningsPage() {
   const query = useAgent<{ total: number; items: EvaluatedOpening[] }>(
     `/openings?view=${encodeURIComponent(view)}&q=${encodeURIComponent(q)}`,
   );
+  const update = (next: Record<string, string>) =>
+    setParams({ view, q, ...next }, { replace: true });
+  return (
+    <>
+      <Head title="Openings">
+        Every job in India or remote that the app has found, including the ones
+        it excluded.
+      </Head>
+      <div className="ja-stack">
+        <AddJob />
+        <label>
+          Search by title, employer or place
+          <input
+            type="search"
+            defaultValue={q}
+            onChange={(event) => update({ q: event.target.value })}
+          />
+        </label>
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add an unwanted border and legend. */}
+        <div className="ja-tabs" role="group" aria-label="Show">
+          {VIEWS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => update({ view: value })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {!query.data ? (
+          <Loading query={query} />
+        ) : query.data.items.length === 0 ? (
+          <Empty art="look" title="Nothing here yet">
+            {q
+              ? "No opening matches this search. Try fewer words."
+              : "Jobs appear here after employers are checked or you decide on them."}
+          </Empty>
+        ) : (
+          <>
+            <p className="soft">
+              {plural(query.data.total, "opening")}
+              {query.data.total > query.data.items.length
+                ? `. Showing the first ${query.data.items.length}.`
+                : ""}
+            </p>
+            <ul className="ja-list">
+              {query.data.items.map((item) => (
+                <Row key={item.opening.id} item={item} />
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </>
+  );
