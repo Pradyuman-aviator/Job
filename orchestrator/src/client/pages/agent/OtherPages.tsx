@@ -799,7 +799,7 @@ function QwenPanel() {
   );
   const start = useAct(() => send("POST", "/qwen/run"), "Qwen has started");
   if (!query.data) return <Loading query={query} />;
-  const { parts, work, model } = query.data;
+  const { parts, work, model, reader } = query.data;
   return (
     <section id="qwen">
       <h2>Where Qwen helps</h2>
