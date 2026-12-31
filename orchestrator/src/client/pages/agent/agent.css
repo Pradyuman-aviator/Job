@@ -607,8 +607,10 @@
 .ja-state:is(.missing, .conflict, .needs_you, .suspicious) {
   color: var(--hold);
 }
-.ja-state.excluded,
-.ja-state.failed {
+.ja-state:is(.missing, .conflict) {
+  background-image: var(--icon-ask);
+}
+.ja-state:is(.excluded, .failed) {
   color: var(--hot);
 }
 .ja-plan {
