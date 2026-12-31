@@ -1,0 +1,101 @@
+import { badRequest, notFound } from "@infra/errors";
+import { asyncRoute, ok } from "@infra/http";
+import {
+  deleteAnswer,
+  INTENTS,
+  listAnswers,
+  saveAnswer,
+} from "@server/agent/answers";
+import { checkClaims } from "@server/agent/claims";
+import { readCoach, saveWeekPlan } from "@server/agent/coach";
+import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
+import { compareRules, evaluateAll, evaluateOne } from "@server/agent/evaluate";
+import { feedFor } from "@server/agent/feeds";
+import { openAndFill } from "@server/agent/fill";
+import { readJobAddress } from "@server/agent/identity";
+import {
+  addEmail,
+  listInbox,
+  pullFromJobOps,
+  updateInbox,
+} from "@server/agent/inbox";
+import { buildPacket, sendToJobOps } from "@server/agent/packet";
+import {
+  addContact,
+  deleteContact,
+  importConnections,
+  listContacts,
+  markMessaged,
+} from "@server/agent/people";
+import {
+  addProof,
+  checkLinks,
+  deleteProof,
+  importResume,
+  listedSkills,
+  listProof,
+  updateProof,
+} from "@server/agent/proof";
+import {
+  addSource,
+  getOpening,
+  getSource,
+  listSources,
+  scanSource,
+  scanStatus,
+} from "@server/agent/scan";
+import { runScan } from "@server/agent/scheduler";
+import {
+  getRules,
+  logEvent,
+  nowIso,
+  patch,
+  writeKv,
+} from "@server/agent/store";
+import {
+  getSubmission,
+  listSubmissions,
+  setSubmission,
+} from "@server/agent/submissions";
+import { buildToday, dayInIndia, pendingQuestions } from "@server/agent/today";
+import { getJobOpsAppConfig } from "@server/config/app-mode";
+import { type Request, Router } from "express";
+import { z } from "zod";
+
+export const agentRouter = Router();
+
+// Personal answers and contacts belong on this laptop, not on a shared host.
+agentRouter.use((_req, _res, next) =>
+  next(getJobOpsAppConfig().appMode === "hosted" ? notFound() : undefined),
+);
+
+function parse<T>(
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  req: Request,
+): T {
+  const result = schema.safeParse(req.body ?? {});
+  if (!result.success)
+    throw badRequest(
+      result.error.issues[0]?.message ?? "Check the form",
+      result.error.issues,
+    );
+  return result.data;
+}
+/** Messages thrown by the agent are written for the user, so show them. */
+async function attempt<T>(work: () => T | Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    throw badRequest(
+      error instanceof Error ? error.message : "That did not work",
+    );
+  }
+}
+const text = (max: number) => z.string().trim().min(1).max(max);
+const opening = (id: string) => {
+  const found = getOpening(id);
+  if (!found) throw notFound("This job is not on this laptop");
+  return found;
+};
+const param = (req: Request, name = "id") => String(req.params[name]);
+
