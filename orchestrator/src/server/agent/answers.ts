@@ -447,3 +447,10 @@ export function buildSheet(
       required: question.required,
       intent: read.intent,
     };
+    if (/^(resume|cv\b|cover letter)/i.test(question.label.trim()))
+      return {
+        ...base,
+        status: "yours_to_tick",
+        value: null,
+        note: "Attach the file yourself after checking it.",
+      };
