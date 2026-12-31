@@ -65,3 +65,12 @@ export async function readFields(page: Page): Promise<FormField[]> {
             /[*✱]\s*$/.test(label ?? ""),
           type: node.type,
         };
+      }),
+  );
+  return fields
+    .map((field) => ({
+      ...field,
+      label: field.label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim(),
+    }))
+    .filter((field) => field.label && !PRIVATE.test(field.label));
+}
