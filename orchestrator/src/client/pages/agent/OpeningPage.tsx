@@ -260,3 +260,10 @@ function SubmissionBox({
       </div>
     </section>
   );
+}
+
+type FillReport = {
+  filled: string[];
+  left: Array<{ label: string; reason: string }>;
+};
+
