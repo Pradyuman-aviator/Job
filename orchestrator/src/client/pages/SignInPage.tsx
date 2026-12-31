@@ -32,6 +32,7 @@ import {
 } from "../lib/remembered-auth-users";
 import { rememberPendingSsoFlow } from "../lib/sso-flow";
 import { SSO_PROVIDER_ICONS } from "../lib/sso-providers";
+import { Entry } from "./agent/Entry";
 
 type AuthMode = "sign-in" | "signup";
 
