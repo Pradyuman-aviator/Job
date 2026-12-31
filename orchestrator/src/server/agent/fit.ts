@@ -259,7 +259,6 @@ export function scoreFit(
       .map((item) => item.id),
     listed: listed.includes(skill),
   }));
-  const text = `${title}\n${description}`;
   const mine = new Set(usable.flatMap((item) => item.domains));
   const domains = Object.entries(DOMAINS)
     .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
