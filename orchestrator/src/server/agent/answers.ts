@@ -48,3 +48,10 @@ export const INTENTS: IntentDefinition[] = [
     "yes_no",
     120,
   ),
+  def(
+    "available_from",
+    "When can you start?",
+    "The first date you are free. Exams and college permission count.",
+    "date",
+    60,
+  ),
