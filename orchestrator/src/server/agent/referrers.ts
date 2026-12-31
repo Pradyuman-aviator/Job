@@ -61,3 +61,70 @@ export const readGitHub: Read = async <T>(path: string): Promise<T> => {
   throw new Error(
     response.status === 404 ? NOT_FOUND : `GitHub answered ${response.status}.`,
   );
+};
+const NOT_FOUND = "Not on GitHub";
+const plural = (count: number, one: string) =>
+  `${count} ${one}${count === 1 ? "" : "s"}`;
+
+type Org = {
+  login: string;
+  name: string | null;
+  blog: string | null;
+  html_url: string;
+  is_verified?: boolean;
+};
+type Repo = {
+  name: string;
+  full_name: string;
+  html_url: string;
+  language: string | null;
+  description: string | null;
+  topics?: string[];
+  fork: boolean;
+  archived: boolean;
+};
+type Commit = { author: { login: string; type: string } | null };
+type Person = {
+  login: string;
+  name: string | null;
+  company: string | null;
+  bio: string | null;
+  location: string | null;
+  html_url: string;
+};
+
+const hostOf = (link: string | null) => {
+  try {
+    const url = new URL(
+      /^https?:/i.test(link ?? "") ? `${link}` : `https://${link}`,
+    );
+    return url.hostname.includes(".") ? url.hostname.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
+};
+
+/** A login that only looks like the employer's name may belong to anybody. */
+export function isEmployersOrg(org: Org, employer: string): boolean {
+  const key = normalizeName(employer).replace(/ /g, "");
+  if (!key) return false;
+  const named = [org.name ?? "", org.login].some(
+    (name) => normalizeName(name).replace(/ /g, "") === key,
+  );
+  return named && (org.is_verified === true || hostOf(org.blog).includes(key));
+}
+
+async function findOrg(employer: string, read: Read): Promise<Org | null> {
+  const key = normalizeName(employer);
+  const missing = (error: unknown) => {
+    if (error instanceof Error && error.message === NOT_FOUND) return null;
+    throw error;
+  };
+  for (const login of new Set([
+    key.replace(/ /g, ""),
+    key.replace(/ /g, "-"),
+  ])) {
+    if (!login) continue;
+    const org = await read<Org>(`/orgs/${login}`).catch(missing);
+    if (org && isEmployersOrg(org, employer)) return org;
+  }
