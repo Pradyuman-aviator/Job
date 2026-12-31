@@ -275,3 +275,14 @@ function cgpa(text: string, facts: Facts): EligibilityCheck | null {
         resolveBy: "you",
         needsAnswer: "cgpa",
       },
+    );
+  if (facts.cgpaScale !== scale)
+    return check(
+      "cgpa",
+      label,
+      "conflict",
+      `Asks on a ${scale}-point scale. Yours is out of ${facts.cgpaScale}.`,
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "employer",
+      },
