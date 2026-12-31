@@ -1,0 +1,28 @@
+/**
+ * Where the local model joins in. The engine reads the feeds, applies the clear
+ * rules and types saved answers. Qwen gets only what the engine is stuck on,
+ * and each part can be switched off.
+ */
+import { logger } from "@infra/logger";
+import { sanitizeUnknown } from "@infra/sanitize";
+import type {
+  EvaluatedOpening,
+  QwenParts,
+  QwenWork,
+} from "@shared/agent-types";
+import { answerQuestion } from "./ask";
+import { addLink, listYcIndia } from "./discover";
+import { evaluateAll } from "./evaluate";
+import { matchQuestions } from "./matching";
+import { chat, openToolbox, type Toolbox } from "./qwen";
+import {
+  checkReading,
+  isUnclear,
+  type RawReading,
+  READING_SCHEMA,
+  readingTask,
+} from "./reading";
+import { getOpening } from "./scan";
+import { all, nowIso, readKv, run, tenant, writeKv } from "./store";
+import { normalizeName } from "./text";
+
