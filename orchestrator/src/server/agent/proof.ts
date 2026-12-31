@@ -1,0 +1,70 @@
+/**
+ * Turns a resume into separate proof items. Nothing imported counts as
+ * evidence until the user confirms it.
+ */
+import type { LinkStatus, ProofItem, ProofStatus } from "@shared/agent-types";
+import { domainsIn, skillsIn } from "./fit";
+import { publicFetch } from "./net";
+import {
+  all,
+  get,
+  insert,
+  newId,
+  nowIso,
+  patch,
+  type Row,
+  readKv,
+  run,
+  tenant,
+  writeKv,
+} from "./store";
+
+export type ParsedProof = { group: string; text: string; url: string | null };
+export type ParsedResume = { items: ParsedProof[]; listed: string[] };
+
+function readBraces(tex: string, from: number): [string, number] | null {
+  let at = from;
+  while (/\s/.test(tex[at] ?? "")) at += 1;
+  if (tex[at] !== "{") return null;
+  let depth = 0;
+  for (let i = at; i < tex.length; i += 1) {
+    if (tex[i] === "\\") {
+      i += 1;
+      continue;
+    }
+    if (tex[i] === "{") depth += 1;
+    if (tex[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return [tex.slice(at + 1, i), i + 1];
+    }
+  }
+  return null;
+}
+
+const firstLink = (tex: string) =>
+  tex.match(/\\href\{([^}]+)\}/)?.[1]?.replace(/\\/g, "") ?? null;
+
+export function texToText(tex: string): string {
+  let text = tex.replace(/(?<!\\)%.*$/gm, "");
+  // Link labels such as [PRs] are navigation, not part of the claim.
+  text = text.replace(/\\href\{[^}]*\}\{\[[^\]]*\]\}/g, "");
+  for (let pass = 0; pass < 4; pass += 1)
+    text = text
+      .replace(/\\href\{[^}]*\}\{([^{}]*)\}/g, "$1")
+      .replace(
+        /\\(?:textbf|textit|emph|texttt|underline|small|scshape)\{([^{}]*)\}/g,
+        "$1",
+      );
+  return text
+    .replace(/\$\|\$/g, " | ")
+    .replace(/\\sim/g, "~")
+    .replace(/\\times/g, "x")
+    .replace(/\\([%&#_$])/g, "$1")
+    .replace(/\\[a-zA-Z]+\*?(?:\[[^\]]*\])?/g, " ")
+    .replace(/\\\\(?:\[[^\]]*\])?/g, " ")
+    .replace(/``|''/g, '"')
+    .replace(/[{}$]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([.,;:)])/g, "$1")
+    .trim();
+}
