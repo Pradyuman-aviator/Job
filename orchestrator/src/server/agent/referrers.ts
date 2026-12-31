@@ -232,3 +232,23 @@ export async function peopleOnGitHub(
       Math.min(mine?.commits ?? 0, 8) / 2 +
       (mine?.shared.length ? 2 : 0)
     );
+  };
+  const logins = [...new Set([...work.keys(), ...members])]
+    .filter((login) => login.toLowerCase() !== notMe.toLowerCase())
+    .sort((a, b) => guess(b) - guess(a))
+    .slice(0, 12);
+  const { people } = found;
+  for (const login of logins) {
+    // Two spare, because the website may add to or reorder the list.
+    if (people.length >= MOST + 2) break;
+    const person = await read<Person>(`/users/${login}`);
+    const says = worksThere(person, job.employer, org.login);
+    // Anyone can send code to a public project, so a commit is not enough.
+    if (says === false || (says === null && !members.has(login))) continue;
+    const mine = work.get(login);
+    const sources = [{ label: "GitHub profile", url: person.html_url }];
+    if (mine)
+      sources.push({
+        label: `Commits to ${mine.repo.name}`,
+        url: `${mine.repo.html_url}/commits?author=${login}`,
+      });
