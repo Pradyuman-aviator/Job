@@ -44,8 +44,8 @@ function Import() {
             <textarea name="text" required />
           </label>
           <div>
-            <button type="submit" className="main" disabled={add.isPending}>
-              Read resume
+            <button type="submit" disabled={add.isPending}>
+              Read pasted text
             </button>
           </div>
         </form>
