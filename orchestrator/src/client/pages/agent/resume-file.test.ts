@@ -39,3 +39,12 @@ describe("resume files", () => {
         [at("Mail", 40, 700)],
         [{ url: "mailto:a@example.com", rect: [40, 695, 80, 715] }],
       ),
+    ).toEqual(["Mail"]);
+  });
+
+  it("says which files work", async () => {
+    await expect(readResumeFile(new File(["x"], "cv.docx"))).rejects.toThrow(
+      "Choose a PDF, .tex, .txt or .md file.",
+    );
+  });
+});
