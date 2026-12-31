@@ -35,8 +35,15 @@ type Detail = {
 export function OpeningPage() {
   const { id = "" } = useParams();
   const query = useAgent<Detail>(`/openings/${id}`);
+  const show = useHide();
   if (!query.data) return <Loading query={query} />;
-  const { evaluated: item, description, contacts, submission } = query.data;
+  const {
+    hidden,
+    evaluated: item,
+    description,
+    contacts,
+    submission,
+  } = query.data;
   const { opening } = item;
   return (
     <>
