@@ -1,6 +1,10 @@
 import type { ResumeProfile } from "@shared/types";
 import { describe, expect, it } from "vitest";
-import { keepToResume } from "./tailoring-truth";
+import {
+  keepReplyToResume,
+  keepToResume,
+  sentenceChecker,
+} from "./tailoring-truth";
 
 const job = (company: string, position: string, summary: string) => ({
   id: company,
@@ -126,6 +130,13 @@ describe("keepToResume", () => {
     ).toBe("Cleaned survey data at Contoso.");
   });
 
+  it("does not turn anyone into a leader", () => {
+    expect(
+      run({ summary: "Engineer who led engineering teams at Northwind." })
+        .summary,
+    ).toBe("Engineer who likes data.");
+  });
+
   it("falls back to the person's own summary", () => {
     expect(
       run({ summary: "Expert in firewalls. Worked at Google." }).summary,
@@ -151,5 +162,101 @@ describe("keepToResume", () => {
         person,
       ),
     ).toEqual({ headline: "", summary: "", skills: [] });
+  });
+});
+
+describe("keepReplyToResume", () => {
+  const reply = (text: string, request = "Write a cover letter", also = "") =>
+    keepReplyToResume(text, request, profile, POSTING, also);
+
+  it("removes a promotion and feelings from a letter", () => {
+    const { text, removed } = reply(
+      [
+        "Dear Hiring Team,",
+        "",
+        "I am applying for the Cyber Security Analyst role at Fabrikam.",
+        "",
+        "At Northwind I built recommendation systems in Python. I moved from Data Intern to leading engineering teams at Northwind and Contoso. I am passionate about cybersecurity.",
+        "",
+        "* **Network Security:** I cleaned survey data with SQL at Contoso.",
+        "* **Firewalls:** I have hands-on experience with firewalls.",
+        "",
+        "Thank you for reading my application.",
+        "",
+        "Sincerely,",
+        "Asha Rao",
+        "",
+        "---",
+        "",
+        "*Note: This letter was written strictly from your resume.*",
+      ].join("\n"),
+    );
+    expect(text).toBe(
+      [
+        "Dear Hiring Team,",
+        "",
+        "I am applying for the Cyber Security Analyst role at Fabrikam.",
+        "",
+        "At Northwind I built recommendation systems in Python.",
+        "",
+        "* I cleaned survey data with SQL at Contoso.",
+        "",
+        "Thank you for reading my application.",
+        "",
+        "Sincerely,",
+        "Asha Rao",
+      ].join("\n"),
+    );
+    expect(removed.map((item) => item.reason)).toEqual([
+      expect.stringContaining("leading engineering teams"),
+      expect.any(String),
+      expect.any(String),
+    ]);
+  });
+
+  it("does not let a polite opening carry a claim", () => {
+    expect(
+      reply(
+        "Dear Team,\n\nI am writing to apply, with experience in penetration testing.",
+      ).removed,
+    ).toHaveLength(1);
+  });
+
+  it("believes what the person typed", () => {
+    const said = "I led a team of 4 volunteers at Northwind.";
+    expect(reply(`Hi Ravi,\n\n${said}`).removed).toHaveLength(1);
+    expect(
+      reply(`Hi Ravi,\n\n${said}`, "Write a message", said).removed,
+    ).toEqual([]);
+  });
+
+  it("leaves advice alone", () => {
+    const advice =
+      "The job needs firewalls, and your resume does not show them. I would learn penetration testing first.";
+    expect(reply(advice, "What am I missing?")).toEqual({
+      text: advice,
+      removed: [],
+    });
+  });
+});
+
+describe("sentenceChecker for letters", () => {
+  const check = sentenceChecker(profile, POSTING, "letter");
+
+  it("accepts only the resume's own facts", () => {
+    expect(
+      check("I built recommendation systems in Python at Northwind."),
+    ).toBeNull();
+    expect(check("At Northwind I delighted customers.")).toContain("delighted");
+    expect(check("I managed a team of engineers at Northwind.")).not.toBeNull();
+  });
+
+  it("does not join facts from two places", () => {
+    expect(
+      check("I cleaned survey data for recommendation systems."),
+    ).toContain("one place");
+    expect(
+      check("I built recommendation systems at Northwind and Contoso."),
+    ).toContain("Northwind Contoso");
   });
 });
