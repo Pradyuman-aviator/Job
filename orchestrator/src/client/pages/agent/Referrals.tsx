@@ -38,3 +38,50 @@ export function ReferralsPage() {
         employer: String(form.get("employer")),
         title: String(form.get("title")),
       },
+      { onSuccess: ({ id }) => navigate(`/referrals/${id}`) },
+    );
+  };
+  return (
+    <>
+      <Head title="Referrals" art="line">
+        People you do not know who may refer you. Type a company and the app
+        searches the web, GitHub, team pages and blogs. You send every message.
+      </Head>
+      <form className="ja-row" onSubmit={submit}>
+        <label>
+          Company
+          <input name="employer" required maxLength={100} />
+        </label>
+        <label>
+          Role you want (optional)
+          <input name="title" maxLength={100} />
+        </label>
+        <button type="submit" className="go" disabled={busy || start.isPending}>
+          {busy ? "A search is running" : "Find people"}
+        </button>
+      </form>
+      {data.webSearch ? null : (
+        <p className="ja-note">
+          Web search is not ready, so only GitHub, team pages and blogs are
+          read. The first start sets it up in a few minutes.
+        </p>
+      )}
+      {data.searches.length + data.jobs.length === 0 ? (
+        <Empty art="line" title="No searches yet">
+          Type a company above. Jobs you choose to pursue also appear here.
+        </Empty>
+      ) : null}
+      {data.searches.length > 0 ? (
+        <section>
+          <h2>Your searches</h2>
+          <Rows rows={data.searches} onRemove={(id) => remove.mutate(id)} />
+        </section>
+      ) : null}
+      {data.jobs.length > 0 ? (
+        <section>
+          <h2>Jobs you are pursuing</h2>
+          <Rows rows={data.jobs} />
+        </section>
+      ) : null}
+    </>
+  );
