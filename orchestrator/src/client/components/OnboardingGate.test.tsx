@@ -28,11 +28,16 @@ describe("OnboardingGate", () => {
     account(false);
   });
 
-  it("redirects incomplete users to the onboarding page", async () => {
-    vi.mocked(useOnboardingStatus).mockReturnValue({
-      checking: false,
-      complete: false,
-    } as any);
+  it.each([
+    "/overview",
+    "/design-resume",
+    "/jobs/ready",
+    "/settings",
+  ])("opens %s without asking for a model or a JobOps resume", async (path) => {
+    visit(path);
+    await waitFor(() => expect(getAuthBootstrapStatus).toHaveBeenCalled());
+    expect(await screen.findByText("page")).toBeInTheDocument();
+  });
 
     render(
       <MemoryRouter initialEntries={["/overview"]}>
