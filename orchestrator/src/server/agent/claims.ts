@@ -6,3 +6,14 @@ import type { ClaimFinding, ProofItem } from "@shared/agent-types";
 import { skillsIn } from "./fit";
 import { sentences } from "./text";
 
+const COMMON = new Set(
+  "the and for that with from this have was were are your you our its into not but has had his her their them they which when while then than also each only over under about after before where what who how can will would like more most some any all new one two per via using used use work worked working role team teams company software engineer engineering intern internship project projects built build made added add fixed fix".split(
+    " ",
+  ),
+);
+const words = (text: string) =>
+  new Set(
+    (text.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g) ?? [])
+      .map((word) => word.replace(/[.-]+$/, "").replace(/(?:ing|ed|es|s)$/, ""))
+      .filter((word) => word.length > 2 && !COMMON.has(word)),
+  );
