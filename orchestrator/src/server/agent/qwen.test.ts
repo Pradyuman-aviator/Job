@@ -109,3 +109,16 @@ describe("Qwen and the web crawler", () => {
       say("Could not read it"),
       final(),
     );
+    const result = await answerQuestion("x", toolbox, undefined, ask);
+    expect(result.steps[0].ok).toBe(false);
+    expect(result.answer.jobs).toEqual([]);
+    expect(JSON.stringify(sent[1].messages)).toContain("Timed out");
+  });
+
+  it("matches words and links whole", () => {
+    expect(wasSeen(PAGE, "backend  intern")).toBe(true);
+    expect(wasSeen(PAGE, "Back")).toBe(false);
+    expect(linkWasSeen(PAGE, "https://jobs.example.com/acme")).toBe(false);
+    expect(linkWasSeen(PAGE, job.url)).toBe(true);
+  });
+});
