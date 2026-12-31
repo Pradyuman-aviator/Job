@@ -1,0 +1,138 @@
+import type {
+  CheckState,
+  EvaluatedOpening,
+  FitBand,
+  TodayBrief,
+} from "@shared/agent-types";
+import { type ReactNode, useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { send, useAct, useAgent } from "./api";
+
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString("en-IN")} ${count === 1 ? one : many}`;
+
+export function day(value: string | null): string {
+  if (!value) return "Not stated";
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year:
+      new Date(value).getFullYear() === new Date().getFullYear()
+        ? undefined
+        : "numeric",
+  });
+}
+export function ago(value: string | null): string {
+  if (!value) return "Never";
+  const minutes = Math.round((Date.now() - Date.parse(value)) / 60_000);
+  if (minutes < 2) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${plural(hours, "hour")} ago`;
+  const days = Math.round(hours / 24);
+  return days < 31 ? `${plural(days, "day")} ago` : day(value);
+}
+export function until(value: string): string {
+  const minutes = Math.round((Date.parse(value) - Date.now()) / 60_000);
+  if (minutes < 0) return "Passed";
+  if (minutes < 60) return `${minutes} min left`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 48
+    ? `${plural(hours, "hour")} left`
+    : `${plural(Math.round(hours / 24), "day")} left`;
+}
+export const clock = (value: string) =>
+  new Date(value).toLocaleString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
+
+export const STATE: Record<CheckState, string> = {
+  satisfied: "Meets it",
+  preference: "For you to weigh",
+  missing: "Not known",
+  conflict: "Unclear",
+  excluded: "Does not meet it",
+};
+export const BAND: Record<FitBand, string> = {
+  strong: "Strong",
+  good: "Good",
+  stretch: "Stretch",
+  weak: "Little proof yet",
+  unread: "Not enough text",
+};
+
+const LINKS: Array<[string, string]> = [
+  ["/", "Today"],
+  ["/openings", "Openings"],
+  ["/questions", "Questions"],
+  ["/applications", "Applications"],
+  ["/inbox", "Inbox"],
+  ["/proof", "Proof"],
+  ["/people", "People"],
+  ["/coach", "Coach"],
+  ["/sources", "Sources and rules"],
+];
+
+export function Shell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const today = useAgent<TodayBrief>("/today");
+  const count: Record<string, number | undefined> = {
+    "/": today.data?.queue.length,
+    "/questions": today.data?.questionCount,
+    "/inbox": today.data?.urgent.length,
+  };
+  useEffect(() => {
+    document.title = `${LINKS.find(([to]) => to === pathname)?.[1] ?? "Opening"}, Job`;
+  }, [pathname]);
+  return (
+    <div className="ja">
+      <nav className="ja-nav" aria-label="Job" data-open={open}>
+        <div>
+          <Link className="ja-brand" to="/">
+            Job
+          </Link>
+          <button
+            type="button"
+            className="ja-menu"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+        {/* Choosing a page closes the phone menu. */}
+        <ul>
+          {LINKS.map(([to, label]) => (
+            <li key={to}>
+              <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
+                {label}
+                {count[to] ? (
+                  <span className="tag num">{count[to]}</span>
+                ) : null}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <ul className="rest">
+          <li>
+            <Link to="/design-resume">Resume studio</Link>
+          </li>
+          <li>
+            <Link to="/jobs/ready">JobOps tracker</Link>
+          </li>
+          <li>
+            <Link to="/settings">Settings</Link>
+          </li>
+        </ul>
+      </nav>
+      <main className="ja-main">{children}</main>
+    </div>
+  );
+}
+
