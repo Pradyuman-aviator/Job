@@ -218,3 +218,26 @@ function requirements(
     required: needed.has(skill),
   }));
 }
+
+export function scoreFit(
+  title: string,
+  description: string,
+  proof: ProofItem[],
+  listed: string[],
+): RoleFit {
+  const { family, reason } = readFamily(title);
+  const usable = proof.filter((item) => item.status === "confirmed");
+  const skills = requirements(description).map(({ skill, required }) => ({
+    skill,
+    required,
+    proofIds: usable
+      .filter((item) => item.skills.includes(skill))
+      .map((item) => item.id),
+    listed: listed.includes(skill),
+  }));
+  const text = `${title}\n${description}`;
+  const mine = new Set(usable.flatMap((item) => item.domains));
+  const domains = Object.entries(DOMAINS)
+    .filter(([name, domain]) => mine.has(name) && domain.posting.test(text))
+    .map(([name]) => name);
+
