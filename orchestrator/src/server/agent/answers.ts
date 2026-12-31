@@ -487,3 +487,10 @@ export function buildSheet(
           ? `Not answered for ${read.context}.`
           : "Not answered yet.",
       };
+    if (saved.stale)
+      return {
+        ...base,
+        status: "needs_you",
+        value: null,
+        note: `Old answer “${saved.value}” needs confirming.`,
+      };
