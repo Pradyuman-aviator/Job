@@ -158,3 +158,13 @@ export function logEvent(kind: string, ref: string | null, detail = ""): void {
     ref,
     detail,
   );
+}
+export function countEvents(kind: string, since: string): number {
+  return Number(
+    get(
+      "SELECT COUNT(*) n FROM agent_events WHERE tenant_id=? AND kind=? AND at>=?",
+      tenant(),
+      kind,
+      since,
+    )?.n ?? 0,
+  );
