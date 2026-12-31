@@ -60,3 +60,77 @@ async function readQuestions(
     source:
       "Usual questions. This employer's form could not be read in advance",
   };
+}
+
+const plainGroup = (group: string) => group.split("|")[0].trim();
+const lower = (text: string) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+/** First full thought of a proof item, short enough for a message. */
+function shortClaim(text: string): string {
+  const first = text.split(/;\s|\.\s|:\s(?=[A-Z/])/)[0].replace(/[.;:]$/, "");
+  return first.length <= 190
+    ? first
+    : `${first.slice(0, first.lastIndexOf(",", 190) > 60 ? first.lastIndexOf(",", 190) : first.lastIndexOf(" ", 190))}`;
+}
+const VERB =
+  /^(built|fixed|added|authored|created|designed|wrote|led|made|shipped|replaced|broke|generated|deployed|developed|implemented|hardened|improved)\b/i;
+
+export function draftIntro(
+  opening: Opening,
+  lead: ProofItem[],
+  to: string | null,
+): string {
+  const claims = lead
+    .filter((item) => VERB.test(item.text))
+    .slice(0, 2)
+    .map((item) => {
+      const where = plainGroup(item.group);
+      const claim = lower(shortClaim(item.text));
+      return `For ${where}, I ${claim}.`;
+    });
+  return [
+    `Hi${to ? ` ${to.split(" ")[0]}` : ""},`,
+    `I am applying for ${opening.title} at ${opening.employer}${opening.requisitionId && opening.sourceId ? ` (job ${opening.requisitionId.slice(0, 12)})` : ""}.`,
+    ...claims,
+    to
+      ? "Is this role still open for someone at my stage? I would value any advice before I apply."
+      : "I can share the code and walk through how it works.",
+  ].join("\n\n");
+}
+
+export async function buildPacket(id: string): Promise<Packet | null> {
+  const opening = getOpening(id);
+  const result = evaluateOne(id);
+  if (!opening || !result) return null;
+  const proof = listProof();
+  const confirmed = proof.filter((item) => item.status === "confirmed");
+  const byId = new Map(confirmed.map((item) => [item.id, item]));
+  const need = new Set(result.fit.skills.map((item) => item.skill));
+  const rank = (item: ProofItem) =>
+    item.skills.filter((skill) => need.has(skill)).length * 2 +
+    item.domains.filter((domain) => result.fit.domains.includes(domain))
+      .length *
+      3 +
+    (item.sourceUrl && item.linkStatus !== "broken" ? 1 : 0);
+  const lead = confirmed
+    .map((item) => ({ item, score: rank(item) }))
+    .filter(({ score }) => score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ item }) => item);
+
+  const { questions, source } = await readQuestions(opening);
+  const contact = listContacts(opening.employer)[0] ?? null;
+  const text = draftIntro(opening, lead, contact?.name ?? null);
+  const evidence = result.fit.skills
+    .map((item) => ({
+      need: item.skill,
+      required: item.required,
+      proof:
+        item.proofIds
+          .map((proofId) => byId.get(proofId))
+          .filter((found): found is ProofItem => Boolean(found))
+          .sort((a, b) => rank(b) - rank(a))[0] ?? null,
+    }))
+    .sort((a, b) => Number(b.required) - Number(a.required));
+
