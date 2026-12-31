@@ -115,3 +115,21 @@ const leftThere = (line: string, employer: string) =>
     "i",
   ).test(line);
 
+/** What to ask the search engine. Only the employer and the job are in it. */
+export function peopleQueries(employer: string, title: string): string[] {
+  const role = title
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(?:intern(?:ship)?|trainee|junior|senior|\d+)\b/gi, " ")
+    .replace(/[^\p{L}+#. ]/gu, " ")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 3)
+    .join(" ");
+  const quoted = `"${employer.replace(/"/g, "")}"`;
+  return [
+    `${quoted} recruiter "talent acquisition" India site:linkedin.com/in`,
+    `"at ${employer.replace(/"/g, "")}" ${role || "engineer"} India site:linkedin.com/in`,
+    `${quoted} hiring referral "refer" ${role} site:linkedin.com/posts`,
+    `${quoted} ${role || "engineer"} "I work at" OR "engineer at" blog -site:linkedin.com`,
+  ].map((query) => query.replace(/\s+/g, " ").trim());
+}
