@@ -361,3 +361,19 @@ export function MessageBox({
                 setFindings(result);
                 setChecked(text);
               },
+            })
+          }
+        >
+          Check claims
+        </button>
+        <button
+          type="button"
+          disabled={text !== checked || bad.length > 0}
+          onClick={() => void copy(text, "Message")}
+        >
+          Copy message
+        </button>
+      </div>
+    </>
+  );
+}
