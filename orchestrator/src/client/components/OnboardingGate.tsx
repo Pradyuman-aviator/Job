@@ -18,7 +18,6 @@ export const OnboardingGate: React.FC = () => {
 
   useEffect(() => {
     if (
-      location.pathname === "/onboarding" ||
       location.pathname === "/sign-in" ||
       location.pathname === "/offline" ||
       location.pathname.startsWith("/sso/callback/")
