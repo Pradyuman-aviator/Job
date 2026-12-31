@@ -6,6 +6,7 @@ import {
   listAnswers,
   saveAnswer,
 } from "@server/agent/answers";
+import { lastQuestion, startQuestion } from "@server/agent/ask";
 import { checkClaims } from "@server/agent/claims";
 import { readCoach, saveWeekPlan } from "@server/agent/coach";
 import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
@@ -120,6 +121,18 @@ agentRouter.post(
   asyncRoute(async (_req, res) => {
     void runScan(false);
     ok(res, scanStatus(), 202);
+  }),
+);
+
+agentRouter.get(
+  "/ask",
+  asyncRoute(async (_req, res) => ok(res, lastQuestion())),
+);
+agentRouter.post(
+  "/ask",
+  asyncRoute(async (req, res) => {
+    const { question } = parse(z.object({ question: text(1000) }), req);
+    ok(res, await attempt(() => startQuestion(question)), 202);
   }),
 );
 
