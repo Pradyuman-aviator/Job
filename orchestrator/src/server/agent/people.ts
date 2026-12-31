@@ -70,3 +70,15 @@ export function addContact(input: {
     input.name,
     input.company,
   );
+  if (old) return false;
+  insert("agent_contacts", {
+    id: newId(),
+    tenant_id: tenant(),
+    name: input.name,
+    company: input.company,
+    company_key: normalizeName(input.company),
+    role: input.role ?? "",
+    relation: input.relation ?? "",
+    url: input.url ?? null,
+    source: input.source ?? "Added by you",
+  });
