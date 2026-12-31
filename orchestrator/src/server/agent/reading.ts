@@ -75,6 +75,8 @@ const ELSEWHERE =
   /united states|\bu\.?s\.?a?\b|canada|united kingdom|\buk\b|europe|\beu\b|\bemea\b|germany|france|australia|singapore|japan|latin america|latam|brazil|americas?/i;
 const STUDY =
   /degree|branch|discipline|stream|\bfield|major|engineer|student|graduat|bachelor|b\.?\s?tech|background/i;
+const EARLIER = /\bby\b|before|earlier|no later|until|up to/i;
+const LATER = /later|after|onwards?|at least|beyond|\bfrom\b/i;
 const OPEN_STUDY =
   /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b/i;
 
