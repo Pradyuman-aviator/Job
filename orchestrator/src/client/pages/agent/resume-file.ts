@@ -86,3 +86,65 @@ export function pageLines(pieces: Piece[], links: PageLink[] = []): string[] {
       out.push(text + link);
       bullet = null;
     }
+  }
+  return out;
+}
+
+async function readPdf(file: File): Promise<string> {
+  const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
+  GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.mjs",
+    import.meta.url,
+  ).toString();
+  const task = getDocument({ data: await file.arrayBuffer() });
+  try {
+    const pdf = await task.promise.catch(() => {
+      throw new Error(
+        "This PDF could not be opened. It may be damaged or have a password.",
+      );
+    });
+    if (pdf.numPages > MAX_PAGES)
+      throw new Error(`Choose a resume of ${MAX_PAGES} pages or fewer.`);
+    const lines: string[] = [];
+    for (let number = 1; number <= pdf.numPages; number += 1) {
+      const page = await pdf.getPage(number);
+      const { items } = await page.getTextContent();
+      const notes = await page.getAnnotations();
+      lines.push(
+        ...pageLines(
+          items.flatMap((item) =>
+            "str" in item
+              ? [
+                  {
+                    str: item.str,
+                    x: item.transform[4],
+                    y: item.transform[5],
+                    width: item.width,
+                    height: item.height || Math.abs(item.transform[3]),
+                  },
+                ]
+              : [],
+          ),
+          notes.flatMap((note) =>
+            note.url ? [{ url: note.url, rect: note.rect }] : [],
+          ),
+        ),
+      );
+    }
+    if (lines.join("").length < 40)
+      throw new Error(
+        "This PDF is a picture, so it has no text to read. Export it again from Word, Overleaf or Google Docs, or paste the text.",
+      );
+    return lines.join("\n");
+  } finally {
+    await task.destroy();
+  }
+}
+
+export async function readResumeFile(file: File): Promise<string> {
+  const kind = file.name.toLowerCase().match(/\.(pdf|tex|txt|md)$/)?.[1];
+  if (!kind) throw new Error("Choose a PDF, .tex, .txt or .md file.");
+  if (file.size > MAX_BYTES)
+    throw new Error("Choose a file smaller than 10 MB.");
+  return kind === "pdf" ? readPdf(file) : file.text();
+}
