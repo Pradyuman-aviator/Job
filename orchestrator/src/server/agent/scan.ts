@@ -117,3 +117,10 @@ function describeChange(
     parts.push("Description edited");
   return parts.join(". ");
 }
+
+export type ReadDetail = (raw: RawOpening) => Promise<{
+  description: string;
+  questions: FormQuestion[] | null;
+  deadlineAt?: string | null;
+}>;
+
