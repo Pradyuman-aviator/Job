@@ -20,3 +20,17 @@ export const dayInIndia = (at = new Date()) =>
 const PER_EMPLOYER = 2;
 const ADJACENT_A_DAY = 2;
 
+export function chooseQueue(
+  pool: EvaluatedOpening[],
+  shownToday: EvaluatedOpening[],
+  limit: number,
+  hasProof: boolean,
+): EvaluatedOpening[] {
+  const employers = new Map<string, number>();
+  const titles = new Set<string>();
+  let adjacent = 0;
+  const count = (item: EvaluatedOpening) => {
+    employers.set(
+      item.opening.employer,
+      (employers.get(item.opening.employer) ?? 0) + 1,
+    );
