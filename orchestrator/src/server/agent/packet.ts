@@ -119,3 +119,18 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     .slice(0, 4)
     .map(({ item }) => item);
 
+  const { questions, source } = await readQuestions(opening);
+  const contact = listContacts(opening.employer)[0] ?? null;
+  const text = draftIntro(opening, lead, contact?.name ?? null);
+  const evidence = result.fit.skills
+    .map((item) => ({
+      need: item.skill,
+      required: item.required,
+      proof:
+        item.proofIds
+          .map((proofId) => byId.get(proofId))
+          .filter((found): found is ProofItem => Boolean(found))
+          .sort((a, b) => rank(b) - rank(a))[0] ?? null,
+    }))
+    .sort((a, b) => Number(b.required) - Number(a.required));
+
