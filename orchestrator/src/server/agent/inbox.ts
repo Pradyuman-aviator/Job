@@ -55,3 +55,10 @@ export function matchOpenings(
   const titled = named.filter((item) =>
     body.includes(normalizeTitle(item.title)),
   );
+  if (titled.length === 1) return { openingId: titled[0].id, candidates: [] };
+  return {
+    openingId: null,
+    candidates: (titled.length > 1 ? titled : named).slice(0, 8),
+  };
+}
+
