@@ -310,7 +310,9 @@ export async function scanSource(source: SourceRow): Promise<number> {
   const attempt = nowIso();
   try {
     const feed = feedFor(source.kind);
-    const raws = await feed.list(source.token);
+    const raws = (await feed.list(source.token)).map((raw) =>
+      raw.employer ? { ...raw, employer: cleanEmployer(raw.employer) } : raw,
+    );
     if (raws.length === 0 && (source.last_count ?? 0) > 3) {
       // A full board that is suddenly empty is more often a fault than news.
       patch("agent_sources", source.id, {
