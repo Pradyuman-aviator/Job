@@ -30,3 +30,15 @@ CREATE TABLE IF NOT EXISTS agent_openings (
   first_shown_on TEXT, repost_of TEXT, questions TEXT, updated_token TEXT,
   UNIQUE (tenant_id, key)
 );
+CREATE INDEX IF NOT EXISTS idx_agent_openings_source
+  ON agent_openings (tenant_id, source_id, state);
+CREATE TABLE IF NOT EXISTS agent_aliases (
+  tenant_id TEXT NOT NULL, url TEXT NOT NULL, opening_id TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, url)
+);
+CREATE TABLE IF NOT EXISTS agent_answers (
+  tenant_id TEXT NOT NULL, intent TEXT NOT NULL,
+  context TEXT NOT NULL DEFAULT '', value TEXT NOT NULL, unit TEXT NOT NULL,
+  approved_at TEXT NOT NULL, expires_at TEXT,
+  PRIMARY KEY (tenant_id, intent, context)
+);
