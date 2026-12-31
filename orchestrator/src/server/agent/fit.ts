@@ -131,3 +131,12 @@ export const DOMAINS: Record<
       "clinical data engineer",
     ],
   },
+  "Simulation and robotics": {
+    proof: /\bmujoco|robot|physics engine|simulat/i,
+    posting: /\brobot\w*\b|\bsimulat\w+\b|\bphysics\b|\bautonom\w+\b/i,
+    roles: [
+      "simulation engineer",
+      "robotics software intern",
+      "computational engineer",
+    ],
+  },
