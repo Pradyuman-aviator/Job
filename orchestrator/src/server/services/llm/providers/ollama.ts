@@ -49,7 +49,7 @@ export const ollamaStrategy = createProviderStrategy({
       };
     return {
       url: joinUrl(baseUrl, "/v1/chat/completions"),
-      headers: buildHeaders({ apiKey, provider: "ollama" }),
+      headers,
       body: buildChatCompletionsBody({ mode, model, messages, jsonSchema }),
     };
   },
