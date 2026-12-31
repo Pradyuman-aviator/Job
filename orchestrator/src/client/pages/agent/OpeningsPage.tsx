@@ -35,3 +35,10 @@ function AddJob() {
         .map(([key, value]) => [key, String(value).trim()])
         .filter(([, value]) => value),
     );
+    add.mutate(body, {
+      onSuccess: (result) => {
+        if (result.id) navigate(`/openings/${result.id}`);
+        else setNeed(result);
+      },
+    });
+  };
