@@ -21,3 +21,10 @@ type AddResult = {
   employer?: string;
   location?: string;
 };
+
+function AddJob() {
+  const navigate = useNavigate();
+  const [need, setNeed] = useState<AddResult | null>(null);
+  const add = useAct((body: Record<string, string>) =>
+    send<AddResult>("POST", "/openings", body),
+  );
