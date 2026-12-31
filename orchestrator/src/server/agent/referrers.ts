@@ -805,6 +805,64 @@ export function readReferrers(id: string): ReferrerSearch {
   };
 }
 
+/** The search engine needs a moment to start, and may be off. */
+export const searchIsOn = async (): Promise<boolean> => {
+  const address = process.env.WEBCRAWLER_SEARXNG_URL;
+  if (!address) return false;
+  return fetch(new URL("/healthz", address), {
+    signal: AbortSignal.timeout(2_000),
+  }).then(
+    (response) => response.ok,
+    () => false,
+  );
+};
+
+/** Everything on the Referrals page: your searches, and jobs you may search. */
+export async function listReferrals(): Promise<Referrals> {
+  const row = (item: { id: string; employer: string; title: string }) => {
+    const saved = readKv<Saved | null>(keyOf(item.id), null);
+    return {
+      id: item.id,
+      employer: item.employer,
+      title: item.title,
+      at: saved?.at ?? null,
+      found: saved?.people.length ?? 0,
+      running: running?.id === item.id,
+    };
+  };
+  return {
+    webSearch: await searchIsOn(),
+    searches: companies().map(row),
+    jobs: all(
+      "SELECT * FROM agent_openings WHERE tenant_id=? AND decision='pursue' ORDER BY employer, title",
+      tenant(),
+    )
+      .map(toOpening)
+      .map(row),
+  };
+}
+
+export function addCompany(employer: string, title: string): string {
+  const list = companies();
+  const same = list.find(
+    (item) =>
+      normalizeName(item.employer) === normalizeName(employer) &&
+      normalizeName(item.title) === normalizeName(title),
+  );
+  if (same) return same.id;
+  const id = newId();
+  writeKv(COMPANIES, [{ id, employer, title }, ...list].slice(0, 100));
+  return id;
+}
+export function removeCompany(id: string): void {
+  if (running?.id === id) throw new Error("Wait for this search to finish.");
+  writeKv(
+    COMPANIES,
+    companies().filter((item) => item.id !== id),
+  );
+  writeKv(keyOf(id), null);
+}
+
 export async function findReferrers(
   job: Job,
   tools: {
