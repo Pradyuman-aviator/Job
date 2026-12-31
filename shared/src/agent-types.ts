@@ -328,3 +328,18 @@ export type RuleChange = {
   removed: Array<{ id: string; title: string; employer: string }>;
 };
 
+export type CoachState = {
+  weekOf: string;
+  plan: { what: string; when: string; where: string; ifThen: string } | null;
+  actions: Array<{ label: string; done: number; goal: number }>;
+  goals: { applications: number; messages: number; practice: number };
+  rejections: number;
+  gaps: Array<{ skill: string; jobs: number }>;
+  pay: Array<{ label: string; low: string; high: string; jobs: number }>;
+  results: {
+    reviewMinutes: number;
+    shown: number;
+    pursued: number;
+    corrections: number;
+  };
+};
