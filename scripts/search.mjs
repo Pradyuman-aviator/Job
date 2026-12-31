@@ -89,3 +89,12 @@ async function install(home) {
     ["venv", "-q", "--clear", "--python", "3.13", "--managed-python", place],
     env,
   );
+  const python = pythonIn(home);
+  await run(
+    uv,
+    [
+      ...["pip", "install", "-q", "--python", python],
+      ...["-r", join(home, top, "requirements.txt")],
+    ],
+    env,
+  );
