@@ -27,3 +27,11 @@ export type Feed = {
   list(token: string): Promise<RawOpening[]>;
   detail?(token: string, jobId: string): Promise<Detail>;
 };
+
+const iso = (value: unknown): string | null => {
+  if (value === null || value === undefined || value === "") return null;
+  const date = new Date(value as string | number);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
+const slug = (token: string) => encodeURIComponent(token);
+
