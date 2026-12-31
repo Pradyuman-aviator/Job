@@ -200,7 +200,11 @@ export function Shell({
           </li>
         </ul>
       </nav>
-      <main className="ja-main">{children}</main>
+      {old ? (
+        <div className="ja-old">{children}</div>
+      ) : (
+        <main className="ja ja-main">{children}</main>
+      )}
     </div>
   );
 }
