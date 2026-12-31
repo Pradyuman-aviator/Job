@@ -781,6 +781,63 @@ export function SourcesPage() {
   );
 }
 
+function HiddenCompanies() {
+  const query = useAgent<HiddenEmployer[]>("/hidden");
+  const act = useHide();
+  if (!query.data) return null;
+  return (
+    <section id="hidden">
+      <h2>Companies you never want to see</h2>
+      <p className="soft">
+        Their jobs are left out of every list. A job you are already pursuing
+        stays.
+      </p>
+      <form
+        className="ja-row"
+        style={{ margin: "1rem 0" }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          act.mutate(
+            { employer: read(event).employer, hidden: true },
+            { onSuccess: () => form.reset() },
+          );
+        }}
+      >
+        <label>
+          Company name
+          <input name="employer" required maxLength={200} />
+        </label>
+        <button type="submit" disabled={act.isPending}>
+          Never show
+        </button>
+      </form>
+      {query.data.length > 0 ? (
+        <ul className="ja-list">
+          {query.data.map((item) => (
+            <li key={item.name} className="ja-item">
+              <div>
+                <h3>{item.name}</h3>
+                <p className="small soft">Hidden {day(item.at)}</p>
+              </div>
+              <button
+                type="button"
+                aria-label={`Show ${item.name} again`}
+                disabled={act.isPending}
+                onClick={() =>
+                  act.mutate({ employer: item.name, hidden: false })
+                }
+              >
+                Show again
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 const PARTS: Array<[keyof QwenParts, string]> = [
   ["search", "Look for jobs on company sites that have no job feed"],
   ["read", "Read postings the rules could not settle"],
