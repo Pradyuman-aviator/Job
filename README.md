@@ -24,6 +24,27 @@ After that, open **Today**. It holds at most ten jobs, and the same job is not s
 - Checks each job against your answers and quotes the sentence it used. If the posting does not say, the app says so.
 - Prepares an answer sheet, the proof to lead with and a message draft for jobs you choose to pursue.
 - Fills plain fields on Greenhouse, Lever and Ashby forms in a separate Chrome window.
+- For a job you choose to pursue, finds up to five people you do not know who may refer you. Each one comes with links to the public pages that tie them to the employer, and a message for you to edit and send.
+
+## Finding people to ask
+
+Open a job, choose **Pursue**, then **Find people to ask**. The app reads:
+
+- **GitHub's public API**, without an account: the employer's own organisation, its recent commits and its public members. A commit alone is not enough, because anyone can send code to a public project. The person's profile or public membership must name the employer.
+- **The employer's team page and blog**, through WebCrawler. The local model copies names from the page, and the app drops any name that is not really there.
+
+It does not read LinkedIn. It gives you search links that open in your own browser, including one for your college's alumni at that employer. Email addresses and phone numbers are not collected.
+
+GitHub allows 60 free reads an hour and one search uses about 20, so three searches an hour is the limit. Somebody may have changed jobs since, so check before you write.
+
+## Optional: the local model and the web
+
+The app works without these. With them, it also reads unclear postings, searches employers that have no job feed, matches oddly worded form questions and checks a filled form.
+
+1. Install [Ollama](https://ollama.com), then run `ollama pull qwen3.5:4b`. It needs about 6 GB of graphics memory.
+2. Get [WebCrawler](https://github.com/Pradyuman-aviator/WebCrawler) and run `npm install && npm run build` in it. Put it beside this folder as `WebCrawler`, or set `WEB_CRAWLER_DIR` to its place.
+
+Each of the four parts has its own switch in the app. `AGENT_MODEL` names a different Ollama model.
 
 ## What it never does
 
