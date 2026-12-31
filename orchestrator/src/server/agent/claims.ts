@@ -95,3 +95,10 @@ function supported(sentence: string, item: ProofItem): ClaimFinding {
         reason: "Supported, but its link is dead. Send it without the link.",
         proofId: item.id,
       }
+    : {
+        sentence,
+        ok: true,
+        reason: "Matches your confirmed proof.",
+        proofId: item.id,
+      };
+}
