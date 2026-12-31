@@ -25,7 +25,20 @@ import { all, get, getRules, readKv, tenant } from "./store";
 import { normalizeName } from "./text";
 
 const DAY = 86_400_000;
-const cache = new Map<string, { checks: EligibilityCheck[]; fit: RoleFit }>();
+const LIMIT = 20_000;
+const checked = new Map<string, EligibilityCheck[]>();
+const fitted = new Map<string, RoleFit>();
+
+function remember<T>(cache: Map<string, T>, key: string, work: () => T): T {
+  const known = cache.get(key);
+  if (known !== undefined) return known;
+  const value = work();
+  if (cache.size > LIMIT) cache.clear();
+  cache.set(key, value);
+  return value;
+}
+const stampOf = (value: unknown) =>
+  createHash("sha1").update(JSON.stringify(value)).digest("hex");
 
 export type Context = {
   facts: Facts;
