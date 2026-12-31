@@ -844,6 +844,24 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
   return out;
 }
 
+const FEE =
+  /\b(?:(?:training|course|registration|enrol?lment|program(?:me)?|internship|joining|server|certificat(?:e|ion))[ -](?:fees?|charges)|fees? (?:is|are) (?:payable|applicable))\b/gi;
+const NO_FEE =
+  /\b(?:no|not|never|neither|nor|none|without|zero|free|waived?|reimburs\w*|sponsor\w*|covers?|covered|we pay|paid by)\b|n['’]t\b/i;
+
+/** Real employers do not charge interns. The posting's own words are shown. */
+function fee(text: string): EligibilityCheck | null {
+  for (const match of text.matchAll(FEE)) {
+    const before = text.slice(0, match.index).split(/[.\n]/).at(-1) ?? "";
+    const after = text.slice(match.index).split(/[.\n]/)[0];
+    if (NO_FEE.test(before + after)) continue;
+    return check("fee", "Money", "excluded", "You would have to pay them.", {
+      excerpt: excerptAt(text, match.index, match[0].length),
+    });
+  }
+  return null;
+}
+
 export function checkEligibility(
   post: Posting,
   facts: Facts,
@@ -859,6 +877,7 @@ export function checkEligibility(
     backlogs(text, facts),
     ...pay(text, facts),
     ...conditions(post, facts),
+    fee(text),
   ].filter((item): item is EligibilityCheck => item !== null);
 }
 
