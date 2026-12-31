@@ -67,11 +67,20 @@ body:has(.ja) {
 .ja-main a {
   text-decoration: underline;
 }
-.ja h3 a {
-  text-decoration: none;
-}
-.ja h3 a:hover {
+/* A job title opens the job, so it always shows a line under it. */
+.ja h3 a,
+.ja-title h2 a {
   text-decoration: underline;
+  text-decoration-color: #8fa8a8;
+  text-decoration-thickness: 1.5px;
+}
+.ja h3 a:hover,
+.ja-title h2 a:hover {
+  text-decoration-color: currentColor;
+}
+.ja ::placeholder {
+  color: #5d747b;
+  opacity: 1;
 }
 .ja :focus-visible {
   outline: 3px solid var(--hot);
@@ -210,12 +219,6 @@ body:has(.ja) {
 .ja-title h1 {
   margin: 0;
 }
-.ja-title h2 a {
-  text-decoration: none;
-}
-.ja-title h2 a:hover {
-  text-decoration: underline;
-}
 .ja-block {
   display: grid;
   grid-template-columns: 1.15fr 1.75fr 1fr 0.8fr 0.8fr 1fr;
@@ -339,6 +342,56 @@ body:has(.ja) {
   background: #fff;
   color: var(--ink);
 }
+.ja input:not([type="checkbox"]):not([type="file"]):hover,
+.ja textarea:hover,
+.ja select:hover {
+  border-color: var(--ink);
+}
+/* Typing in a box is normal, so it must not look like an error. */
+.ja input:not([type="checkbox"]):not([type="file"]):focus,
+.ja textarea:focus,
+.ja select:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+.ja .ja-drop {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  padding: 1.5rem 1.3rem;
+  border: 2px dashed var(--ink);
+  border-radius: 3px;
+  background: var(--sheet);
+  cursor: pointer;
+}
+.ja .ja-drop:hover,
+.ja .ja-drop.over {
+  background: #dfe8e4;
+}
+.ja .ja-drop.over {
+  border-style: solid;
+}
+.ja .ja-drop:focus-within {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
+}
+.ja .ja-drop[aria-busy="true"] {
+  cursor: progress;
+}
+.ja .ja-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ja .ja-drop output {
+  flex: 1 1 16rem;
+  max-width: 60ch;
+  font-weight: 400;
+}
 .ja textarea {
   min-height: 8rem;
   resize: vertical;
@@ -349,10 +402,16 @@ body:has(.ja) {
   align-items: start;
 }
 .ja label.check input {
+  flex: none;
   width: 1.15rem;
   height: 1.15rem;
   margin-top: 0.18rem;
   accent-color: var(--ink);
+}
+.ja-form,
+.ja form.ja-row,
+.ja input[type="search"] {
+  max-width: 54rem;
 }
 .ja-form {
   display: grid;
@@ -390,6 +449,18 @@ body:has(.ja) {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.3rem 1.2rem;
   align-items: center;
+}
+.ja-item.opens {
+  position: relative;
+}
+.ja-item.opens:hover {
+  background: #eef4f1;
+}
+/* The whole row opens the job, not only the words of its title. */
+.ja-item.opens h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .ja-actions {
   display: flex;
@@ -473,6 +544,12 @@ body:has(.ja) {
 .ja-empty .ja-actions {
   margin-top: 1rem;
 }
+.ja-empty .ja-actions > .ja-form {
+  flex: 1 1 100%;
+}
+.ja details + .ja-empty {
+  margin-top: 1.6rem;
+}
 .ja-meter {
   height: 0.6rem;
   border: 1.5px solid var(--ink);
@@ -488,10 +565,32 @@ body:has(.ja) {
   overflow-wrap: anywhere;
   max-width: 72ch;
 }
+/* A section you can open looks like something you can press. */
 .ja details > summary {
   cursor: pointer;
   font-weight: 600;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 1rem 0.5rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+.ja details > summary:hover,
+.ja details[open] > summary {
+  background: #e1eae6;
+}
+.ja details[open] > summary {
+  margin-bottom: 0.9rem;
+}
+.ja details.small > summary {
   padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ja details.small[open] > summary {
+  margin-bottom: 0.2rem;
 }
 
 /* Account and sign-in. Shared JobOps controls pick up the sheet colours here. */
