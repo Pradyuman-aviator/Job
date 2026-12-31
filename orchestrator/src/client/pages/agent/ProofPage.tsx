@@ -1,7 +1,8 @@
 import type { ProofItem } from "@shared/agent-types";
 import { type FormEvent, useState } from "react";
 import { send, useAct, useAgent } from "./api";
-import { Empty, Head, Loading, plural } from "./parts";
+import { Empty, FilePick, Head, Loading, plural } from "./parts";
+import { readResumeFile } from "./resume-file";
 
 type Data = { items: ProofItem[]; listed: string[] };
 
