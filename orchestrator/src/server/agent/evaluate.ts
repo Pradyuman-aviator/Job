@@ -218,3 +218,12 @@ export function evaluateOne(id: string): EvaluatedOpening | null {
     id,
     tenant(),
   );
+  if (!row) return null;
+  return (
+    evaluateAll(
+      readContext(),
+      "id=? OR (employer=? AND state<>'closed')",
+      id,
+      String(row.employer),
+    ).find((item) => item.opening.id === id) ?? null
+  );
