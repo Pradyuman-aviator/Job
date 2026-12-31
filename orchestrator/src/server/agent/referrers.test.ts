@@ -39,3 +39,11 @@ const repo = (name: string, language: string) => ({
   fork: false,
   archived: false,
 });
+const person = (login: string, company: string | null, bio = "") => ({
+  login,
+  name: `${login} Example`,
+  company,
+  bio,
+  location: null,
+  html_url: `https://github.com/${login}`,
+});
