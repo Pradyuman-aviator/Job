@@ -373,3 +373,67 @@ agentRouter.post(
       }),
       req,
     );
+    ok(res, { added: addContact(input) }, 201);
+  }),
+);
+agentRouter.post(
+  "/people/import",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ text: text(8_000_000) }), req);
+    ok(res, await attempt(() => importConnections(input.text)));
+  }),
+);
+agentRouter.post(
+  "/people/:id/messaged",
+  asyncRoute(async (req, res) => {
+    markMessaged(param(req));
+    ok(res, null);
+  }),
+);
+agentRouter.delete(
+  "/people/:id",
+  asyncRoute(async (req, res) => {
+    deleteContact(param(req));
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/inbox",
+  asyncRoute(async (_req, res) => {
+    pullFromJobOps();
+    ok(res, listInbox());
+  }),
+);
+agentRouter.post(
+  "/inbox",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        subject: text(500),
+        body: text(50_000),
+        receivedAt: z
+          .string()
+          .datetime({ offset: true })
+          .default(() => nowIso()),
+      }),
+      req,
+    );
+    ok(res, { id: addEmail(input) }, 201);
+  }),
+);
+agentRouter.patch(
+  "/inbox/:id",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        openingId: z.string().max(100).optional(),
+        done: z.boolean().optional(),
+      }),
+      req,
+    );
+    if (input.openingId) opening(input.openingId);
+    updateInbox(param(req), input);
+    ok(res, null);
+  }),
+);
