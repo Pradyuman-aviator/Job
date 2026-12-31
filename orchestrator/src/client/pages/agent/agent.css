@@ -361,9 +361,9 @@
 /* Buttons */
 .ja button,
 .ja .btn {
-  font:
-    600 0.98rem / 1 "Barlow",
-    sans-serif;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.1;
   min-height: 2.6rem;
   padding: 0.55rem 1rem;
   border: 1.5px solid var(--ink);
