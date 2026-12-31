@@ -376,6 +376,7 @@ export function OpeningCard({ item }: { item: EvaluatedOpening }) {
         </div>
       </div>
       <Facts item={item} />
+      <GhostNote item={item} />
       {opening.changeNote && opening.changedAt ? (
         <p className="ja-note">
           Changed {ago(opening.changedAt).toLowerCase()}. {opening.changeNote}
