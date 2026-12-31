@@ -778,6 +778,8 @@ export function readReferrers(id: string): ReferrerSearch {
     ]),
   );
   return {
+    employer: target.employer,
+    title: target.title,
     running: running?.id === id,
     now: running?.id === id ? running.now : null,
     at: saved?.at ?? null,
