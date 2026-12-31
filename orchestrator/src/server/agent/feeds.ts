@@ -282,3 +282,8 @@ const FEEDS: Partial<Record<SourceKind, Feed>> = {
   smartrecruiters,
   jobicy,
 };
+export function feedFor(kind: SourceKind): Feed {
+  const feed = FEEDS[kind];
+  if (!feed) throw new Error("This source cannot be scanned");
+  return feed;
+}
