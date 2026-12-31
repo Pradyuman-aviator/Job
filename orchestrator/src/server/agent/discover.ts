@@ -212,3 +212,11 @@ const toIso = (value?: string) => {
   const date = new Date(value ?? "");
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 };
+
+export type ManualInput = {
+  url: string;
+  title?: string;
+  employer?: string;
+  location?: string;
+  description?: string;
+};
