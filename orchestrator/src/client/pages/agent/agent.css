@@ -48,7 +48,6 @@
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
 }
-/* A job title opens the job, so it always shows a line under it. */
 .ja h3 a,
 .ja-title h2 a {
   text-decoration: underline;
