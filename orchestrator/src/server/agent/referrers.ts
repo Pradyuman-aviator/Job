@@ -301,3 +301,11 @@ async function readPage(
     links: true,
     max_chars: 14_000,
   });
+  if (!result.ok) return null;
+  const page = JSON.parse(result.text) as Partial<WebPage>;
+  return {
+    url: page.url ?? url,
+    title: page.title ?? "",
+    text: page.text ?? "",
+    links: page.links ?? [],
+  };
