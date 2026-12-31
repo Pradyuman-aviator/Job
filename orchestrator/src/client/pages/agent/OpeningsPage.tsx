@@ -323,7 +323,7 @@ function Row({ item }: { item: EvaluatedOpening }) {
   const { opening } = item;
   const excluded = item.checks.find((check) => check.state === "excluded");
   return (
-    <li className="ja-item">
+    <li className="ja-item opens">
       <div>
         <h3>
           <Link to={`/openings/${opening.id}`}>{opening.title}</Link>
