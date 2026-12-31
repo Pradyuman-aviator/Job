@@ -105,3 +105,14 @@ export function readBatches(text: string): {
       /\b(?:summer|winter|spring|fall|autumn|intern(?:ship)?)\s+20[2-3]\d\b|\b20[2-3]\d\s+(?:summer|winter|intern(?:ship)?s?)\b/gi,
       " ",
     );
+    let years = [...cleaned.matchAll(/\b(20[2-3]\d)\b/g)].map((m) =>
+      Number(m[1]),
+    );
+    if (years.length === 0) continue;
+    if (
+      years.length === 2 &&
+      /between|from|to\b|through|–|\d\s*-\s*[a-z]*\s*\d/i.test(cleaned)
+    ) {
+      const [low, high] = [Math.min(...years), Math.max(...years)];
+      years = Array.from({ length: high - low + 1 }, (_, i) => low + i);
+    }
