@@ -339,7 +339,10 @@ describe("form questions (CloudSEK)", () => {
       ],
       "CloudSEK",
       "Bengaluru",
-      [saved("stipend_min", "20000"), saved("expected_stipend", "25000", "CloudSEK")],
+      [
+        saved("stipend_min", "20000"),
+        saved("expected_stipend", "25000", "CloudSEK"),
+      ],
     );
     expect(rows.map((row) => row.intent)).toEqual(["current_ctc", "expected_ctc", "notice_period", "location_ok"]);
     expect(rows.every((row) => row.status === "needs_you" && row.value === null)).toBe(true);
