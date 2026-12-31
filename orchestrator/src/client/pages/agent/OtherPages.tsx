@@ -4,6 +4,8 @@ import type {
   CoachState,
   Contact,
   InboxItem,
+  QwenParts,
+  QwenWork,
   RuleChange,
   Submission,
 } from "@shared/agent-types";
