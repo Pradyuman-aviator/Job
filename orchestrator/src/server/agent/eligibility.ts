@@ -716,3 +716,24 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
     text,
     /\b(?:NOC|no[- ]objection certificate|college permission|permission from (?:the |your )?(?:college|university|institute))\b/i,
   );
+  if (noc)
+    out.push(
+      facts.noc === null
+        ? check(
+            "noc",
+            "College permission",
+            "missing",
+            "Asks for a no-objection certificate.",
+            { excerpt: noc.excerpt, resolveBy: "you", needsAnswer: "noc" },
+          )
+        : check(
+            "noc",
+            "College permission",
+            facts.noc === "yes" ? "satisfied" : "conflict",
+            facts.noc === "yes"
+              ? "You can get this certificate."
+              : "You said you cannot get this certificate yet.",
+            {
+              excerpt: noc.excerpt,
+              resolveBy: facts.noc === "yes" ? "nobody" : "you",
+            },
