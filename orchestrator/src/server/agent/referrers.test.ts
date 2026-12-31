@@ -158,3 +158,13 @@ describe("finding people to ask", () => {
           throw new Error("GitHub allows a limited number of reads.");
         return read<T>(path);
       },
+      toolbox,
+      ask,
+    });
+    expect(people.map((item) => item.name).sort()).toEqual([
+      "Asha Rao",
+      "Meena Example",
+      "Ravi Example",
+    ]);
+    expect(notes.join(" ")).toContain("not read to the end");
+  });
