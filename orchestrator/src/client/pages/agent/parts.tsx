@@ -305,8 +305,8 @@ export function Facts({ item }: { item: EvaluatedOpening }) {
       : ["clock", "Last checked", ago(opening.verifiedAt)],
   ];
   return (
-    <dl className="ja-block">
-      {facts.map(([label, value]) => (
+    <dl className="ja-facts">
+      {facts.map(([icon, label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
           <dd>{value}</dd>
