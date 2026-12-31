@@ -55,6 +55,13 @@ async function fromHackerNews(): Promise<Board[]> {
   return found;
 }
 
+type YcCompany = {
+  name: string;
+  slug: string;
+  website?: string;
+  isHiring?: boolean;
+  all_locations?: string;
+};
 /** Hiring Y Combinator companies with an Indian presence. */
 async function fromYc(): Promise<Board[]> {
   const companies = await getJson<
