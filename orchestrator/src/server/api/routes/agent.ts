@@ -390,3 +390,10 @@ agentRouter.post(
     ok(res, null);
   }),
 );
+agentRouter.delete(
+  "/people/:id",
+  asyncRoute(async (req, res) => {
+    deleteContact(param(req));
+    ok(res, null);
+  }),
+);
