@@ -173,9 +173,19 @@ export const App: React.FC = () => {
               {isAgentPath(location.pathname) ? (
                 <AgentRoutes location={location} />
               ) : (
-                <Routes location={location}>
-                  {/* Backwards-compatibility redirects */}
-                  {REDIRECTS.map(({ from, to }) => (
+                <BesideMenu path={location.pathname}>
+                  <Routes location={location}>
+                    {/* Backwards-compatibility redirects */}
+                    {REDIRECTS.map(({ from, to }) => (
+                      <Route
+                        key={from}
+                        path={from}
+                        element={<Navigate to={to} replace />}
+                      />
+                    ))}
+
+                    {/* Application routes */}
+                    <Route path="/overview" element={<HomePage />} />
                     <Route
                       key={from}
                       path={from}
