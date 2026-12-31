@@ -268,3 +268,12 @@
   justify-content: center;
   gap: 0.4rem;
 }
+.ja button:hover,
+.ja .btn:hover {
+  background: #e1eae6;
+}
+.ja button.main,
+.ja .btn.main {
+  background: var(--ink);
+  color: #fff;
+}
