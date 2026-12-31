@@ -251,8 +251,16 @@ function proof(id: string, text: string, group = "Project"): ProofItem {
 
 describe("claims", () => {
   const items = [
-    proof("a", "Added per-request latency (durationMs) to the request log used to catch performance regressions", "cBioPortal | Java, SQL"),
-    proof("b", "Authored 23 pull requests to the backend; 10 merged by maintainers", "cBioPortal | Java, SQL"),
+    proof(
+      "a",
+      "Added per-request latency (durationMs) to the request log used to catch performance regressions",
+      "cBioPortal | Java, SQL",
+    ),
+    proof(
+      "b",
+      "Authored 23 pull requests to the backend; 10 merged by maintainers",
+      "cBioPortal | Java, SQL",
+    ),
   ];
   it("passes a defensible sentence and blocks an invented number", () => {
     const [good, invented] = checkClaims(
