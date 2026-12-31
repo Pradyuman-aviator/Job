@@ -44,3 +44,14 @@ export const READING_SCHEMA = {
     "india_allowed",
   ],
 };
+export type RawReading = {
+  batch_quote: string;
+  batch_from: number | null;
+  batch_to: number | null;
+  degree_quote: string;
+  degree_rule: string;
+  years_quote: string;
+  years_minimum: number | null;
+  place_quote: string;
+  india_allowed: string;
+};
