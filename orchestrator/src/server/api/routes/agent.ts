@@ -373,3 +373,13 @@ agentRouter.post(
       }),
       req,
     );
+    ok(res, { added: addContact(input) }, 201);
+  }),
+);
+agentRouter.post(
+  "/people/import",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ text: text(8_000_000) }), req);
+    ok(res, await attempt(() => importConnections(input.text)));
+  }),
+);
