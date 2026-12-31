@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import * as api from "@/client/api";
 import { queryKeys } from "@/client/lib/queryKeys";
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,7 @@ function getRequirementAnalyticsStatus(
 }
 
 export const OnboardingPage: React.FC = () => {
+  const navigate = useNavigate();
   const [bootstrapState, setBootstrapState] = useState<
     "checking" | "account" | "launch" | "error"
   >("checking");
@@ -144,7 +145,7 @@ export const OnboardingPage: React.FC = () => {
     );
   }
   if (bootstrapState === "account") {
-    return <AccountSetup onComplete={() => setBootstrapState("launch")} />;
+    return <AccountSetup onComplete={() => navigate("/")} />;
   }
   return (
     <LaunchSetup
@@ -539,6 +540,12 @@ function LaunchSetup({
                 </button>
               );
             })}
+            <Link
+              to="/"
+              className="block px-3 py-3 text-sm underline underline-offset-4"
+            >
+              Set this up later
+            </Link>
           </nav>
 
           <Card className="min-w-0 border-border/60 shadow-none">
