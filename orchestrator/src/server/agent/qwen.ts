@@ -178,3 +178,14 @@ export async function runQwen<T>(options: {
     }
     trim(messages);
   }
+  messages.push({
+    role: "user",
+    content: "Now give your final answer in the requested JSON shape.",
+  });
+  const last = await ask({ messages, format: schema });
+  let answer: T;
+  try {
+    answer = JSON.parse(last.content) as T;
+  } catch {
+    throw new Error("Qwen's answer could not be read. Try again.");
+  }
