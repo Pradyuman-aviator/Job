@@ -1,5 +1,6 @@
 /** Readers for employers' own public job boards. */
 import type { FormQuestion, SourceKind } from "@shared/agent-types";
+import { freehire } from "./freehire";
 import { getJson } from "./net";
 import { htmlToText } from "./text";
 
@@ -26,6 +27,8 @@ export type Detail = {
 export type Feed = {
   list(token: string): Promise<RawOpening[]>;
   detail?(token: string, jobId: string): Promise<Detail>;
+  /** For lists that are only a window: asks about one job that left it. */
+  stillOpen?(jobId: string): Promise<boolean>;
 };
 
 const iso = (value: unknown): string | null => {
@@ -224,6 +227,7 @@ const FEEDS: Partial<Record<SourceKind, Feed>> = {
   lever,
   ashby,
   jobicy,
+  freehire,
 };
 export function feedFor(kind: SourceKind): Feed {
   const feed = FEEDS[kind];
