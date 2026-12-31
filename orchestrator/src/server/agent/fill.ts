@@ -31,3 +31,13 @@ const PLAIN = new Set([
   "heard_from",
 ]);
 
+export async function fillPage(
+  page: Page,
+  answers: SavedAnswer[],
+  employer: string,
+  location: string,
+): Promise<FillReport> {
+  const report: FillReport = { filled: [], left: [] };
+  const fields = page.locator(
+    "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=search]), textarea, select",
+  );
