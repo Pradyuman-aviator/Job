@@ -39,3 +39,19 @@ export function parseCsv(text: string): string[][] {
       row = [];
     } else cell += char;
   }
+  row.push(cell);
+  if (row.some((value) => value.trim())) rows.push(row);
+  return rows;
+}
+
+const toContact = (row: Row): Contact => ({
+  id: String(row.id),
+  name: String(row.name),
+  company: String(row.company),
+  role: String(row.role),
+  relation: String(row.relation),
+  url: row.url as string | null,
+  source: String(row.source),
+  lastContactAt: row.last_contact_at as string | null,
+  followUpOn: row.follow_up_on as string | null,
+});
