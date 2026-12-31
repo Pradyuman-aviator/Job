@@ -59,3 +59,11 @@ export async function publicFetch(
       redirect: "manual",
       signal,
     });
+    const next = response.headers.get("location");
+    if (response.status < 300 || response.status >= 400 || !next)
+      return response;
+    await response.body?.cancel();
+    url = new URL(next, url);
+  }
+  throw new Error("Too many redirects");
+}
