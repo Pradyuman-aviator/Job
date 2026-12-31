@@ -89,3 +89,18 @@ const same = (typed: string, saved: string) => {
     digits(saved).length >= 10 &&
     digits(typed).slice(-10) === digits(saved).slice(-10)
   );
+};
+
+export function checkByRules(
+  fields: FormField[],
+  answers: SavedAnswer[],
+  employer: string,
+  location: string,
+  matches: Matches,
+): FormCheck["issues"] {
+  const issues: FormCheck["issues"] = [];
+  for (const { label, value, required } of fields) {
+    if (!value) {
+      if (required) issues.push({ label, problem: "Required and still empty" });
+      continue;
+    }
