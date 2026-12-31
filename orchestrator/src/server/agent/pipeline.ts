@@ -26,3 +26,14 @@ import { getOpening } from "./scan";
 import { all, nowIso, readKv, run, tenant, writeKv } from "./store";
 import { normalizeName } from "./text";
 
+const READ_LIMIT = 30;
+const EMPLOYERS_A_RUN = 4;
+const AGAIN_AFTER_DAYS = 4;
+
+export const getParts = (): QwenParts => ({
+  search: true,
+  read: true,
+  match: true,
+  check: true,
+  ...readKv<Partial<QwenParts>>("qwen_parts", {}),
+});
