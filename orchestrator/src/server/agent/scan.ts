@@ -325,3 +325,12 @@ export async function scanSource(source: SourceRow): Promise<number> {
       raws,
       detail && ((raw) => detail(source.token, raw.jobId)),
     );
+    const name = raws.find((raw) => raw.employer)?.employer;
+    patch("agent_sources", source.id, {
+      last_attempt_at: attempt,
+      last_success_at: nowIso(),
+      health: "ok",
+      last_error: null,
+      last_count: raws.length,
+      ...(name && source.kind !== "jobicy" ? { label: name } : {}),
+    });
