@@ -32,3 +32,10 @@ describe("resume files", () => {
       "Projects",
     ]);
   });
+
+  it("does not keep email links", () => {
+    expect(
+      pageLines(
+        [at("Mail", 40, 700)],
+        [{ url: "mailto:a@example.com", rect: [40, 695, 80, 715] }],
+      ),
