@@ -148,6 +148,7 @@ export function Shell({
 }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const theme = useTheme();
   const today = useAgent<TodayBrief>("/today");
   const count: Record<string, number | undefined> = {
     "/": today.data?.queue.length,
