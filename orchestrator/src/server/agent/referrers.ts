@@ -192,3 +192,63 @@ export async function peopleOnGitHub(
       const about = skillsIn(
         `${repo.language ?? ""} ${repo.name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`,
       );
+      return { repo, shared: about.filter((skill) => need.includes(skill)) };
+    })
+    // The sort is stable, so the most recently changed stay in front.
+    .sort((a, b) => b.shared.length - a.shared.length)
+    .slice(0, 4);
+  const members = new Set(
+    (
+      await read<Array<{ login: string }>>(
+        `/orgs/${org.login}/public_members?per_page=100`,
+      )
+    ).map((member) => member.login),
+  );
+  const since = new Date(Date.now() - 270 * 86_400_000).toISOString();
+  const work = new Map<
+    string,
+    { commits: number; repo: Repo; shared: string[] }
+  >();
+  for (const { repo, shared } of repos) {
+    const commits = await read<Commit[]>(
+      `/repos/${repo.full_name}/commits?per_page=100&since=${since}`,
+    ).catch((error: Error) => {
+      // An empty repository answers with an error of its own.
+      if (/limited number/.test(error.message)) throw error;
+      return [];
+    });
+    const counts = new Map<string, number>();
+    for (const { author } of commits)
+      if (author?.type === "User" && !/bot\b|-ci$/i.test(author.login))
+        counts.set(author.login, (counts.get(author.login) ?? 0) + 1);
+    for (const [login, count] of counts)
+      if (count > (work.get(login)?.commits ?? 0))
+        work.set(login, { commits: count, repo, shared });
+  }
+  const guess = (login: string) => {
+    const mine = work.get(login);
+    return (
+      (members.has(login) ? 3 : 0) +
+      Math.min(mine?.commits ?? 0, 8) / 2 +
+      (mine?.shared.length ? 2 : 0)
+    );
+  };
+  const logins = [...new Set([...work.keys(), ...members])]
+    .filter((login) => login.toLowerCase() !== notMe.toLowerCase())
+    .sort((a, b) => guess(b) - guess(a))
+    .slice(0, 12);
+  const { people } = found;
+  for (const login of logins) {
+    // Two spare, because the website may add to or reorder the list.
+    if (people.length >= MOST + 2) break;
+    const person = await read<Person>(`/users/${login}`);
+    const says = worksThere(person, job.employer, org.login);
+    // Anyone can send code to a public project, so a commit is not enough.
+    if (says === false || (says === null && !members.has(login))) continue;
+    const mine = work.get(login);
+    const sources = [{ label: "GitHub profile", url: person.html_url }];
+    if (mine)
+      sources.push({
+        label: `Commits to ${mine.repo.name}`,
+        url: `${mine.repo.html_url}/commits?author=${login}`,
+      });
