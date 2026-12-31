@@ -206,6 +206,7 @@ export function evaluate(
     fit,
     priority: Math.round(priority),
     why,
+    ghost,
     // Most postings name no batch or branch. That stays on the full page.
     blockers: open
       .filter(
