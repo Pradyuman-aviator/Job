@@ -1,0 +1,63 @@
+// @vitest-environment node
+import type { SavedAnswer } from "@shared/agent-types";
+import { describe, expect, it, vi } from "vitest";
+import { buildSheet, readQuestion } from "./answers";
+import { checkEligibility, type Facts, verdictOf } from "./eligibility";
+import { checkForm, type FormField } from "./form-check";
+import { isSafeMatch } from "./matching";
+import type { Chat } from "./qwen";
+import {
+  applyReading,
+  checkReading,
+  isUnclear,
+  type RawReading,
+} from "./reading";
+import { DEFAULT_RULES } from "./store";
+
+vi.mock("@server/db/index", () => ({ db: {} }));
+
+const facts: Facts = {
+  gradMonth: "2028-05",
+  degree: "B.Tech",
+  branch: "Civil Engineering",
+  cgpa: 8.1,
+  cgpaScale: 10,
+  backlogs: 0,
+  availableFrom: null,
+  fullTime: null,
+  cities: ["Bengaluru"],
+  relocate: "yes",
+  stipendMin: null,
+  ctcMin: null,
+  noc: null,
+  bond: null,
+};
+const nothing: RawReading = {
+  batch_quote: "",
+  batch_from: null,
+  batch_to: null,
+  degree_quote: "",
+  degree_rule: "not_stated",
+  years_quote: "",
+  years_minimum: null,
+  place_quote: "",
+  india_allowed: "not_stated",
+};
+const POSTING =
+  "We welcome students of every engineering background. You should be finishing college in 2028. Zero experience is fine. This remote role is for people in Canada.";
+const post = {
+  title: "Backend Intern",
+  location: "Remote",
+  description: POSTING,
+};
+
+describe("postings the rules could not settle", () => {
+  it("keeps a point only when its quote is there and supports it", () => {
+    const good = checkReading(
+      {
+        ...nothing,
+        degree_quote: "students of every engineering background",
+        degree_rule: "any_branch",
+        place_quote: "This remote role is for people in Canada",
+        india_allowed: "no",
+      },
