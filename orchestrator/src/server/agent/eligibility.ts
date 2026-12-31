@@ -594,3 +594,15 @@ export function readPay(text: string): {
         high: bu ? Number(bu) * 100_000 : low,
         excerpt: hit.excerpt,
       };
+    }
+    const unit = au ?? bu;
+    const lpa = /lpa|lakh/i.test(hit.text) && !unit ? "lpa" : unit;
+    const low = amount(a, lpa);
+    return { low, high: b ? amount(b, bu ?? lpa) : low, excerpt: hit.excerpt };
+  };
+  const stipend = range(monthly);
+  const ctc = range(yearly);
+  return {
+    stipend,
+    ctc: ctc ? { ...ctc, fixed: /\bfixed|base\b/i.test(ctc.excerpt) } : null,
+  };
