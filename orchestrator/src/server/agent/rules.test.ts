@@ -419,7 +419,9 @@ describe("deadlines and email", () => {
     );
   });
   it("sorts emails", () => {
-    expect(readKind("Unfortunately we will not be moving forward")).toBe("rejection");
+    expect(readKind("Unfortunately we will not be moving forward")).toBe(
+      "rejection",
+    );
     expect(readKind("Your HackerRank test")).toBe("assessment");
     expect(readKind("Thank you for applying to Acme")).toBe("receipt");
   });
