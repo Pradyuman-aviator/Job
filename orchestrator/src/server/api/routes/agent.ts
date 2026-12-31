@@ -383,3 +383,10 @@ agentRouter.post(
     ok(res, await attempt(() => importConnections(input.text)));
   }),
 );
+agentRouter.post(
+  "/people/:id/messaged",
+  asyncRoute(async (req, res) => {
+    markMessaged(param(req));
+    ok(res, null);
+  }),
+);
