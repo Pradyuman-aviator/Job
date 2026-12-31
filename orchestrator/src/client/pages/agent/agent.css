@@ -74,8 +74,13 @@ body:has(.ja) {
   text-decoration-color: #8fa8a8;
   text-decoration-thickness: 1.5px;
 }
-.ja h3 a:hover {
-  text-decoration: underline;
+.ja h3 a:hover,
+.ja-title h2 a:hover {
+  text-decoration-color: currentColor;
+}
+.ja ::placeholder {
+  color: #5d747b;
+  opacity: 1;
 }
 .ja :focus-visible {
   outline: 3px solid var(--hot);
