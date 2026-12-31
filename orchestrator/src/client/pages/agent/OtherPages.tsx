@@ -19,3 +19,13 @@ const read = (event: FormEvent<HTMLFormElement>) =>
       String(value).trim(),
     ]),
   );
+
+/* Applications */
+
+const STATES: Array<[Submission["state"], string]> = [
+  ["uncertain", "Not sure they went through"],
+  ["preparing", "Preparing"],
+  ["submitted", "Sent"],
+  ["confirmed", "Confirmed by the employer"],
+];
+
