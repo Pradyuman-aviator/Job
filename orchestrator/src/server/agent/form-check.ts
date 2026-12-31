@@ -182,3 +182,12 @@ ${typed.map((field, i) => `${i + 1}. ${field.label}: ${field.value.slice(0, 600)
         required: ["problems"],
       },
     });
+    const { problems } = JSON.parse(reply.content) as {
+      problems: Array<{ field: number; problem: string }>;
+    };
+    result.qwen = true;
+    for (const { field, problem } of problems) {
+      const label = typed[field - 1]?.label;
+      if (label && !issues.some((item) => item.label === label))
+        issues.push({ label, problem: problem.slice(0, 240) });
+    }
