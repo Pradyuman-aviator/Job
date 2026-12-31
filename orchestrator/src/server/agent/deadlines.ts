@@ -54,3 +54,17 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
   const relative = text.match(
     /\b(?:with ?in|in|next|expires? (?:in|after)|valid for)\s+(?:the next\s+)?(\d{1,3})\s*(hours?|hrs?|days?|minutes?|mins?)\b/i,
   );
+  const due =
+    /\b(?:by|before|until|till|due|deadline|expires?|closes?|complete|valid)\b/i;
+  if (relative && due.test(text)) {
+    const amount = Number(relative[1]);
+    const unit = /^h/i.test(relative[2])
+      ? 3_600_000
+      : /^d/i.test(relative[2])
+        ? 86_400_000
+        : 60_000;
+    return {
+      at: new Date(received.getTime() + amount * unit).toISOString(),
+      text: relative[0],
+      zone: "counted from when the email arrived",
+    };
