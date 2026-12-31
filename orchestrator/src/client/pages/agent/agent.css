@@ -245,6 +245,7 @@
 .ja-main > :not(section, header) + section {
   margin-top: 2.6rem;
 }
+.ja-stack > section + section,
 .ja-side section + section {
   margin-top: 0;
 }
