@@ -49,3 +49,11 @@ const IDLE: QwenWork = {
   matched: 0,
   employers: [],
 };
+let work: QwenWork | null = null;
+export const qwenWork = (): QwenWork =>
+  work ?? {
+    ...IDLE,
+    ...readKv<Partial<QwenWork>>("qwen_work", {}),
+    running: false,
+    now: null,
+  };
