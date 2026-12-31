@@ -78,3 +78,14 @@ async function install(home) {
     {
       only: ["searx", "requirements.txt", "LICENSE"].map((x) => `${top}/${x}`),
     },
+  );
+  const env = {
+    UV_PYTHON_INSTALL_DIR: join(home, "python"),
+    UV_CACHE_DIR: join(home, "cache"),
+  };
+  const place = join(home, "env");
+  await run(
+    uv,
+    ["venv", "-q", "--clear", "--python", "3.13", "--managed-python", place],
+    env,
+  );
