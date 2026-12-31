@@ -17,6 +17,7 @@ import {
 import { ProofPage } from "./ProofPage";
 import { Shell } from "./parts";
 import { QuestionsPage } from "./QuestionsPage";
+import { ReferralPage, ReferralsPage } from "./Referrals";
 import { TodayPage } from "./TodayPage";
 
 /**
