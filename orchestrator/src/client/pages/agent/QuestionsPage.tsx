@@ -256,3 +256,30 @@ function Saved({
         />
       </li>
     );
+  return (
+    <li className="ja-item">
+      <div>
+        <p className="small soft">
+          {definition?.label ?? item.intent}
+          {item.context ? ` (${item.context})` : ""}
+        </p>
+        <h3>
+          {item.value}
+          {UNIT[item.unit] ? ` ${UNIT[item.unit]?.toLowerCase()}` : ""}
+        </h3>
+        <p className="small soft">
+          Approved {day(item.approvedAt)}
+          {item.expiresAt ? `. Asked again after ${day(item.expiresAt)}` : ""}
+        </p>
+      </div>
+      <div className="ja-actions">
+        <button type="button" onClick={() => setEditing(true)}>
+          Change
+        </button>
+        <button type="button" className="plain" onClick={() => remove.mutate()}>
+          Delete
+        </button>
+      </div>
+    </li>
+  );
+}
