@@ -23,3 +23,19 @@ const job = {
   employer: "Acme",
   description: "You will write Python.",
 };
+const org = {
+  login: "acme",
+  name: "Acme Inc",
+  blog: "https://www.acme.example",
+  html_url: "https://github.com/acme",
+};
+const repo = (name: string, language: string) => ({
+  name,
+  full_name: `acme/${name}`,
+  html_url: `https://github.com/acme/${name}`,
+  language,
+  description: "",
+  topics: [],
+  fork: false,
+  archived: false,
+});
