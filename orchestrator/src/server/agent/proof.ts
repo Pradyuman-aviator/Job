@@ -40,3 +40,18 @@ function readBraces(tex: string, from: number): [string, number] | null {
   }
   return null;
 }
+
+const firstLink = (tex: string) =>
+  tex.match(/\\href\{([^}]+)\}/)?.[1]?.replace(/\\/g, "") ?? null;
+
+export function texToText(tex: string): string {
+  let text = tex.replace(/(?<!\\)%.*$/gm, "");
+  // Link labels such as [PRs] are navigation, not part of the claim.
+  text = text.replace(/\\href\{[^}]*\}\{\[[^\]]*\]\}/g, "");
+  for (let pass = 0; pass < 4; pass += 1)
+    text = text
+      .replace(/\\href\{[^}]*\}\{([^{}]*)\}/g, "$1")
+      .replace(
+        /\\(?:textbf|textit|emph|texttt|underline|small|scshape)\{([^{}]*)\}/g,
+        "$1",
+      );
