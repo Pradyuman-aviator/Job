@@ -378,7 +378,9 @@ describe("form questions (CloudSEK)", () => {
 describe("deadlines and email", () => {
   const at = "2026-12-31T04:00:00.000Z";
   it("reads an assessment that expires in three hours", () => {
-    expect(readDeadline("Your assessment link expires in 3 hours.", at)?.at).toBe("2026-12-31T07:00:00.000Z");
+    expect(
+      readDeadline("Your assessment link expires in 3 hours.", at)?.at,
+    ).toBe("2026-12-31T07:00:00.000Z");
   });
   it("respects the written time zone", () => {
     expect(readDeadline("Complete it by 3 January 2027, 5:00 PM PST", at)?.at).toBe("2027-01-04T01:00:00.000Z");
