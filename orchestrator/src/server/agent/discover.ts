@@ -49,3 +49,22 @@ async function fromHackerNews(): Promise<Board[]> {
       } catch {
         // Not a usable link.
       }
+    }
+  }
+  return found;
+}
+
+/** Hiring Y Combinator companies with an Indian presence. */
+async function fromYc(): Promise<Board[]> {
+  const companies = await getJson<
+    Array<{ slug: string; isHiring?: boolean; all_locations?: string }>
+  >("https://yc-oss.github.io/api/companies/all.json", 40_000);
+  return companies
+    .filter((item) => item.isHiring && /india/i.test(item.all_locations ?? ""))
+    .flatMap((item) =>
+      (["ashby", "greenhouse", "lever"] as const).map((kind) => ({
+        kind,
+        token: item.slug,
+        via: "Y Combinator, India",
+      })),
+    );
