@@ -152,3 +152,12 @@ search: {formats: [html, json]}
         SEARXNG_SETTINGS_PATH: settings,
         PYTHONUTF8: "1",
       },
+      stdio: ["ignore", log, log],
+      windowsHide: true,
+    });
+    child.on("error", () => undefined);
+  };
+  work().catch((error) =>
+    console.error(
+      `Web search is off: ${error.message}. The rest of the app works. Start the app again to retry.`,
+    ),
