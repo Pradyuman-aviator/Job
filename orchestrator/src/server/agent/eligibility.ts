@@ -432,3 +432,15 @@ function location(
       {
         excerpt: post.location,
       },
+    );
+  if (limited && !INDIA.test(limited.excerpt))
+    return place === "india"
+      ? check(
+          "location",
+          label,
+          "conflict",
+          `Listed for ${post.location}, but the text limits it elsewhere.`,
+          {
+            excerpt: limited.excerpt,
+            resolveBy: "employer",
+          },
