@@ -604,10 +604,7 @@
   color: var(--ok);
   background-image: var(--icon-tick);
 }
-.ja-state.missing,
-.ja-state.conflict,
-.ja-state.needs_you,
-.ja-state.suspicious {
+.ja-state:is(.missing, .conflict, .needs_you, .suspicious) {
   color: var(--hold);
 }
 .ja-state.excluded,
