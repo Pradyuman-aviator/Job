@@ -78,7 +78,7 @@ const STUDY =
 const EARLIER = /\bby\b|before|earlier|no later|until|up to/i;
 const LATER = /later|after|onwards?|at least|beyond|\bfrom\b/i;
 const OPEN_STUDY =
-  /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b/i;
+  /\b(?:any|all|every|regardless|irrespective|no degree|not required)\b|(?<!(?:computer|science|software|data|network|and|&) )\bengineering\b/i;
 
 /** Keeps a point only when its quote is in the posting and supports it. */
 export function checkReading(raw: RawReading, posting: string): Reading {
