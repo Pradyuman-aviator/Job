@@ -1698,7 +1698,9 @@ async function extractWithTextChatCompletions(args: {
   }
 
   const payload = await response.json();
-  const text = extractChatCompletionText(payload);
+  const text = native
+    ? ollamaStrategy.extractText(payload)
+    : extractChatCompletionText(payload);
   if (!text) {
     throw upstreamError(
       `${args.provider} returned an empty response for resume import.`,
