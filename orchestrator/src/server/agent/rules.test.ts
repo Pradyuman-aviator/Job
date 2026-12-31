@@ -221,3 +221,15 @@ describe("claims", () => {
     const dead = { ...items[1], linkStatus: "broken" as const };
     expect(checkClaims("I authored 23 pull requests to the backend.", [dead], [])[0].reason).toContain("link is dead");
   });
+});
+
+describe("form questions (CloudSEK)", () => {
+  const saved = (intent: string, value: string, context = "") => ({
+    intent,
+    context,
+    value,
+    unit: "inr_per_month" as const,
+    approvedAt: "2026-12-31T00:00:00.000Z",
+    expiresAt: null,
+    stale: false,
+  });
