@@ -130,3 +130,11 @@ export function patch(table: string, id: string, row: Row): void {
     id,
     tenant(),
   );
+}
+
+export function readKv<T>(key: string, fallback: T): T {
+  const row = get(
+    "SELECT value FROM agent_kv WHERE tenant_id=? AND key=?",
+    tenant(),
+    key,
+  );
