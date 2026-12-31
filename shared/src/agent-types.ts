@@ -182,3 +182,98 @@ export type PendingQuestion = {
   staleValue: string | null;
 };
 
+export type ProofStatus = "unconfirmed" | "confirmed" | "blocked";
+export type LinkStatus = "unchecked" | "ok" | "broken";
+
+export type ProofItem = {
+  id: string;
+  group: string;
+  text: string;
+  sourceUrl: string | null;
+  linkStatus: LinkStatus;
+  linkCheckedAt: string | null;
+  status: ProofStatus;
+  skills: string[];
+  domains: string[];
+  origin: string;
+};
+
+export type ClaimFinding = {
+  sentence: string;
+  ok: boolean;
+  reason: string;
+  proofId: string | null;
+};
+
+export type SheetRow = {
+  question: string;
+  required: boolean;
+  intent: string | null;
+  status: "ready" | "needs_you" | "yours_to_tick";
+  value: string | null;
+  note: string;
+};
+
+export type Packet = {
+  openingId: string;
+  evidence: Array<{ need: string; required: boolean; proof: ProofItem | null }>;
+  resumeEdits: Array<{ change: string; because: string }>;
+  leadProof: ProofItem[];
+  sheet: SheetRow[];
+  sheetSource: string;
+  intro: { text: string; findings: ClaimFinding[]; to: string | null } | null;
+  interview: string[];
+};
+
+export type Contact = {
+  id: string;
+  name: string;
+  company: string;
+  role: string;
+  relation: string;
+  url: string | null;
+  source: string;
+  lastContactAt: string | null;
+  followUpOn: string | null;
+};
+
+export type SubmissionState =
+  | "preparing"
+  | "submitted"
+  | "confirmed"
+  | "uncertain";
+
+export type Submission = {
+  id: string;
+  openingId: string;
+  employer: string;
+  title: string;
+  location: string;
+  state: SubmissionState;
+  at: string;
+  receipt: string | null;
+  note: string;
+};
+
+export type InboxKind =
+  | "assessment"
+  | "interview"
+  | "offer"
+  | "rejection"
+  | "receipt"
+  | "other";
+
+export type InboxItem = {
+  id: string;
+  kind: InboxKind;
+  subject: string;
+  body: string;
+  receivedAt: string;
+  dueAt: string | null;
+  dueText: string | null;
+  dueZone: string | null;
+  openingId: string | null;
+  candidates: Array<{ id: string; title: string; location: string }>;
+  done: boolean;
+};
+
