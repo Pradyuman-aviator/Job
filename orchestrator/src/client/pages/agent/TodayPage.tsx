@@ -35,3 +35,25 @@ function Setup({ brief }: { brief: TodayBrief }) {
       detail: "Approve the lines that are true. Only those count as proof.",
       to: "/proof",
     },
+    {
+      done: brief.setup.answers >= 7,
+      title: "Answer 7 questions",
+      detail: "Graduation month, branch, cities and pay. Nothing is guessed.",
+      to: "/questions",
+    },
+  ];
+  if (steps.every((step) => step.done)) return null;
+  return (
+    <section className="ja-note" aria-labelledby="setup">
+      <h2 id="setup">Finish setup for better matches</h2>
+      <ul className="ja-why unknown">
+        {steps
+          .filter((step) => !step.done)
+          .map((step) => (
+            <li key={step.to}>
+              <Link to={step.to}>{step.title}</Link>. {step.detail}
+            </li>
+          ))}
+      </ul>
+    </section>
+  );
