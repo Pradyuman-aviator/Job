@@ -246,3 +246,13 @@ function College({ saved }: { saved: string }) {
       </form>
     </details>
   );
+}
+
+function ReferrerRow({ id, person }: { id: string; person: Referrer }) {
+  const sent = useAct(
+    () =>
+      send("POST", `/referrals/${id}/messaged`, {
+        name: person.name,
+      }),
+    "Noted. They are in People, with a follow-up date.",
+  );
