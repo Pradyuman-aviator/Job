@@ -1,0 +1,61 @@
+/** The one screen that matters: a short list that stays the same all day. */
+import type {
+  EvaluatedOpening,
+  PendingQuestion,
+  PlanStep,
+  TodayBrief,
+} from "@shared/agent-types";
+import { INTENT, listAnswers, readQuestion, SETUP_INTENTS } from "./answers";
+import { type Context, evaluateAll, readContext } from "./evaluate";
+import { listInbox } from "./inbox";
+import { listProof } from "./proof";
+import { listSources, scanStatus } from "./scan";
+import { inTransaction, nowIso, patch } from "./store";
+import { listSubmissions } from "./submissions";
+
+/** Calendar day in India, so the list does not change at 5:30 in the morning. */
+export const dayInIndia = (at = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(at);
+
+const PER_EMPLOYER = 2;
+const ADJACENT_A_DAY = 2;
+
+export function chooseQueue(
+  pool: EvaluatedOpening[],
+  shownToday: EvaluatedOpening[],
+  limit: number,
+  hasProof: boolean,
+): EvaluatedOpening[] {
+  const employers = new Map<string, number>();
+  const titles = new Set<string>();
+  let adjacent = 0;
+  const count = (item: EvaluatedOpening) => {
+    employers.set(
+      item.opening.employer,
+      (employers.get(item.opening.employer) ?? 0) + 1,
+    );
+    titles.add(`${item.opening.employer}|${item.opening.title}`);
+    if (item.fit.family === "adjacent") adjacent += 1;
+  };
+  shownToday.forEach(count);
+  const picked: EvaluatedOpening[] = [];
+  for (const item of [...pool].sort((a, b) => b.priority - a.priority)) {
+    if (shownToday.length + picked.length >= limit) break;
+    if (item.verdict === "excluded" || item.fit.family === "off") continue;
+    // A short list beats a full one. Weak matches are never used as filler.
+    if (hasProof && (item.fit.band === "weak" || item.fit.band === "unread"))
+      continue;
+    if (
+      item.fit.family === "adjacent" &&
+      (adjacent >= ADJACENT_A_DAY || item.fit.band === "stretch")
+    )
+      continue;
+    if ((employers.get(item.opening.employer) ?? 0) >= PER_EMPLOYER) continue;
+    // The same title in another city sits on the first card as a link.
+    if (titles.has(`${item.opening.employer}|${item.opening.title}`)) continue;
+    picked.push(item);
+    count(item);
+  }
+  return picked;
+}
+
