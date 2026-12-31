@@ -359,3 +359,10 @@ const EARLY =
 const SENIOR =
   /\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect|distinguished|fellow|chief|(?:sde|engineer|developer|swe)[- ]?(?:2|3|4|ii|iii|iv)|sme)\b/i;
 
+export function readLevel(title: string): "early" | "senior" | "open" {
+  // "Senior Associate" is senior; "Associate Software Engineer" is not.
+  if (/\bintern(?:ship)?\b/i.test(title)) return "early";
+  if (SENIOR.test(title)) return "senior";
+  return EARLY.test(title) ? "early" : "open";
+}
+
