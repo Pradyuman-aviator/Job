@@ -5,6 +5,7 @@ import { feedFor, type RawOpening } from "./feeds";
 import { readFamily } from "./fit";
 import { readJobAddress } from "./identity";
 import { getJson, publicFetch } from "./net";
+import type { Toolbox } from "./qwen";
 import {
   addSource,
   eachLimited,
