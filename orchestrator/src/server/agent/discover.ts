@@ -63,6 +63,15 @@ type YcCompany = {
   all_locations?: string;
 };
 /** Hiring Y Combinator companies with an Indian presence. */
+export async function listYcIndia(): Promise<YcCompany[]> {
+  const companies = await getJson<YcCompany[]>(
+    "https://yc-oss.github.io/api/companies/all.json",
+    40_000,
+  );
+  return companies.filter(
+    (item) => item.isHiring && /india/i.test(item.all_locations ?? ""),
+  );
+}
 async function fromYc(): Promise<Board[]> {
   const companies = await getJson<
     Array<{ slug: string; isHiring?: boolean; all_locations?: string }>
