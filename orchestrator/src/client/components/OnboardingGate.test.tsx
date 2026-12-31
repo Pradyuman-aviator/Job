@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getAuthBootstrapStatus } from "@/client/api";
 import { OnboardingGate } from "./OnboardingGate";
 
 vi.mock("@client/api", () => ({
