@@ -254,3 +254,22 @@ type JobicyJob = {
   pubDate?: string;
   expiryDate?: string;
 };
+/** Jobicy asks for credit and a direct link. Both are shown on each job. */
+const jobicy: Feed = {
+  async list(token) {
+    const body = await getJson<{ jobs?: JobicyJob[] }>(
+      `https://jobicy.com/api/v2/remote-jobs?count=100&geo=${slug(token)}`,
+    );
+    return (body.jobs ?? []).map((job) => ({
+      jobId: String(job.id),
+      employer: job.companyName,
+      title: htmlToText(job.jobTitle),
+      location: `Remote, ${job.jobGeo ?? "place not stated"}`,
+      url: job.url,
+      applyUrl: job.url,
+      description: htmlToText(job.jobDescription ?? ""),
+      postedAt: iso(job.pubDate),
+      deadlineAt: iso(job.expiryDate),
+      updatedToken: null,
+    }));
+  },
