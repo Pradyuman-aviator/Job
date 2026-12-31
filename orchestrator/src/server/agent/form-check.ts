@@ -237,7 +237,7 @@ export function checkByRules(
   employer: string,
   location: string,
   matches: Matches,
-): FormCheck["issues"] {
+): { issues: FormCheck["issues"]; doubts: Doubt[] } {
   const issues: FormCheck["issues"] = [];
   for (const { label, value, required } of fields) {
     if (!value) {
