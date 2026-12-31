@@ -439,21 +439,30 @@ function FillResult({ report }: { report: FillReport }) {
   const named = new Set(issues.map((issue) => issue.label));
   const rest = report.left.filter((row) => !named.has(row.label));
   return (
-    <>
-      <p>
-        {who} looked at {plural(check.fields, "filled field")}.{" "}
-        {check.issues.length === 0
-          ? "Nothing stood out. Read it once yourself, then press Submit."
-          : "Look at these before you press Submit:"}
-      </p>
-      {check.issues.length > 0 ? (
-        <ul>
-          {check.issues.map((issue) => (
-            <li key={issue.label}>
-              <strong>{issue.label}</strong>: {issue.problem}
-            </li>
-          ))}
-        </ul>
+    <output className="ja-note ja-report">
+      <h3>
+        {filled.length > 0
+          ? `Filled ${plural(filled.length, "field")}`
+          : "Nothing was filled"}
+      </h3>
+      {filled.length > 0 ? (
+        <p>{filled.join(", ")}</p>
+      ) : (
+        <p>
+          The form is open in Chrome, but you have no saved answer for its
+          simple questions.{" "}
+          <Link to="/questions">Save your name, email and links</Link>, then try
+          again.
+        </p>
+      )}
+      {check && check.fields > 0 ? (
+        <p>
+          {check.qwen ? "The rules and Qwen" : "The rules"} checked{" "}
+          {plural(check.fields, "filled field")}.
+          {issues.length === 0
+            ? " Nothing stood out. Read it once yourself, then press Submit."
+            : ""}
+        </p>
       ) : null}
     </>
   );
