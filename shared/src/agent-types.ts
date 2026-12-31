@@ -122,6 +122,9 @@ export type Opening = {
 
 export type FormQuestion = { label: string; required: boolean; type: string };
 
+/** A company the person never wants to see. */
+export type HiddenEmployer = { name: string; at: string };
+
 /** Rupees as the posting states them: a month for a stipend, a year for CTC. */
 export type StatedPay = {
   stipend: { low: number; high: number } | null;
