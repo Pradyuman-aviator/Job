@@ -441,3 +441,76 @@ export async function peopleOnSite(
     if (page && !pages.some((item) => item.page.url === page.url))
       pages.push({ page, kind });
   };
+  for (const url of [...new Set(team)].slice(0, 2)) {
+    onStep(`Reading ${url}`);
+    const page = await readPage(toolbox, url);
+    add(page, "team");
+  }
+  // An About page often links to the page that has the names.
+  const deeper = pages
+    .flatMap(({ page }) => page.links)
+    .find(
+      (link) =>
+        own(link.url) &&
+        /\b(?:team|people|leadership)\/?$/i.test(pathOf(link.url)) &&
+        !pages.some(({ page }) => page.url === link.url),
+    );
+  if (deeper) {
+    onStep(`Reading ${deeper.url}`);
+    const page = await readPage(toolbox, deeper.url);
+    add(page, "team");
+  }
+  onStep("Looking for the blog");
+  const index = await readPage(toolbox, blog?.url ?? `https://${base}/blog`);
+  if (index) {
+    const need = skillsIn(`${job.title}\n${job.description}`);
+    const root = pathOf(index.url).replace(/\/$/, "");
+    const posts = index.links
+      .filter(
+        (link) =>
+          own(link.url) &&
+          link.text.length > 18 &&
+          pathOf(link.url).length > root.length + 8 &&
+          !/\/(?:tags?|categor\w+|authors?|page)\//.test(link.url),
+      )
+      .map((link) => ({
+        link,
+        shared: skillsIn(link.text).filter((skill) => need.includes(skill))
+          .length,
+      }))
+      .sort((a, b) => b.shared - a.shared);
+    const urls = [...new Set(posts.map(({ link }) => link.url))].slice(0, 3);
+    for (const url of urls) {
+      onStep(`Reading ${url}`);
+      const page = await readPage(toolbox, url);
+      add(page, "post");
+    }
+  }
+
+  const people: Found[] = [];
+  for (const { page, kind } of pages) {
+    onStep(`Looking for names on ${page.url}`);
+    const named = await namesOn(page, job.employer, kind, ask);
+    const names = named.map((item) => item.name).filter(Boolean);
+    for (const { name, role } of named) {
+      if (!isName(name, job.employer)) continue;
+      const beside = roleBeside(page.text, name, role, job.employer, names);
+      if (beside === null) continue;
+      const score = roleScore(beside) + (kind === "post" && !beside ? 2 : 0);
+      if (score < 2) continue;
+      people.push({
+        name,
+        about: beside,
+        why:
+          kind === "team"
+            ? `Listed on a page about ${job.employer}`
+            : `Wrote a post on the ${job.employer} blog. Check that they still work there`,
+        hook:
+          kind === "team"
+            ? `the ${job.employer} website`
+            : `your post on the ${job.employer} blog`,
+        sources: [
+          {
+            label: clip(page.title || pathOf(page.url), 70),
+            url: page.url,
+          },
