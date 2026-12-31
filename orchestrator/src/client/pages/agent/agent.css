@@ -406,7 +406,8 @@
   transform: translateY(1px) rotate(-0.6deg);
 }
 .ja button.plain {
-  border-color: transparent;
+  border-image: none;
+  background: none;
   padding-inline: 0.5rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
