@@ -67,8 +67,12 @@ body:has(.ja) {
 .ja-main a {
   text-decoration: underline;
 }
-.ja h3 a {
-  text-decoration: none;
+/* A job title opens the job, so it always shows a line under it. */
+.ja h3 a,
+.ja-title h2 a {
+  text-decoration: underline;
+  text-decoration-color: #8fa8a8;
+  text-decoration-thickness: 1.5px;
 }
 .ja h3 a:hover {
   text-decoration: underline;
