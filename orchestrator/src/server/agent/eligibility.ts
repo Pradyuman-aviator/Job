@@ -166,3 +166,11 @@ function degree(text: string, facts: Facts): EligibilityCheck {
     text,
     /\b(any (?:branch|discipline|stream|degree|engineering)|all branches|equivalent (?:practical |work )?experience|no degree|regardless of (?:degree|branch))\b[^.\n]{0,60}/i,
   );
+  const cs = find(
+    text,
+    /\b(?:computer science|computer engineering|software engineering|information technology|CSE?\/?IT|\bCSE\b)\b[^.\n]{0,140}/i,
+  );
+  const related = find(
+    text,
+    /\b(?:or|and)\s+(?:an?\s+)?(?:\w+\s+)?(?:related|similar|relevant|equivalent|quantitative|technical)\s*(?:technical |engineering |quantitative |stem )?(?:field|discipline|degree|branch|major|subject|stream)s?\b/i,
+  );
