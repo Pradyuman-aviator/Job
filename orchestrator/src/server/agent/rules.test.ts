@@ -212,3 +212,12 @@ describe("claims", () => {
   it("does not join numbers from different proof", () => {
     expect(checkClaims("I authored 10 pull requests to the cBioPortal backend and 23 merged.", [items[0]], [])[0].ok).toBe(false);
   });
+  it("blocks a skill that was never shown", () => {
+    expect(checkClaims("I built backend services in Rust.", items, [])[0].reason).toContain("Rust");
+  });
+  it("respects a claim you blocked, and warns about a dead link", () => {
+    const blocked = { ...items[1], status: "blocked" as const };
+    expect(checkClaims("I authored 23 pull requests to the backend.", [blocked], [])[0].reason).toContain("blocked");
+    const dead = { ...items[1], linkStatus: "broken" as const };
+    expect(checkClaims("I authored 23 pull requests to the backend.", [dead], [])[0].reason).toContain("link is dead");
+  });
