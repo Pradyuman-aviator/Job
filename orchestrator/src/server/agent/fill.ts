@@ -156,7 +156,7 @@ const checker = () =>
 type Job = Pick<Opening, "id" | "title" | "employer" | "location" | "applyUrl">;
 
 export async function openAndFill(
-  url: string,
+  job: Job,
   answers: SavedAnswer[],
   employer: string,
   location: string,
