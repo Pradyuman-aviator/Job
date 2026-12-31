@@ -166,7 +166,12 @@ export function applyReading(
     });
     const { batch, degree, years, place } = reading;
     if (item.key === "gradBatch" && batch) {
-      const said = [...new Set([batch.from, batch.to])].join(" to ");
+      const said =
+        batch.from === null
+          ? `${batch.to} or earlier`
+          : batch.to === null
+            ? `${batch.from} or later`
+            : [...new Set([batch.from, batch.to])].join(" to ");
       if (!facts.gradMonth)
         return {
           ...item,
