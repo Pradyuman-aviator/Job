@@ -225,3 +225,21 @@ export function buildToday(context: Context = readContext()): TodayBrief {
           ["failed", "suspicious"].includes(item.health),
       ).length,
     },
+  };
+}
+
+function makePlan(input: {
+  urgent: number;
+  uncertain: number;
+  questions: number;
+  queue: EvaluatedOpening[];
+  waiting: EvaluatedOpening[];
+}): PlanStep[] {
+  const steps: PlanStep[] = [];
+  let left = 15;
+  const add = (step: PlanStep) => {
+    if (left < 2) return;
+    const minutes = Math.min(step.minutes, left);
+    steps.push({ ...step, minutes });
+    left -= minutes;
+  };
