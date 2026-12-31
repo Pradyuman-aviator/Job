@@ -69,3 +69,15 @@ export async function answerQuestion(
 let current: QwenRun | null = null;
 export const lastQuestion = () => current;
 
+/** One question at a time: the graphics card holds one model. */
+export function startQuestion(question: string): QwenRun {
+  if (current?.state === "working")
+    throw new Error("Qwen is still working on the last question.");
+  const mine: QwenRun = {
+    question,
+    state: "working",
+    steps: [],
+    answer: null,
+    error: null,
+    web: false,
+  };
