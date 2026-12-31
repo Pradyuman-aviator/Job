@@ -283,3 +283,21 @@ export type PlanStep = {
   minutes: number;
   link: string;
 };
+
+export type TodayBrief = {
+  generatedAt: string;
+  queue: EvaluatedOpening[];
+  waiting: EvaluatedOpening[];
+  changed: EvaluatedOpening[];
+  urgent: InboxItem[];
+  questionCount: number;
+  uncertain: Submission[];
+  plan: PlanStep[];
+  scan: ScanStatus;
+  setup: { answers: number; proof: number; sources: number };
+  counts: {
+    open: number;
+    excluded: number;
+    offRole: number;
+    failedSources: number;
+  };
