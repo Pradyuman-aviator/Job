@@ -143,3 +143,31 @@ export async function runQwen<T>(options: {
       description: tool.description ?? "",
       parameters: tool.inputSchema,
     },
+  }));
+  const steps: Step[] = [];
+  const done = new Map<string, string>();
+  let seen = "";
+  while (toolbox && steps.length < MAX_CALLS) {
+    const reply = await ask({ messages, tools });
+    messages.push(reply);
+    if (!reply.tool_calls?.length) break;
+    for (const { function: wanted } of reply.tool_calls) {
+      const input = JSON.stringify(wanted.arguments ?? {});
+      const key = `${wanted.name} ${input}`;
+      let text = done.has(key)
+        ? "You already made this call. Use the earlier result."
+        : steps.length >= MAX_CALLS
+          ? "No more calls are allowed. Answer with what you have."
+          : "";
+      if (!text) {
+        const step: Step = { tool: wanted.name, input, ok: false };
+        steps.push(step);
+        onStep?.([...steps]);
+        try {
+          const result = await toolbox.call(wanted.name, wanted.arguments);
+          step.ok = result.ok;
+          text = result.text.slice(0, RESULT_LIMIT);
+          if (result.ok) seen += `\n${text}`;
+        } catch (error) {
+          text = `This call failed: ${error instanceof Error ? error.message : "unknown reason"}`;
+        }
