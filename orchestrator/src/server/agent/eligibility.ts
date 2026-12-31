@@ -199,3 +199,16 @@ function degree(text: string, facts: Facts): EligibilityCheck {
         resolveBy: "you",
         needsAnswer: "branch",
       },
+    );
+  if (/computer|software|information technology/i.test(facts.branch))
+    return check("degree", label, "satisfied", `You study ${facts.branch}.`, {
+      excerpt: cs.excerpt,
+    });
+  if (related)
+    return check(
+      "degree",
+      label,
+      "conflict",
+      `Says "related field". Nothing here says whether ${facts.branch} counts.`,
+      { excerpt: related.excerpt, resolveBy: "employer" },
+    );
