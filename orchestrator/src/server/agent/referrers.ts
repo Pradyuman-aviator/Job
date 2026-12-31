@@ -455,3 +455,33 @@ export async function peopleOnSite(
         /\b(?:team|people|leadership)\/?$/i.test(pathOf(link.url)) &&
         !pages.some(({ page }) => page.url === link.url),
     );
+  if (deeper) {
+    onStep(`Reading ${deeper.url}`);
+    const page = await readPage(toolbox, deeper.url);
+    add(page, "team");
+  }
+  onStep("Looking for the blog");
+  const index = await readPage(toolbox, blog?.url ?? `https://${base}/blog`);
+  if (index) {
+    const need = skillsIn(`${job.title}\n${job.description}`);
+    const root = pathOf(index.url).replace(/\/$/, "");
+    const posts = index.links
+      .filter(
+        (link) =>
+          own(link.url) &&
+          link.text.length > 18 &&
+          pathOf(link.url).length > root.length + 8 &&
+          !/\/(?:tags?|categor\w+|authors?|page)\//.test(link.url),
+      )
+      .map((link) => ({
+        link,
+        shared: skillsIn(link.text).filter((skill) => need.includes(skill))
+          .length,
+      }))
+      .sort((a, b) => b.shared - a.shared);
+    const urls = [...new Set(posts.map(({ link }) => link.url))].slice(0, 3);
+    for (const url of urls) {
+      onStep(`Reading ${url}`);
+      const page = await readPage(toolbox, url);
+      add(page, "post");
+    }
