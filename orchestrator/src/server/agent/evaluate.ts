@@ -18,6 +18,7 @@ import {
   verdictOf,
 } from "./eligibility";
 import { scoreFit, titleKey } from "./fit";
+import { ghostSign } from "./ghost";
 import { listedSkills, listProof } from "./proof";
 import { applyReading, type Reading } from "./reading";
 import { toOpening } from "./scan";
@@ -175,7 +176,8 @@ export function evaluate(
         : `You know ${connections} people there`,
     );
   }
-  if (opening.repostOf) why.push("Posted again after closing");
+  const ghost = ghostSign(opening, context.now);
+  if (opening.repostOf) priority -= 6;
   if (verdict === "eligible") priority += 10;
   if (fit.family === "adjacent") why.push(fit.familyReason);
 
@@ -204,6 +206,7 @@ export function evaluate(
     fit,
     priority: Math.round(priority),
     why,
+    ghost,
     // Most postings name no batch or branch. That stays on the full page.
     blockers: open
       .filter(
