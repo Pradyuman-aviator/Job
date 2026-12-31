@@ -22,3 +22,15 @@ import { toOpening } from "./scan";
 import { all, get, getRules, tenant } from "./store";
 import { normalizeName } from "./text";
 
+const DAY = 86_400_000;
+const cache = new Map<string, { checks: EligibilityCheck[]; fit: RoleFit }>();
+
+export type Context = {
+  facts: Facts;
+  rules: AgentRules;
+  proof: ProofItem[];
+  listed: string[];
+  stamp: string;
+  now: number;
+  people: Map<string, number>;
+};
