@@ -2,6 +2,7 @@
 import { logger } from "@infra/logger";
 import { sanitizeUnknown } from "@infra/sanitize";
 import { discoverEmployers, prettify } from "./discover";
+import { FREEHIRE_SEARCHES } from "./freehire";
 import { pullFromJobOps } from "./inbox";
 import { runQwenWork } from "./pipeline";
 import { addSource, scanAll, scanStatus } from "./scan";
@@ -13,6 +14,12 @@ const SCAN_EVERY = 6 * HOUR;
 const DISCOVER_EVERY = 72 * HOUR;
 
 export function seedEmployers(): void {
+  // Has its own mark, so apps that were set up earlier get it too.
+  if (!readKv("seeded_freehire", false)) {
+    for (const [token, { label }] of Object.entries(FREEHIRE_SEARCHES))
+      addSource("freehire", token, label, "Freehire");
+    writeKv("seeded_freehire", true);
+  }
   if (readKv("seeded", false)) return;
   for (const [kind, token, name] of employers)
     addSource(
