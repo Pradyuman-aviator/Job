@@ -166,3 +166,27 @@ export function QuestionsPage() {
       </section>
     </>
   );
+}
+
+function AddAnswer({
+  intents,
+  answers,
+}: {
+  intents: IntentDefinition[];
+  answers: SavedAnswer[];
+}) {
+  const [chosen, setChosen] = useState("");
+  const PER_JOB = new Set([
+    "location_ok",
+    "work_auth",
+    "sponsorship",
+    "relatives",
+    "worked_before",
+    "expected_ctc",
+    "expected_stipend",
+  ]);
+  const open = intents.filter(
+    (item) =>
+      !PER_JOB.has(item.id) &&
+      !answers.some((saved) => saved.intent === item.id),
+  );
