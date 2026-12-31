@@ -29,3 +29,11 @@ export function worksNow(line: string, employer: string): boolean {
     `\\b(?:ex|former(?:ly)?|previously|past|was|alum(?:ni|na|nus)?)\\b[^.;|·•\\n]{0,50}\\b${key}\\b`,
     "i",
   );
+  if (past.test(line)) return false;
+  return [
+    // "Recruiter at Acme", "SDE @Acme", "Experience: Acme"
+    new RegExp(`(?:\\bat|@|\\bexperience:)\\s*${key}\\b`, "i"),
+    // "Recruiter | Acme", "Asha Rao - Acme"
+    new RegExp(`(?:^|[|·•,–-]\\s*)${key}\\s*(?:$|[|·•,–-])`, "i"),
+  ].some((pattern) => pattern.test(line));
+}
