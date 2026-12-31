@@ -9,10 +9,8 @@
 }
 .ja {
   color: var(--ink);
-  font:
-    400 1rem / 1.5 "Barlow",
-    sans-serif;
-  letter-spacing: 0;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 .ja *,
 .ja *::before {
