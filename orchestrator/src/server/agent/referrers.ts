@@ -584,3 +584,10 @@ export function draftToStranger(
     `The job: ${opening.url}`,
   ].join("\n\n");
 }
+
+/* One search at a time, only for a job you chose */
+
+type Saved = { at: string; people: Found[]; notes: string[] };
+const keyOf = (id: string) => `referrers:${id}`;
+let running: { id: string; now: string } | null = null;
+
