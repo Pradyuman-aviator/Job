@@ -60,7 +60,7 @@ export const ReactiveResumeSection: React.FC<ReactiveResumeSectionProps> = ({
   const pdfRendererValue = (useWatch({
     control,
     name: "pdfRenderer",
-  }) ?? "rxresume") as PdfRenderer;
+  }) ?? "typst") as PdfRenderer;
   const typstThemeValue = (useWatch({
     control,
     name: "typstTheme",
