@@ -40,3 +40,14 @@ export function setSubmission(
     tenant(),
     openingId,
   );
+  if (!old) {
+    insert("agent_submissions", {
+      id: newId(),
+      tenant_id: tenant(),
+      opening_id: openingId,
+      state,
+      at: nowIso(),
+      receipt: input.receipt ?? null,
+      note: input.note ?? "",
+      snapshot: input.snapshot ?? "",
+    });
