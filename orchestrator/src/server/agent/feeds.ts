@@ -140,3 +140,150 @@ const lever: Feed = {
   },
 };
 
+type AshbyJob = {
+  id: string;
+  title: string;
+  location?: string;
+  secondaryLocations?: Array<{ location?: string }>;
+  isListed?: boolean;
+  isRemote?: boolean | null;
+  publishedAt?: string;
+  jobUrl: string;
+  applyUrl: string;
+  descriptionPlain?: string;
+  descriptionHtml?: string;
+  address?: { postalAddress?: { addressCountry?: string } };
+};
+const ashby: Feed = {
+  async list(token) {
+    const body = await getJson<{ jobs: AshbyJob[] }>(
+      `https://api.ashbyhq.com/posting-api/job-board/${slug(token)}`,
+    );
+    return body.jobs
+      .filter((job) => job.isListed !== false)
+      .map((job) => {
+        const places = [
+          job.location,
+          ...(job.secondaryLocations ?? []).map((place) => place.location),
+        ].filter(Boolean) as string[];
+        const country = job.address?.postalAddress?.addressCountry;
+        if (country && !places.join().includes(country)) places.push(country);
+        if (job.isRemote && !/remote/i.test(places.join()))
+          places.push("Remote");
+        return {
+          jobId: job.id,
+          employer: null,
+          title: job.title.trim(),
+          location: places.join("; "),
+          url: job.jobUrl,
+          applyUrl: job.applyUrl,
+          description:
+            job.descriptionPlain?.trim() ||
+            htmlToText(job.descriptionHtml ?? ""),
+          postedAt: iso(job.publishedAt),
+          deadlineAt: null,
+          updatedToken: null,
+        };
+      });
+  },
+};
+
+type SmartJob = {
+  id: string;
+  name: string;
+  refNumber?: string;
+  releasedDate?: string;
+  company?: { name?: string };
+  location?: { city?: string; country?: string; remote?: boolean };
+};
+const smartrecruiters: Feed = {
+  async list(token) {
+    const jobs: SmartJob[] = [];
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const page = await getJson<{ totalFound: number; content: SmartJob[] }>(
+        `https://api.smartrecruiters.com/v1/companies/${slug(token)}/postings?country=in&limit=100&offset=${offset}`,
+      );
+      jobs.push(...page.content);
+      if (jobs.length >= page.totalFound || page.content.length === 0) break;
+    }
+    return jobs.map((job) => ({
+      jobId: job.id,
+      employer: job.company?.name ?? null,
+      title: job.name.trim(),
+      location: [
+        job.location?.city,
+        "India",
+        job.location?.remote ? "Remote" : "",
+      ]
+        .filter(Boolean)
+        .join(", "),
+      url: `https://jobs.smartrecruiters.com/${slug(token)}/${job.id}`,
+      applyUrl: `https://jobs.smartrecruiters.com/${slug(token)}/${job.id}`,
+      description: null,
+      postedAt: iso(job.releasedDate),
+      deadlineAt: null,
+      updatedToken: job.releasedDate ?? null,
+    }));
+  },
+  async detail(token, jobId) {
+    const job = await getJson<{
+      jobAd?: { sections?: Record<string, { title?: string; text?: string }> };
+    }>(
+      `https://api.smartrecruiters.com/v1/companies/${slug(token)}/postings/${slug(jobId)}`,
+    );
+    return {
+      description: Object.values(job.jobAd?.sections ?? {})
+        .map(
+          (section) =>
+            `${section.title ?? ""}\n${htmlToText(section.text ?? "")}`,
+        )
+        .join("\n\n")
+        .trim(),
+      questions: null,
+    };
+  },
+};
+
+type JobicyJob = {
+  id: number;
+  url: string;
+  jobTitle: string;
+  companyName: string;
+  jobGeo?: string;
+  jobDescription?: string;
+  pubDate?: string;
+  expiryDate?: string;
+};
+/** Jobicy asks for credit and a direct link. Both are shown on each job. */
+const jobicy: Feed = {
+  async list(token) {
+    const body = await getJson<{ jobs?: JobicyJob[] }>(
+      `https://jobicy.com/api/v2/remote-jobs?count=100&geo=${slug(token)}`,
+    );
+    return (body.jobs ?? []).map((job) => ({
+      jobId: String(job.id),
+      employer: job.companyName,
+      title: htmlToText(job.jobTitle),
+      location: `Remote, ${job.jobGeo ?? "place not stated"}`,
+      url: job.url,
+      applyUrl: job.url,
+      description: htmlToText(job.jobDescription ?? ""),
+      postedAt: iso(job.pubDate),
+      deadlineAt: iso(job.expiryDate),
+      updatedToken: null,
+    }));
+  },
+};
+
+const FEEDS: Partial<Record<SourceKind, Feed>> = {
+  greenhouse,
+  lever,
+  ashby,
+  smartrecruiters,
+  jobicy,
+};
+export function feedFor(kind: SourceKind): Feed {
+  const feed = FEEDS[kind];
+  if (!feed) throw new Error("This source cannot be scanned");
+  return feed;
+}
