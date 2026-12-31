@@ -71,28 +71,3 @@ export const OnboardingGate: React.FC = () => {
   // steps, so nobody is sent to them for opening a link in the menu.
   return setupRequired ? <Navigate to="/onboarding" replace /> : null;
 };
-
-const OnboardingRedirect: React.FC<{ pathname: string }> = ({ pathname }) => {
-  const { error } = useSettings();
-  const { checking, complete, nextRequirementId } = useOnboardingStatus();
-
-  if (error) {
-    if (!navigator.onLine) {
-      return <Navigate to="/offline" replace />;
-    }
-    return <Navigate to="/onboarding" replace />;
-  }
-
-  if (checking || complete) {
-    return null;
-  }
-
-  if (
-    nextRequirementId === "resume" &&
-    (pathname === "/design-resume" || pathname.startsWith("/design-resume/"))
-  ) {
-    return null;
-  }
-
-  return <Navigate to="/onboarding" replace />;
-};
