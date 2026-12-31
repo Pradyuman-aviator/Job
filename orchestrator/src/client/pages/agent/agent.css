@@ -470,8 +470,8 @@
   border-image-source: var(--edge-card);
 }
 .ja .ja-drop:focus-within {
-  outline: 3px solid var(--hot);
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 5px;
 }
 .ja .ja-drop[aria-busy="true"] {
   cursor: progress;
