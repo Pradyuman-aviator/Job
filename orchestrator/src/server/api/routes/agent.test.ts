@@ -255,3 +255,61 @@ describe.sequential("Job Agent", () => {
       body: "Your assessment for Backend Engineer Intern expires in 3 hours.",
       receivedAt: new Date().toISOString(),
     };
+    await call("POST", "/inbox", mail);
+    const today = (await call<TodayBrief>("GET", "/today")).data;
+    expect(today.plan[0].title).toBe("Handle 1 dated email");
+    expect(today.urgent[0]).toMatchObject({
+      kind: "assessment",
+      openingId: null,
+    });
+    expect(today.urgent[0].candidates).toHaveLength(2);
+    const due =
+      Date.parse(today.urgent[0].dueAt ?? "") - Date.parse(mail.receivedAt);
+    expect(due).toBe(3 * 3_600_000);
+  });
+
+  it("builds a packet from confirmed proof only", async () => {
+    await scan.recordScan(source, [raw("P-1")]);
+    const id = (await list())[0].opening.id;
+    await call("POST", "/proof/import", {
+      text: "Projects\nKarma tool\n- Built a Python test tool that runs on Kubernetes clusters\nSkills\nPython, Docker",
+    });
+    const packet = async () =>
+      (
+        await call<import("@shared/agent-types").Packet>(
+          "GET",
+          `/openings/${id}/packet`,
+        )
+      ).data;
+    expect((await packet()).leadProof).toHaveLength(0);
+    const { items } = (
+      await call<{ items: Array<{ id: string; status: string }> }>(
+        "GET",
+        "/proof",
+      )
+    ).data;
+    expect(items[0].status).toBe("unconfirmed");
+    await call("PATCH", `/proof/${items[0].id}`, { status: "confirmed" });
+    const ready = await packet();
+    expect(ready.leadProof).toHaveLength(1);
+    expect(ready.intro?.findings.every((finding) => finding.ok)).toBe(true);
+    expect(
+      ready.evidence.find((item) => item.need === "Kubernetes")?.proof?.id,
+    ).toBe(items[0].id);
+  });
+
+  it("imports LinkedIn connections without storing email addresses", async () => {
+    await scan.recordScan(source, [raw("C-1")]);
+    const csv =
+      'Notes:\n"text"\n\nFirst Name,Last Name,URL,Email Address,Company,Position,Connected On\nAsha,Rao,https://linkedin.com/in/a,asha@example.com,Juspay Technologies Pvt Ltd,SDE,01 Jan 2026\n';
+    expect(
+      (await call<{ added: number }>("POST", "/people/import", { text: csv }))
+        .data.added,
+    ).toBe(1);
+    expect((await list())[0].connections).toBe(1);
+    const { sql } = await import("@server/agent/store");
+    expect(
+      JSON.stringify(sql().prepare("SELECT * FROM agent_contacts").all()),
+    ).not.toContain("asha@");
+  });
+});
