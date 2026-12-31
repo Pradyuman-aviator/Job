@@ -250,3 +250,15 @@ export async function recordScan(
                 ? "Opened again after closing"
                 : describeChange(old, { ...raw, deadlineAt }, description),
             }
+          : {}),
+      });
+    }
+    for (const [key, row] of known) {
+      if (seen.has(key) || row.state === "closed") continue;
+      const missed = Number(row.missed) + 1;
+      if (missed >= 2) closed += 1;
+      patch("agent_openings", String(row.id), {
+        missed,
+        state: missed >= 2 ? "closed" : "unconfirmed",
+        closed_at: missed >= 2 ? now : null,
+      });
