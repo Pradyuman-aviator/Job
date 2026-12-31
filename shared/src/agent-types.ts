@@ -224,3 +224,15 @@ export type Packet = {
   intro: { text: string; findings: ClaimFinding[]; to: string | null } | null;
   interview: string[];
 };
+
+export type Contact = {
+  id: string;
+  name: string;
+  company: string;
+  role: string;
+  relation: string;
+  url: string | null;
+  source: string;
+  lastContactAt: string | null;
+  followUpOn: string | null;
+};
