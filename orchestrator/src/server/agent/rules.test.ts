@@ -344,8 +344,15 @@ describe("form questions (CloudSEK)", () => {
         saved("expected_stipend", "25000", "CloudSEK"),
       ],
     );
-    expect(rows.map((row) => row.intent)).toEqual(["current_ctc", "expected_ctc", "notice_period", "location_ok"]);
-    expect(rows.every((row) => row.status === "needs_you" && row.value === null)).toBe(true);
+    expect(rows.map((row) => row.intent)).toEqual([
+      "current_ctc",
+      "expected_ctc",
+      "notice_period",
+      "location_ok",
+    ]);
+    expect(
+      rows.every((row) => row.status === "needs_you" && row.value === null),
+    ).toBe(true);
   });
   it("keeps private and consent questions for you", () => {
     expect(readQuestion("Gender", "X", "").personal).toBe(true);
