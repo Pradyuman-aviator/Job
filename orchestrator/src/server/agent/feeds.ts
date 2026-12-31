@@ -196,3 +196,10 @@ type SmartJob = {
   company?: { name?: string };
   location?: { city?: string; country?: string; remote?: boolean };
 };
+const smartrecruiters: Feed = {
+  async list(token) {
+    const jobs: SmartJob[] = [];
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const page = await getJson<{ totalFound: number; content: SmartJob[] }>(
+        `https://api.smartrecruiters.com/v1/companies/${slug(token)}/postings?country=in&limit=100&offset=${offset}`,
+      );
