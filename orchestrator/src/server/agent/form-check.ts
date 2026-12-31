@@ -104,3 +104,21 @@ export function checkByRules(
       if (required) issues.push({ label, problem: "Required and still empty" });
       continue;
     }
+    const read = readQuestion(label, employer, location, matches);
+    const saved = answers.find(
+      (item) => item.intent === read.intent && item.context === read.context,
+    );
+    if (!saved) continue;
+    const exact = [
+      "email",
+      "phone",
+      "first_name",
+      "last_name",
+      "github",
+      "linkedin",
+    ];
+    if (exact.includes(saved.intent) && !same(value, saved.value))
+      issues.push({
+        label,
+        problem: `Shows “${value}”. Your saved answer is “${saved.value}”`,
+      });
