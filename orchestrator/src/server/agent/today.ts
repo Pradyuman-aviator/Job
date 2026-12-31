@@ -62,6 +62,7 @@ export function chooseQueue(
 export function pendingQuestions(
   list: EvaluatedOpening[],
   answers = listAnswers(),
+  hasProof = listProof().some((item) => item.status === "confirmed"),
 ): PendingQuestion[] {
   const found = new Map<string, PendingQuestion>();
   const add = (
