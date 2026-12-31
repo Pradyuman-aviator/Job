@@ -72,3 +72,22 @@ export function ProofPage() {
       ),
     "Confirmed",
   );
+  if (!query.data) return <Loading query={query} />;
+  const { items, listed } = query.data;
+  const groups = [...new Set(items.map((item) => item.group))];
+  const waiting = items.filter((item) => item.status === "unconfirmed").length;
+  return (
+    <>
+      <Head
+        title="Proof"
+        action={
+          items.some((item) => item.sourceUrl) ? (
+            <button
+              type="button"
+              disabled={links.isPending}
+              onClick={() => links.mutate()}
+            >
+              {links.isPending ? "Checking links" : "Check links"}
+            </button>
+          ) : undefined
+        }
