@@ -76,3 +76,27 @@ function AnswerForm({
       onSuccess: done,
     });
   };
+  return (
+    <form className="ja-form" onSubmit={submit}>
+      <div>
+        <h3>
+          <label htmlFor={id}>
+            {label}
+            {context ? ` (${context})` : ""}
+          </label>
+        </h3>
+        <p className="small soft">
+          {help}
+          {UNIT[unit] ? ` ${UNIT[unit]}.` : ""}
+        </p>
+      </div>
+      <div className="ja-row">
+        <div style={{ flex: "1 1 14rem" }}>
+          <Field unit={unit} value={value} id={id} />
+        </div>
+        <button type="submit" className="main" disabled={save.isPending}>
+          Save answer
+        </button>
+      </div>
+    </form>
+  );
