@@ -218,6 +218,49 @@ describe.sequential("Job Agent", () => {
     expect((await paid("pay=nonsense&min=x")).items).toHaveLength(3);
   });
 
+  it("never shows a hidden company, except a job being pursued", async () => {
+    await scan.recordScan(source, [
+      raw("H-1", { employer: "Meta" }),
+      raw("H-2", { employer: "Meta", title: "Data Engineer Intern" }),
+      raw("H-3", { employer: "Metabase" }),
+    ]);
+    const kept = (await list()).find(
+      (item) => item.opening.title === "Data Engineer Intern",
+    ) as EvaluatedOpening;
+    const gone = (await list()).find(
+      (item) =>
+        item.opening.employer === "Meta" && item.opening.id !== kept.opening.id,
+    ) as EvaluatedOpening;
+    await call("POST", `/openings/${kept.opening.id}/decision`, {
+      decision: "pursue",
+    });
+    // The company form does not matter. A longer name is another company.
+    await call("POST", "/hidden", { employer: "META, Inc.", hidden: true });
+    const names = async () =>
+      (await list()).map((item) => item.opening.employer).sort();
+    expect(await names()).toEqual(["Meta", "Metabase"]);
+    const today = (await call<TodayBrief>("GET", "/today")).data;
+    expect(today.queue.map((item) => item.opening.employer)).toEqual([
+      "Metabase",
+    ]);
+    // A saved link still opens and says why the job is not in the lists.
+    const detail = await call<{ hidden: boolean; evaluated: unknown }>(
+      "GET",
+      `/openings/${gone.opening.id}`,
+    );
+    expect(detail.data.hidden).toBe(true);
+    expect(detail.data.evaluated).not.toBeNull();
+    const back = await call<unknown[]>("POST", "/hidden", {
+      employer: "meta",
+      hidden: false,
+    });
+    expect(back.data).toEqual([]);
+    expect(await names()).toEqual(["Meta", "Meta", "Metabase"]);
+    expect(
+      (await call("POST", "/hidden", { employer: "--", hidden: true })).status,
+    ).toBe(400);
+  });
+
   it("shows which decisions a rule change moves, and undoes it", async () => {
     await scan.recordScan(source, [
       raw("X-1", {
