@@ -396,3 +396,33 @@ export function deleteAnswer(intent: string, context: string): void {
     intent,
     context,
   );
+}
+
+/** Expired answers count as unknown, so nothing old is used silently. */
+export function readFacts(answers = listAnswers()): Facts {
+  const value = (intent: string) =>
+    answers.find(
+      (item) => item.intent === intent && item.context === "" && !item.stale,
+    )?.value ?? null;
+  const number = (intent: string) =>
+    value(intent) === null ? null : Number(value(intent));
+  const cgpa = value("cgpa")?.split("/").map(Number);
+  return {
+    gradMonth: value("grad_month"),
+    degree: value("degree"),
+    branch: value("branch"),
+    cgpa: cgpa?.[0] ?? null,
+    cgpaScale: cgpa?.[1] ?? null,
+    backlogs: number("backlogs"),
+    availableFrom: value("available_from"),
+    fullTime: value("full_time"),
+    cities: (value("cities") ?? "")
+      .split(",")
+      .map((city) => city.trim())
+      .filter(Boolean),
+    relocate: value("relocate"),
+    stipendMin: number("stipend_min"),
+    ctcMin: number("ctc_min"),
+    noc: value("noc"),
+    bond: value("bond"),
+  };
