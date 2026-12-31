@@ -453,3 +453,10 @@ function location(
           {
             excerpt: limited.excerpt,
           },
+        );
+  if (place === "remote_unstated") {
+    const india = find(post.description, INDIA);
+    if (india && /hir|based|locat|remote|office|team/i.test(india.excerpt))
+      return check("location", label, "satisfied", "The text mentions India.", {
+        excerpt: india.excerpt,
+      });
