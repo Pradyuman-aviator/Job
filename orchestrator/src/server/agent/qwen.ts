@@ -8,7 +8,10 @@ import { join, resolve } from "node:path";
 import { logger } from "@infra/logger";
 import { sanitizeUnknown } from "@infra/sanitize";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import {
+  getDefaultEnvironment,
+  StdioClientTransport,
+} from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const MAX_CALLS = 6;
 const RESULT_LIMIT = 7_000;
@@ -44,7 +47,8 @@ export const chat: Chat = async (body) => {
         stream: false,
         think: false,
         keep_alive: "10m",
-        options: { temperature: 0, num_ctx: 12_288 },
+        // Qwen's own default penalty for repeated words spoils exact quotes.
+        options: { temperature: 0, presence_penalty: 0, num_ctx: 12_288 },
         ...body,
       }),
       signal: AbortSignal.timeout(180_000),
@@ -81,7 +85,13 @@ export async function openCrawler(
 ): Promise<Toolbox> {
   const client = new Client({ name: "job-agent", version: "1.0.0" });
   await client.connect(
-    new StdioClientTransport({ command, args, cwd, stderr: "ignore" }),
+    new StdioClientTransport({
+      command,
+      args,
+      cwd,
+      stderr: "ignore",
+      env: { ...getDefaultEnvironment(), WEBCRAWLER_TOOLS: "core" },
+    }),
   );
   const { tools } = await client.listTools();
   return {
@@ -90,11 +100,17 @@ export async function openCrawler(
       const result = await client.callTool(
         { name, arguments: input },
         undefined,
-        { timeout: 90_000 },
+        { timeout: 130_000 },
       );
       const parts = result.content as Array<{ type: string; text?: string }>;
+      const { status } = (result.structuredContent ?? {}) as {
+        status?: string;
+      };
       return {
-        ok: !result.isError,
+        // A page that could not be read must not pass for one with no jobs.
+        ok:
+          !result.isError &&
+          !["failed", "needs_user", "unknown"].includes(status ?? ""),
         text: parts.map((part) => part.text ?? "").join("\n"),
       };
     },
