@@ -708,16 +708,12 @@
   margin-bottom: 0.2rem;
 }
 
-/* Account and sign-in. Shared JobOps controls pick up the sheet colours here. */
-.ja.ja-entry {
-  --background: var(--sheet);
-  --card: transparent;
-  --foreground: var(--ink);
-  --card-foreground: var(--ink);
-  --muted-foreground: var(--soft);
-  --border: var(--line);
-  --destructive: var(--hot);
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+/* Account and sign-in */
+.ja-entry {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
 }
 .ja-entry-art {
   padding: 2.4rem clamp(1.2rem, 5vw, 5rem);
