@@ -12,7 +12,7 @@ import { readCoach, saveWeekPlan } from "@server/agent/coach";
 import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
 import { compareRules, evaluateAll, evaluateOne } from "@server/agent/evaluate";
 import { feedFor } from "@server/agent/feeds";
-import { openAndFill } from "@server/agent/fill";
+import { checkOpenForm, openAndFill } from "@server/agent/fill";
 import { readJobAddress } from "@server/agent/identity";
 import {
   addEmail,
@@ -29,6 +29,12 @@ import {
   markMessaged,
 } from "@server/agent/people";
 import {
+  getParts,
+  qwenWork,
+  runQwenWork,
+  saveParts,
+} from "@server/agent/pipeline";
+import {
   addProof,
   checkLinks,
   deleteProof,
@@ -37,6 +43,7 @@ import {
   listProof,
   updateProof,
 } from "@server/agent/proof";
+import { modelName } from "@server/agent/qwen";
 import {
   addSource,
   getOpening,
@@ -124,6 +131,29 @@ agentRouter.post(
   }),
 );
 
+agentRouter.get(
+  "/qwen",
+  asyncRoute(async (_req, res) =>
+    ok(res, { parts: getParts(), work: qwenWork(), model: modelName() }),
+  ),
+);
+agentRouter.put(
+  "/qwen",
+  asyncRoute(async (req, res) => {
+    const on = z.boolean();
+    saveParts(
+      parse(z.object({ search: on, read: on, match: on, check: on }), req),
+    );
+    ok(res, getParts());
+  }),
+);
+agentRouter.post(
+  "/qwen/run",
+  asyncRoute(async (_req, res) => {
+    void runQwenWork();
+    ok(res, qwenWork(), 202);
+  }),
+);
 agentRouter.get(
   "/ask",
   asyncRoute(async (_req, res) => ok(res, lastQuestion())),
@@ -257,17 +287,14 @@ agentRouter.post(
     const sent = getSubmission(found.id);
     if (sent && sent.state !== "preparing")
       throw badRequest(`This application is already marked ${sent.state}.`);
-    ok(
-      res,
-      await attempt(() =>
-        openAndFill(
-          found.applyUrl,
-          listAnswers(),
-          found.employer,
-          found.location,
-        ),
-      ),
-    );
+    ok(res, await attempt(() => openAndFill(found, listAnswers())));
+  }),
+);
+agentRouter.post(
+  "/openings/:id/check-form",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    ok(res, await attempt(() => checkOpenForm(found, listAnswers())));
   }),
 );
 agentRouter.get(
