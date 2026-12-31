@@ -111,3 +111,17 @@ const ask: Chat = async () => ({
     ],
   }),
 });
+
+describe("finding people to ask", () => {
+  it("keeps only people a public page ties to the employer", async () => {
+    const { people, notes } = await findReferrers(job, { read, toolbox, ask });
+    expect(people.map((item) => item.name).sort()).toEqual([
+      "Asha Rao",
+      "Meena Example",
+      "Ravi Example",
+    ]);
+    expect(notes).toEqual([]);
+    for (const found of people)
+      expect(found.sources[0].url).toMatch(/^https:\/\//);
+    expect(JSON.stringify(people)).not.toContain("meena@");
+  });
