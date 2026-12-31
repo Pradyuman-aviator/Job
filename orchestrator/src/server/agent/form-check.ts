@@ -11,3 +11,57 @@ export type FormField = {
   required: boolean;
   type: string;
 };
+
+/** Private answers, passwords and files are left out before Qwen sees any. */
+export async function readFields(page: Page): Promise<FormField[]> {
+  const fields = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >("input, textarea, select"),
+    ]
+      .filter(
+        (node) =>
+          node.offsetParent !== null &&
+          ![
+            "hidden",
+            "submit",
+            "button",
+            "search",
+            "password",
+            "file",
+            "checkbox",
+            "radio",
+          ].includes(node.type),
+      )
+      .slice(0, 80)
+      .map((node) => {
+        const by = (node.getAttribute("aria-labelledby") ?? "")
+          .split(/\s+/)
+          .map((id) => document.getElementById(id)?.innerText ?? "")
+          .join(" ");
+        const label =
+          node.labels?.[0]?.innerText ||
+          by.trim() ||
+          node.getAttribute("aria-label") ||
+          node.getAttribute("placeholder") ||
+          node.name;
+        // Custom menus keep the picked choice beside the text box.
+        const chosen =
+          node.getAttribute("role") === "combobox"
+            ? (node.closest("[class*=control]") as HTMLElement | null)
+                ?.innerText
+            : "";
+        const value =
+          node instanceof HTMLSelectElement
+            ? (node.selectedOptions[0]?.text ?? "")
+            : node.value || chosen || "";
+        return {
+          label: label ?? "",
+          value: value.trim(),
+          required:
+            node.required ||
+            node.getAttribute("aria-required") === "true" ||
+            /[*✱]\s*$/.test(label ?? ""),
+          type: node.type,
+        };
