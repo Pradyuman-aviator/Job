@@ -147,9 +147,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
     server.kill();
   });
 
-const waiting = setInterval(async () => {
-  if (!(await isUp())) return;
-  clearInterval(waiting);
-  console.log(`Running at ${url}. Keep this window open. Close it to stop.`);
-  openBrowser();
-}, 700);
+// One check at a time: overlapping ones each opened a browser tab.
+while (!(await isUp())) await new Promise((next) => setTimeout(next, 700));
+console.log(`Running at ${url}. Keep this window open. Close it to stop.`);
+openBrowser();
