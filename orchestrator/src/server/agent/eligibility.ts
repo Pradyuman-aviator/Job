@@ -378,3 +378,19 @@ function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
         "The title is a senior or lead role.",
         { excerpt: post.title },
       ),
+    );
+  const years = readYears(post.description);
+  if (years) {
+    const over = years.years > rules.maxYears;
+    out.push(
+      check(
+        "experience",
+        "Experience",
+        over ? (level === "early" ? "conflict" : "excluded") : "satisfied",
+        over && level === "early"
+          ? `Title is early-career, yet it asks for ${years.years}+ years.`
+          : `Asks for ${years.years}+ years. Your rule allows up to ${rules.maxYears}.`,
+        {
+          excerpt: years.excerpt,
+          resolveBy: over && level === "early" ? "employer" : "nobody",
+        },
