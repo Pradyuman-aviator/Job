@@ -148,3 +148,70 @@ export function ReferralPage() {
       <Referrers id={id} />
     </>
   );
+}
+
+/** People you do not know. You start the search and send every message. */
+export function Referrers({ id }: { id: string }) {
+  const path = `/referrals/${id}`;
+  const [watching, setWatching] = useState(false);
+  const query = useAgent<ReferrerSearch>(path, watching ? 2_000 : undefined);
+  const find = useAct(() => send<ReferrerSearch>("POST", path));
+  const data = query.data;
+  const running = data?.running ?? false;
+  useEffect(() => setWatching(running), [running]);
+  if (!data) return <Loading query={query} />;
+  return (
+    <section>
+      <h2>People who may refer you</h2>
+      <p className="soft">
+        Up to ten people you do not know, from a web search, the employer's
+        public GitHub, team page and blog. Nobody is contacted.
+      </p>
+      {data.people.length > 0 ? (
+        <ul className="ja-list">
+          {data.people.map((person) => (
+            <ReferrerRow key={person.name} id={id} person={person} />
+          ))}
+        </ul>
+      ) : data.at && !running ? (
+        <p>Nobody found on the pages that could be read.</p>
+      ) : null}
+      {data.notes.length > 0 && !running ? (
+        <ul className="small soft">
+          {data.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="ja-actions" style={{ marginTop: "0.8rem" }}>
+        <button
+          type="button"
+          disabled={running || find.isPending}
+          onClick={() => find.mutate()}
+        >
+          {running
+            ? "Looking for people"
+            : data.at
+              ? "Search again"
+              : "Find people to ask"}
+        </button>
+        {data.alumni ? (
+          <a
+            className="btn"
+            href={data.alumni}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Find your college's alumni on LinkedIn
+          </a>
+        ) : null}
+      </div>
+      {running ? <output className="small soft">{data.now}</output> : null}
+      {!running && data.at ? (
+        <p className="small soft">
+          Last searched {ago(data.at).toLowerCase()}.
+        </p>
+      ) : null}
+      <College key={data.college} saved={data.college} />
+    </section>
+  );
