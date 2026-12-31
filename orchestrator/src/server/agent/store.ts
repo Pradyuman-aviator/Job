@@ -42,3 +42,10 @@ CREATE TABLE IF NOT EXISTS agent_answers (
   approved_at TEXT NOT NULL, expires_at TEXT,
   PRIMARY KEY (tenant_id, intent, context)
 );
+CREATE TABLE IF NOT EXISTS agent_proof (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, grp TEXT NOT NULL,
+  text TEXT NOT NULL, source_url TEXT, link_status TEXT NOT NULL,
+  link_checked_at TEXT, status TEXT NOT NULL, skills TEXT NOT NULL,
+  domains TEXT NOT NULL, origin TEXT NOT NULL, position INTEGER NOT NULL,
+  UNIQUE (tenant_id, grp, text)
+);
