@@ -313,3 +313,63 @@ agentRouter.post(
   "/proof/check-links",
   asyncRoute(async (_req, res) => ok(res, await checkLinks())),
 );
+agentRouter.post(
+  "/proof/claims",
+  asyncRoute(async (req, res) => {
+    const input = parse(z.object({ text: text(10_000) }), req);
+    ok(res, checkClaims(input.text, listProof(), listedSkills()));
+  }),
+);
+const link = z.string().trim().url("Use a full link").max(2000).nullable();
+agentRouter.post(
+  "/proof",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({ group: text(200), text: text(1000), url: link.default(null) }),
+      req,
+    );
+    ok(res, { id: addProof(input.group, input.text, input.url) }, 201);
+  }),
+);
+agentRouter.patch(
+  "/proof/:id",
+  asyncRoute(async (req, res) => {
+    updateProof(
+      param(req),
+      parse(
+        z.object({
+          status: z.enum(["unconfirmed", "confirmed", "blocked"]).optional(),
+          text: text(1000).optional(),
+          sourceUrl: link.optional(),
+        }),
+        req,
+      ),
+    );
+    ok(res, null);
+  }),
+);
+agentRouter.delete(
+  "/proof/:id",
+  asyncRoute(async (req, res) => {
+    deleteProof(param(req));
+    ok(res, null);
+  }),
+);
+
+agentRouter.get(
+  "/people",
+  asyncRoute(async (_req, res) => ok(res, listContacts())),
+);
+agentRouter.post(
+  "/people",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        name: text(200),
+        company: text(200),
+        role: z.string().trim().max(200).optional(),
+        relation: z.string().trim().max(200).optional(),
+        url: link.optional(),
+      }),
+      req,
+    );
