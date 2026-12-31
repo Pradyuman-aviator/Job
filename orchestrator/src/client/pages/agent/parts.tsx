@@ -285,14 +285,18 @@ export function Empty({
   );
 }
 
-export function Facts({ item }: { item: EvaluatedOpening }) {
-  const { opening, checks } = item;
-  const pay = checks.find(
+export function payLine(item: EvaluatedOpening): string | null {
+  const pay = item.checks.find(
     (check) => check.key === "stipend" || check.key === "ctc",
   );
+  return pay ? pay.detail.split(/\.\s|\.$/)[0] : null;
+}
+
+export function Facts({ item }: { item: EvaluatedOpening }) {
+  const { opening } = item;
   const facts: Array<[string, string, ReactNode]> = [
     ["pin", "Place", opening.location || "Not stated"],
-    ["coin", "Pay", pay ? pay.detail.split(/\.\s|\.$/)[0] : "Not stated"],
+    ["coin", "Pay", payLine(item) ?? "Not stated"],
     ["star", "Role fit", BAND[item.fit.band]],
     ["calendar", "Posted", day(opening.postedAt)],
     opening.deadlineAt
