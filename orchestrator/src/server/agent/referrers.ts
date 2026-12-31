@@ -994,7 +994,7 @@ export function noteReferrerMessaged(id: string, name: string): void {
   const person = readKv<Saved | null>(keyOf(id), null)?.people.find(
     (item) => item.name === name,
   );
-  if (!opening || !person) throw new Error("This person is not in the list");
+  if (!person) throw new Error("This person is not in the list");
   addContact({
     name,
     company: opening.employer,
