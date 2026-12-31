@@ -118,3 +118,10 @@ describe.sequential("Job Agent", () => {
         health: "failed",
         openings: 5,
       });
+      reply(() => Response.json([]));
+      await scan.scanSource(again());
+      await scan.scanSource(again());
+      expect(scan.listSources()[0]).toMatchObject({
+        health: "suspicious",
+        openings: 5,
+      });
