@@ -33,3 +33,14 @@ const at = (pathname: string) => ({
   state: null,
   key: "test",
 });
+const show = (screenPath: string, browserPath: string) =>
+  render(
+    <AppModeContext.Provider
+      value={{ appMode: "self_hosted", isPending: false } as never}
+    >
+      <MemoryRouter initialEntries={[browserPath]}>
+        <Address />
+        <AgentRoutes location={at(screenPath)} />
+      </MemoryRouter>
+    </AppModeContext.Provider>,
+  );
