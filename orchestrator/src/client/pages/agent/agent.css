@@ -576,8 +576,9 @@
   align-items: center;
 }
 .ja blockquote {
-  border-left: 2px solid var(--line);
-  padding-left: 0.75rem;
+  margin-block: 0.35rem;
+  border-left: 3px solid var(--line);
+  padding-left: 0.8rem;
   color: var(--soft);
   overflow-wrap: anywhere;
 }
