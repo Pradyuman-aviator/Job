@@ -51,3 +51,13 @@ export function setSubmission(
       note: input.note ?? "",
       snapshot: input.snapshot ?? "",
     });
+  } else {
+    const from = old.state as SubmissionState;
+    const restart =
+      from === "uncertain" && state === "preparing" && input.checkedNotReceived;
+    if (from !== state && !NEXT[from].includes(state) && !restart)
+      throw new Error(
+        from === "uncertain"
+          ? "Check with the employer's site or your email first. Confirm it was not received before trying again."
+          : `This application is already ${from}.`,
+      );
