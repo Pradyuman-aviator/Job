@@ -278,6 +278,7 @@ export function OpeningsPage() {
     total: number;
     items: EvaluatedOpening[];
     unstated: number;
+    hidden: number;
   }>(
     `/openings?${new URLSearchParams({
       view,
@@ -402,6 +403,12 @@ export function OpeningsPage() {
             </ul>
           </>
         )}
+        {query.data?.hidden ? (
+          <p className="small soft">
+            Jobs from {plural(query.data.hidden, "company", "companies")} you
+            hid are left out. <Link to="/sources#hidden">See them</Link>
+          </p>
+        ) : null}
       </div>
     </>
   );
