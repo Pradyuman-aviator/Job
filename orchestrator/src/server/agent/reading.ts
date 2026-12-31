@@ -54,7 +54,8 @@ export type RawReading = {
   degree_quote: string;
   degree_rule: string;
   years_quote: string;
-  years_minimum: number | null;
+  /** -1 when the posting asks for no number of years. */
+  years_minimum: number;
   place_quote: string;
   india_allowed: string;
 };
