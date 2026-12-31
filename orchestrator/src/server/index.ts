@@ -148,6 +148,7 @@ async function startServer() {
       });
     }
 
+    if (process.env.JOB_AGENT_SCAN !== "off") startAgentScheduler();
     void initializeHistoricalServerEventReplaySafely();
     void initializeActivationAnalyticsSafely();
   });
