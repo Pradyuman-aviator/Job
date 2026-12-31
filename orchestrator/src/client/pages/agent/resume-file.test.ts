@@ -25,3 +25,10 @@ describe("resume files", () => {
         ],
         [{ url: "https://example.com/pr", rect: [60, 670, 160, 684] }],
       ),
+    ).toEqual([
+      "Portal, Jun 2026",
+      "• Fixed the filter in Kubernetes and more <https://example.com/pr>",
+      "• Second point",
+      "Projects",
+    ]);
+  });
