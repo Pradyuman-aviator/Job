@@ -9,6 +9,7 @@ import type {
   QwenParts,
   RoleFit,
   RuleChange,
+  StatedPay,
 } from "@shared/agent-types";
 import { readFacts } from "./answers";
 import {
@@ -19,6 +20,7 @@ import {
 } from "./eligibility";
 import { scoreFit, titleKey } from "./fit";
 import { ghostSign } from "./ghost";
+import { statedPay } from "./pay";
 import { listedSkills, listProof } from "./proof";
 import { applyReading, type Reading } from "./reading";
 import { toOpening } from "./scan";
@@ -29,6 +31,7 @@ const DAY = 86_400_000;
 const LIMIT = 20_000;
 const checked = new Map<string, EligibilityCheck[]>();
 const fitted = new Map<string, RoleFit>();
+const paid = new Map<string, StatedPay>();
 
 function remember<T>(cache: Map<string, T>, key: string, work: () => T): T {
   const known = cache.get(key);
@@ -206,6 +209,7 @@ export function evaluate(
     fit,
     priority: Math.round(priority),
     why,
+    pay: remember(paid, posting, () => statedPay(opening.description)),
     ghost,
     // Most postings name no batch or branch. That stays on the full page.
     blockers: open
