@@ -236,3 +236,10 @@ export type Contact = {
   lastContactAt: string | null;
   followUpOn: string | null;
 };
+
+export type SubmissionState =
+  | "preparing"
+  | "submitted"
+  | "confirmed"
+  | "uncertain";
+
