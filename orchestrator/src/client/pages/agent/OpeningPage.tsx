@@ -182,3 +182,12 @@ export function OpeningPage() {
       </div>
     </>
   );
+}
+
+const SAID: Record<Submission["state"], string> = {
+  preparing: "You are preparing this application.",
+  submitted: "Sent. Waiting for the employer to confirm it.",
+  confirmed: "The employer confirmed they received it.",
+  uncertain:
+    "You are not sure it went through. Check your email and the employer's site before trying again.",
+};
