@@ -94,3 +94,23 @@ export async function discoverEmployers(
           board.kind,
           board.token,
         );
+        if (!known && !(tried[key] > again)) boards.set(key, board);
+      }
+  let added = 0;
+  const batch = [...boards].slice(0, limit);
+  await eachLimited(batch, 6, async ([key, board]) => {
+    try {
+      const raws = await feedFor(board.kind).list(board.token);
+      if (raws.some(isPromising)) {
+        const label =
+          raws.find((raw) => raw.employer)?.employer ?? prettify(board.token);
+        const id = addSource(board.kind, board.token, label, board.via);
+        const source = getSource(id);
+        const feed = feedFor(board.kind);
+        const detail = feed.detail;
+        if (source)
+          await recordScan(
+            source,
+            raws,
+            detail && ((raw) => detail(board.token, raw.jobId)),
+          );
