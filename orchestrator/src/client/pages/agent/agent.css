@@ -76,7 +76,12 @@
 }
 .ja .hot {
   color: var(--hot);
-  font-weight: 600;
+  font-weight: 700;
+}
+.ja-icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
 }
 
 /* Navigation */
