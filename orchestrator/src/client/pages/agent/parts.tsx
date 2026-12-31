@@ -197,3 +197,10 @@ export function Empty({
       </div>
     </div>
   );
+}
+
+export function TitleBlock({ item }: { item: EvaluatedOpening }) {
+  const { opening, checks } = item;
+  const pay = checks.find(
+    (check) => check.key === "stipend" || check.key === "ctc",
+  );
