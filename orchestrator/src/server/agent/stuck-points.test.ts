@@ -285,6 +285,45 @@ describe("the filled form", () => {
     });
   });
 
+  it.each([
+    ["grad_month", "June 2028", "2028-06", true],
+    ["grad_month", "06/2028", "2028-06", true],
+    ["grad_month", "2028", "2028-06", true],
+    ["grad_month", "May 2028", "2028-06", false],
+    ["available_from", "1st June 2027", "2027-06-01", true],
+    ["available_from", "05/06/2027", "2027-06-05", true],
+    ["available_from", "20 May 2028", "2027-05-20", false],
+    ["expected_ctc", "9 LPA", "900000", true],
+    ["expected_ctc", "9,00,000", "900000", true],
+    ["expected_ctc", "90000", "900000", false],
+    ["expected_stipend", "30k", "30000", true],
+    ["expected_stipend", "20 to 30k", "30000", null],
+    ["backlogs", "None", "0", true],
+    ["cgpa", "8.1", "8.1/10", true],
+    ["cgpa", "81", "8.1/10", false],
+    ["degree", "Bachelor of Technology", "B.Tech", true],
+    ["degree", "B.E./B.Tech", "B.Tech", true],
+    ["degree", "M.Tech", "B.Tech", false],
+    ["degree", "MBA", "B.Tech", null],
+    ["branch", "ECE", "Electronics and Communication Engineering", true],
+    ["branch", "Computer Science and Engineering", "CSE", true],
+    ["branch", "Civil", "Civil Engineering", true],
+    ["branch", "Computer Science", "Civil Engineering", false],
+    ["branch", "Other", "Civil Engineering", null],
+    ["work_auth", "Yes, I am a citizen", "yes", true],
+    ["work_auth", "Citizen", "yes", null],
+    ["phone", "+91 98765 01234", "9876501234", true],
+    ["linkedin", "linkedin.com/in/x", "https://www.linkedin.com/in/x/", true],
+  ])("compares %s “%s” with “%s”", (intent, typed, value, expected) =>
+    expect(agrees(intent, typed, value)).toBe(expected));
+
+  it("does not take the start of a degree for your availability", () => {
+    expect(readQuestion("Start date year", "Acme", "Pune").intent).toBeNull();
+    expect(readQuestion("Start date", "Acme", "Pune").intent).toBe(
+      "available_from",
+    );
+  });
+
   it("still reports the rule checks when Qwen is off", async () => {
     const ask: Chat = async () => {
       throw new Error("not running");
