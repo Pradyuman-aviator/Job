@@ -68,3 +68,64 @@ async function fromYc(): Promise<Board[]> {
         via: "Y Combinator, India",
       })),
     );
+}
+
+const isPromising = (raw: RawOpening) =>
+  isRelevant(raw) &&
+  readFamily(raw.title).family !== "off" &&
+  readLevel(raw.title) !== "senior" &&
+  (readPlace(raw.location) === "india" || readLevel(raw.title) === "early") &&
+  (readYears(raw.description ?? "")?.years ?? 0) <= 2;
+
+export async function discoverEmployers(
+  limit = 90,
+): Promise<{ checked: number; added: number }> {
+  const lists = await Promise.allSettled([fromHackerNews(), fromYc()]);
+  const tried = readKv<Record<string, string>>("discovery_tried", {});
+  const again = new Date(Date.now() - 21 * 86_400_000).toISOString();
+  const boards = new Map<string, Board>();
+  for (const list of lists)
+    if (list.status === "fulfilled")
+      for (const board of list.value) {
+        const key = `${board.kind}:${board.token}`;
+        const known = get(
+          "SELECT id FROM agent_sources WHERE tenant_id=? AND kind=? AND token=?",
+          tenant(),
+          board.kind,
+          board.token,
+        );
+        if (!known && !(tried[key] > again)) boards.set(key, board);
+      }
+  let added = 0;
+  const batch = [...boards].slice(0, limit);
+  await eachLimited(batch, 6, async ([key, board]) => {
+    try {
+      const raws = await feedFor(board.kind).list(board.token);
+      if (raws.some(isPromising)) {
+        const label =
+          raws.find((raw) => raw.employer)?.employer ?? prettify(board.token);
+        const id = addSource(board.kind, board.token, label, board.via);
+        const source = getSource(id);
+        const feed = feedFor(board.kind);
+        const detail = feed.detail;
+        if (source)
+          await recordScan(
+            source,
+            raws,
+            detail && ((raw) => detail(board.token, raw.jobId)),
+          );
+        run(
+          "UPDATE agent_sources SET health='ok', last_attempt_at=?, last_success_at=?, last_count=? WHERE id=?",
+          nowIso(),
+          nowIso(),
+          raws.length,
+          id,
+        );
+        added += 1;
+      }
+      tried[key] = nowIso();
+    } catch (error) {
+      // Only a clear "no such board" is remembered. Outages are retried.
+      if (error instanceof Error && error.message.includes("404"))
+        tried[key] = nowIso();
+    }
