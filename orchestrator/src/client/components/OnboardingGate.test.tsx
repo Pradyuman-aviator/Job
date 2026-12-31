@@ -45,22 +45,10 @@ describe("OnboardingGate", () => {
     expect(await screen.findByText("onboarding")).toBeInTheDocument();
   });
 
-  it("does not redirect when the user is already on onboarding", () => {
-    vi.mocked(useOnboardingStatus).mockReturnValue({
-      checking: false,
-      complete: false,
-    } as any);
-
-    render(
-      <MemoryRouter initialEntries={["/onboarding"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
+  it("stays on account setup until there is an account", async () => {
+    account(true);
+    visit("/onboarding");
+    await waitFor(() => expect(getAuthBootstrapStatus).toHaveBeenCalled());
     expect(screen.getByText("onboarding")).toBeInTheDocument();
   });
 
