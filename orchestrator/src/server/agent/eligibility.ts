@@ -678,3 +678,13 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
       text,
       /\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b[^.\n]{0,40}\bintern\w*|intern\w*[^.\n]{0,60}\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b/i,
     );
+  if (intern) {
+    if (!dates)
+      out.push(
+        check(
+          "dates",
+          "Internship dates",
+          "missing",
+          "No dates or length stated.",
+          { resolveBy: "employer" },
+        ),
