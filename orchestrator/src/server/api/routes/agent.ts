@@ -122,3 +122,63 @@ agentRouter.post(
     ok(res, scanStatus(), 202);
   }),
 );
+
+agentRouter.get(
+  "/openings",
+  asyncRoute(async (req, res) => {
+    const view = String(req.query.view ?? "possible");
+    const search = String(req.query.q ?? "")
+      .toLowerCase()
+      .trim();
+    const list = evaluateAll(
+      undefined,
+      view === "closed" ? "state='closed'" : undefined,
+    )
+      .filter((item) => {
+        if (view === "off") return item.fit.family === "off";
+        if (item.fit.family === "off") return false;
+        if (view === "excluded") return item.verdict === "excluded";
+        if (view === "pursuing") return item.opening.decision === "pursue";
+        if (view === "skipped") return item.opening.decision === "skip";
+        if (view === "closed") return true;
+        return item.verdict !== "excluded" && item.opening.decision !== "skip";
+      })
+      .filter(
+        ({ opening: item }) =>
+          !search ||
+          `${item.title} ${item.employer} ${item.location}`
+            .toLowerCase()
+            .includes(search),
+      )
+      .sort((a, b) => b.priority - a.priority);
+    ok(res, { total: list.length, items: list.slice(0, 150) });
+  }),
+);
+agentRouter.post(
+  "/openings",
+  asyncRoute(async (req, res) => {
+    const input = parse(
+      z.object({
+        url: z.string().trim().url("Paste the full job link").max(3000),
+        title: z.string().trim().max(300).optional(),
+        employer: z.string().trim().max(200).optional(),
+        location: z.string().trim().max(300).optional(),
+        description: z.string().trim().max(60_000).optional(),
+      }),
+      req,
+    );
+    ok(res, await attempt(() => addLink(input)));
+  }),
+);
+agentRouter.get(
+  "/openings/:id",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    ok(res, {
+      evaluated: evaluateOne(found.id),
+      description: found.description,
+      contacts: listContacts(found.employer),
+      submission: getSubmission(found.id),
+    });
+  }),
+);
