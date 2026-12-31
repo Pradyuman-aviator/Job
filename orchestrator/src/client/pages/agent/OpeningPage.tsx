@@ -87,6 +87,7 @@ export function OpeningPage() {
               >
                 Open the posting
               </a>
+              {hidden ? null : <HideCompany employer={opening.employer} />}
             </div>
           </div>
           <section>
