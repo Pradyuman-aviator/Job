@@ -61,3 +61,63 @@ describe("postings the rules could not settle", () => {
         place_quote: "This remote role is for people in Canada",
         india_allowed: "no",
       },
+      POSTING,
+    );
+    expect(good.degree?.anyBranch).toBe(true);
+    expect(good.place?.india).toBe(false);
+    const invented = checkReading(
+      {
+        ...nothing,
+        batch_quote: "Open to the 2028 batch",
+        batch_from: 2028,
+        batch_to: 2028,
+        years_quote: "Zero experience is fine",
+        years_minimum: 3,
+        place_quote: "This remote role is for people in Canada",
+        india_allowed: "yes",
+      },
+      POSTING,
+    );
+    expect(invented).toEqual({
+      batch: null,
+      degree: null,
+      years: null,
+      place: null,
+    });
+  });
+
+  it("settles an open check and never hides a job", () => {
+    const checks = checkEligibility(post, facts, DEFAULT_RULES);
+    expect(isUnclear(checks)).toBe(true);
+    const after = applyReading(
+      checks,
+      {
+        batch: { quote: "finishing college in 2027", from: 2027, to: 2027 },
+        degree: { quote: "every engineering background", anyBranch: true },
+        years: null,
+        place: { quote: "people in Canada", india: false },
+      },
+      facts,
+      1,
+    );
+    const by = (key: string) => after.find((item) => item.key === key);
+    expect(by("degree")?.state).toBe("satisfied");
+    expect(by("location")?.state).toBe("conflict");
+    expect(by("gradBatch")?.state).toBe("conflict");
+    expect(verdictOf(after)).toBe("check");
+  });
+
+  it("does not overrule an answer the rules found", () => {
+    const strict = checkEligibility(
+      { ...post, description: "Only 2026 graduates may apply." },
+      facts,
+      DEFAULT_RULES,
+    );
+    const after = applyReading(
+      strict,
+      {
+        batch: { quote: "x", from: 2028, to: 2028 },
+        degree: null,
+        years: null,
+        place: null,
+      },
