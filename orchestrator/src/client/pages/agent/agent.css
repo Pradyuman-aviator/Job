@@ -776,8 +776,8 @@
   }
 }
 @media (max-width: 48rem) {
-  .ja,
-  .ja.ja-entry {
+  .ja-frame,
+  .ja-entry {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
