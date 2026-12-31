@@ -654,3 +654,66 @@ export async function findReferrers(
   } catch (error) {
     notes.push(`GitHub was not read to the end. ${reason(error)}`);
   }
+  people.push(...github.people);
+  let { site } = github;
+  if (!tools.toolbox)
+    notes.push(
+      "Team pages and blogs were not read, because WebCrawler is off.",
+    );
+  else {
+    try {
+      site ||= (await tools.siteOf?.(job.employer).catch(() => "")) ?? "";
+      if (!site)
+        notes.push(`The website of ${job.employer} is not known here.`);
+      else {
+        const found = await peopleOnSite(
+          job,
+          site,
+          tools.toolbox,
+          tools.ask,
+          onStep,
+        );
+        people.push(...found.people);
+        if (found.note) notes.push(found.note);
+      }
+    } catch (error) {
+      notes.push(`The website was not read to the end. ${reason(error)}`);
+    }
+  }
+  return { people: pickBest(people), notes };
+}
+
+const siteOf = async (employer: string) =>
+  hostOf(
+    (await listYcIndia()).find(
+      (item) => normalizeName(item.name) === normalizeName(employer),
+    )?.website ?? null,
+  );
+
+export function startReferrers(id: string): ReferrerSearch {
+  const opening = getOpening(id);
+  if (!opening) throw new Error("This job is not on this laptop");
+  if (opening.decision !== "pursue")
+    throw new Error(
+      "Choose Pursue first. People are looked up only for those.",
+    );
+  if (running)
+    throw new Error("Another search for people is running. Wait for it.");
+  const mine = { id, now: "Starting" };
+  running = mine;
+  void (async () => {
+    let toolbox: Toolbox | null = null;
+    let result: { people: Found[]; notes: string[] };
+    try {
+      if (getParts().search) toolbox = await openToolbox();
+      const github =
+        listAnswers().find((item) => item.intent === "github")?.value ?? "";
+      result = await findReferrers(
+        opening,
+        {
+          read: readGitHub,
+          toolbox,
+          ask: chat,
+          siteOf,
+          notMe: github.match(/github\.com\/([\w-]+)/i)?.[1],
+        },
