@@ -163,3 +163,21 @@ async function searchEmployers(
             employer: name,
             location: job.location,
           },
+          "Found by Qwen",
+          toolbox,
+        ).catch(() => null);
+        if (result?.status === "added") added += 1;
+      }
+      // A page that could not be read is not the same as "no jobs".
+      if (steps.some((step) => step.ok)) {
+        entry.result = answer.jobs.length > 0 ? "found" : "none";
+        entry.detail =
+          answer.jobs.length > 0
+            ? `${answer.jobs.length} listed, ${added} new`
+            : "Its pages were read and no matching job was seen";
+        looked[site] = entry.at;
+        writeKv("qwen_looked", looked);
+      } else entry.detail = "Its pages could not be read";
+    } catch (error) {
+      entry.detail = error instanceof Error ? error.message : "Did not finish";
+    }
