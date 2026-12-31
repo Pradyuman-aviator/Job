@@ -39,7 +39,7 @@ const nothing: RawReading = {
   degree_quote: "",
   degree_rule: "not_stated",
   years_quote: "",
-  years_minimum: null,
+  years_minimum: -1,
   place_quote: "",
   india_allowed: "not_stated",
 };
