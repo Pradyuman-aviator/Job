@@ -250,3 +250,15 @@ describe.sequential("Job Agent", () => {
       await call("POST", `/openings/${item.opening.id}/decision`, {
         decision: "pursue",
       });
+    const mail = {
+      subject: "Juspay online assessment",
+      body: "Your assessment for Backend Engineer Intern expires in 3 hours.",
+      receivedAt: new Date().toISOString(),
+    };
+    await call("POST", "/inbox", mail);
+    const today = (await call<TodayBrief>("GET", "/today")).data;
+    expect(today.plan[0].title).toBe("Handle 1 dated email");
+    expect(today.urgent[0]).toMatchObject({
+      kind: "assessment",
+      openingId: null,
+    });
