@@ -1,0 +1,76 @@
+/** Combines eligibility, fit and timing. The three stay separate on screen. */
+import { createHash } from "node:crypto";
+import type {
+  AgentRules,
+  EligibilityCheck,
+  EvaluatedOpening,
+  Opening,
+  ProofItem,
+  RoleFit,
+  RuleChange,
+} from "@shared/agent-types";
+import { readFacts } from "./answers";
+import {
+  checkEligibility,
+  type Facts,
+  readLevel,
+  verdictOf,
+} from "./eligibility";
+import { scoreFit, titleKey } from "./fit";
+import { listedSkills, listProof } from "./proof";
+import { toOpening } from "./scan";
+import { all, get, getRules, tenant } from "./store";
+import { normalizeName } from "./text";
+
+const DAY = 86_400_000;
+const cache = new Map<string, { checks: EligibilityCheck[]; fit: RoleFit }>();
+
+export type Context = {
+  facts: Facts;
+  rules: AgentRules;
+  proof: ProofItem[];
+  listed: string[];
+  stamp: string;
+  now: number;
+  people: Map<string, number>;
+};
+
+export function readContext(rules = getRules()): Context {
+  const facts = readFacts();
+  const proof = listProof();
+  const listed = listedSkills();
+  const people = new Map<string, number>();
+  for (const row of all(
+    "SELECT company_key k, COUNT(*) n FROM agent_contacts WHERE tenant_id=? GROUP BY company_key",
+    tenant(),
+  ))
+    if (row.k) people.set(String(row.k), Number(row.n));
+  const stamp = createHash("sha1")
+    .update(
+      JSON.stringify([
+        facts,
+        rules,
+        listed,
+        proof.map((item) => [item.id, item.status, item.skills, item.domains]),
+      ]),
+    )
+    .digest("hex");
+  return { facts, rules, proof, listed, stamp, now: Date.now(), people };
+}
+
+export function evaluate(
+  opening: Opening,
+  material: string,
+  context: Context,
+): Omit<EvaluatedOpening, "siblings"> {
+  const key = `${opening.id}|${material}|${context.stamp}`;
+  let known = cache.get(key);
+  if (!known) {
+    known = {
+      checks: checkEligibility(opening, context.facts, context.rules),
+      fit: scoreFit(
+        opening.title,
+        opening.description,
+        context.proof,
+        context.listed,
+      ),
