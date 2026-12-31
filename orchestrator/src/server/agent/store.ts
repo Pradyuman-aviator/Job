@@ -138,3 +138,12 @@ export function readKv<T>(key: string, fallback: T): T {
     tenant(),
     key,
   );
+  return row ? (JSON.parse(String(row.value)) as T) : fallback;
+}
+export function writeKv(key: string, value: unknown): void {
+  run(
+    "INSERT INTO agent_kv VALUES (?,?,?) ON CONFLICT (tenant_id,key) DO UPDATE SET value=excluded.value",
+    tenant(),
+    key,
+    JSON.stringify(value),
+  );
