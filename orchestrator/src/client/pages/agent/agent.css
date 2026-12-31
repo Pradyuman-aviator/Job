@@ -518,3 +518,13 @@
   .ja .btn {
     min-height: 2.75rem;
   }
+  .ja-foot .push {
+    margin-left: 0;
+  }
+  .ja-empty {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ja-empty img {
+    max-width: 14rem;
+  }
+}
