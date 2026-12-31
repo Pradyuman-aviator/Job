@@ -14,3 +14,21 @@ import {
 } from "./reading";
 import { DEFAULT_RULES } from "./store";
 
+vi.mock("@server/db/index", () => ({ db: {} }));
+
+const facts: Facts = {
+  gradMonth: "2028-05",
+  degree: "B.Tech",
+  branch: "Civil Engineering",
+  cgpa: 8.1,
+  cgpaScale: 10,
+  backlogs: 0,
+  availableFrom: null,
+  fullTime: null,
+  cities: ["Bengaluru"],
+  relocate: "yes",
+  stipendMin: null,
+  ctcMin: null,
+  noc: null,
+  bond: null,
+};
