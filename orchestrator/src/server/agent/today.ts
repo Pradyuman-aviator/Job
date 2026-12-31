@@ -1,0 +1,126 @@
+/** The one screen that matters: a short list that stays the same all day. */
+import type {
+  EvaluatedOpening,
+  PendingQuestion,
+  PlanStep,
+  TodayBrief,
+} from "@shared/agent-types";
+import { INTENT, listAnswers, readQuestion, SETUP_INTENTS } from "./answers";
+import { type Context, evaluateAll, readContext } from "./evaluate";
+import { listInbox } from "./inbox";
+import { listProof } from "./proof";
+import { listSources, scanStatus } from "./scan";
+import { inTransaction, nowIso, patch } from "./store";
+import { listSubmissions } from "./submissions";
+
+/** Calendar day in India, so the list does not change at 5:30 in the morning. */
+export const dayInIndia = (at = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(at);
+
+const PER_EMPLOYER = 2;
+const ADJACENT_A_DAY = 2;
+
+export function chooseQueue(
+  pool: EvaluatedOpening[],
+  shownToday: EvaluatedOpening[],
+  limit: number,
+  hasProof: boolean,
+): EvaluatedOpening[] {
+  const employers = new Map<string, number>();
+  const titles = new Set<string>();
+  let adjacent = 0;
+  const count = (item: EvaluatedOpening) => {
+    employers.set(
+      item.opening.employer,
+      (employers.get(item.opening.employer) ?? 0) + 1,
+    );
+    titles.add(`${item.opening.employer}|${item.opening.title}`);
+    if (item.fit.family === "adjacent") adjacent += 1;
+  };
+  shownToday.forEach(count);
+  const picked: EvaluatedOpening[] = [];
+  for (const item of [...pool].sort((a, b) => b.priority - a.priority)) {
+    if (shownToday.length + picked.length >= limit) break;
+    if (item.verdict === "excluded" || item.fit.family === "off") continue;
+    // A short list beats a full one. Weak matches are never used as filler.
+    if (hasProof && (item.fit.band === "weak" || item.fit.band === "unread"))
+      continue;
+    if (
+      item.fit.family === "adjacent" &&
+      (adjacent >= ADJACENT_A_DAY || item.fit.band === "stretch")
+    )
+      continue;
+    if ((employers.get(item.opening.employer) ?? 0) >= PER_EMPLOYER) continue;
+    // The same title in another city sits on the first card as a link.
+    if (titles.has(`${item.opening.employer}|${item.opening.title}`)) continue;
+    picked.push(item);
+    count(item);
+  }
+  return picked;
+}
+
+export function pendingQuestions(
+  list: EvaluatedOpening[],
+  answers = listAnswers(),
+): PendingQuestion[] {
+  const found = new Map<string, PendingQuestion>();
+  const add = (
+    intent: string,
+    context: string,
+    wording: string | null,
+    item: EvaluatedOpening | null,
+  ) => {
+    const definition = INTENT.get(intent);
+    if (!definition) return;
+    const saved = answers.find(
+      (entry) => entry.intent === intent && entry.context === context,
+    );
+    if (saved && !saved.stale) return;
+    const key = `${intent}|${context}`;
+    const entry = found.get(key) ?? {
+      intent,
+      context,
+      label: definition.label,
+      help: definition.help,
+      unit: definition.unit,
+      wordings: [],
+      affects: [],
+      staleValue: saved?.value ?? null,
+    };
+    if (wording && !entry.wordings.includes(wording))
+      entry.wordings.push(wording);
+    if (item && !entry.affects.some((other) => other.id === item.opening.id))
+      entry.affects.push({
+        id: item.opening.id,
+        title: item.opening.title,
+        employer: item.opening.employer,
+      });
+    found.set(key, entry);
+  };
+  for (const intent of SETUP_INTENTS) add(intent, "", null, null);
+  for (const saved of answers)
+    if (saved.stale) add(saved.intent, saved.context, null, null);
+  for (const item of list) {
+    if (item.verdict === "excluded" || item.fit.family === "off") continue;
+    if (item.fit.band === "weak" && item.opening.decision !== "pursue")
+      continue;
+    for (const check of item.checks)
+      if (check.needsAnswer) add(check.needsAnswer, "", check.excerpt, item);
+    if (item.opening.decision === "pursue")
+      for (const question of item.opening.questions ?? []) {
+        const read = readQuestion(
+          question.label,
+          item.opening.employer,
+          item.opening.location,
+        );
+        if (read.intent) add(read.intent, read.context, question.label, item);
+      }
+  }
+  return [...found.values()].sort(
+    (a, b) =>
+      Number(SETUP_INTENTS.includes(b.intent)) -
+        Number(SETUP_INTENTS.includes(a.intent)) ||
+      b.affects.length - a.affects.length,
+  );
+}
+
