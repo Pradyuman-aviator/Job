@@ -149,3 +149,10 @@ describe("eligibility", () => {
     expect(both.stipend?.low).toBe(50000);
     expect(both.ctc).toMatchObject({ low: 1200000, high: 1800000 });
   });
+  it("compares CGPA only on the same scale", () => {
+    const read = (text: string) =>
+      find(checkEligibility(post("Intern", text), facts, DEFAULT_RULES), "cgpa");
+    expect(read("Minimum CGPA of 7.5 required")?.state).toBe("satisfied");
+    expect(read("Minimum GPA 3.5/4.0")?.state).toBe("conflict");
+    expect(read("60% throughout")).toMatchObject({ state: "missing", needsAnswer: "percentage" });
+  });
