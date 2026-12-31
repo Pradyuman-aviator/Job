@@ -281,9 +281,8 @@
   gap: 1rem;
   align-items: center;
 }
-.ja-title h2,
-.ja-title h1 {
-  margin: 0;
+.ja-title h2 {
+  font-size: 1.55rem;
 }
 .ja-block {
   display: grid;
