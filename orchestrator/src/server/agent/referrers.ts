@@ -163,3 +163,13 @@ export function worksThere(
   if (!company) return null;
   return company.split(/[,|/&;]|\band\b|\s@/i).some(mine);
 }
+
+const noContact = (text: string) =>
+  text
+    .replace(/\S+\s*(?:@|\[at\]|\(at\))\s*\S+\.\S+/gi, "")
+    .replace(/\+?\d[\d\s-]{8,}\d/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const clip = (text: string, most: number) =>
+  text.length <= most ? text : `${text.slice(0, most).replace(/\s\S*$/, "")}…`;
+
