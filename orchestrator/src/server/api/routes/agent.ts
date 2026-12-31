@@ -22,6 +22,7 @@ import {
 } from "@server/agent/inbox";
 import { saveLetter, writeLetter } from "@server/agent/letter";
 import { buildPacket, jobWords, sendToJobOps } from "@server/agent/packet";
+import { meetsPay } from "@server/agent/pay";
 import {
   addContact,
   deleteContact,
@@ -190,6 +191,9 @@ agentRouter.get(
     const search = String(req.query.q ?? "")
       .toLowerCase()
       .trim();
+    const kind = req.query.pay;
+    const least = Math.max(0, Number(req.query.min) || 0);
+    let unstated = 0;
     const list = evaluateAll(
       undefined,
       view === "closed" ? "state='closed'" : undefined,
@@ -210,8 +214,17 @@ agentRouter.get(
             .toLowerCase()
             .includes(search),
       )
+      .filter((item) => {
+        if (kind !== "stipend" && kind !== "ctc") return true;
+        const meets = meetsPay(item.pay, kind, least);
+        if (meets === "unstated") unstated += 1;
+        return (
+          meets === "yes" ||
+          (meets === "unstated" && req.query.unstated === "1")
+        );
+      })
       .sort((a, b) => b.priority - a.priority);
-    ok(res, { total: list.length, items: list.slice(0, 150) });
+    ok(res, { total: list.length, items: list.slice(0, 150), unstated });
   }),
 );
 agentRouter.post(
