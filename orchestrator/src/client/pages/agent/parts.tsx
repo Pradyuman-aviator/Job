@@ -87,3 +87,50 @@ export function Shell({ children }: { children: ReactNode }) {
     "/questions": today.data?.questionCount,
     "/inbox": today.data?.urgent.length,
   };
+  useEffect(() => {
+    document.title = `${LINKS.find(([to]) => to === pathname)?.[1] ?? "Opening"}, Job`;
+  }, [pathname]);
+  return (
+    <div className="ja">
+      <nav className="ja-nav" aria-label="Job" data-open={open}>
+        <div>
+          <Link className="ja-brand" to="/">
+            Job
+          </Link>
+          <button
+            type="button"
+            className="ja-menu"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+        {/* Choosing a page closes the phone menu. */}
+        <ul>
+          {LINKS.map(([to, label]) => (
+            <li key={to}>
+              <NavLink to={to} end={to === "/"} onClick={() => setOpen(false)}>
+                {label}
+                {count[to] ? (
+                  <span className="tag num">{count[to]}</span>
+                ) : null}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <ul className="rest">
+          <li>
+            <Link to="/design-resume">Resume studio</Link>
+          </li>
+          <li>
+            <Link to="/jobs/ready">JobOps tracker</Link>
+          </li>
+          <li>
+            <Link to="/settings">Settings</Link>
+          </li>
+        </ul>
+      </nav>
+      <main className="ja-main">{children}</main>
+    </div>
+  );
