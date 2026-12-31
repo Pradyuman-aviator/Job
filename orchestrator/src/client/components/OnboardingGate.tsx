@@ -2,7 +2,6 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { getAuthBootstrapStatus } from "@/client/api";
-import { useSettings } from "@/client/hooks/useSettings";
 
 export const OnboardingGate: React.FC = () => {
   const location = useLocation();
