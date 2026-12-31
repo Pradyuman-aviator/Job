@@ -121,3 +121,10 @@ describe("postings the rules could not settle", () => {
         years: null,
         place: null,
       },
+      facts,
+      1,
+    );
+    expect(after.find((item) => item.key === "gradBatch")?.state).toBe(
+      "excluded",
+    );
+  });
