@@ -1,6 +1,6 @@
 import { hasAuthenticatedSession } from "@client/api";
 import { useContext } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { type Location, Navigate, Route, Routes } from "react-router-dom";
 import { AppModeContext } from "@/client/components/layout";
 import "./agent.css";
 import { OpeningPage } from "./OpeningPage";
