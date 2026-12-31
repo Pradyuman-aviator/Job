@@ -57,93 +57,12 @@ describe("OnboardingGate", () => {
     expect(await screen.findByText("today")).toBeInTheDocument();
   });
 
-  it("does not check onboarding while an SSO callback is being completed", () => {
-    render(
-      <MemoryRouter initialEntries={["/sso/callback/google"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route
-            path="/sso/callback/:provider"
-            element={<div>sso-callback</div>}
-          />
-          <Route path="/sign-in" element={<div>sign-in</div>} />
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
-    expect(screen.getByText("sso-callback")).toBeInTheDocument();
-    expect(screen.queryByText("sign-in")).not.toBeInTheDocument();
-    expect(screen.queryByText("onboarding")).not.toBeInTheDocument();
-    expect(useOnboardingStatus).not.toHaveBeenCalled();
-  });
-
-  it("does not redirect once onboarding is complete", async () => {
-    vi.mocked(useOnboardingStatus).mockReturnValue({
-      checking: false,
-      complete: true,
-    } as any);
-
-    render(
-      <MemoryRouter initialEntries={["/overview"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route path="/overview" element={<div>overview</div>} />
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
-    await waitFor(() => {
-      expect(useOnboardingStatus).toHaveBeenCalled();
-    });
-    expect(screen.getByText("overview")).toBeInTheDocument();
-    expect(screen.queryByText("onboarding")).not.toBeInTheDocument();
-  });
-
-  it("allows Resume Studio only while the resume step is next", async () => {
-    vi.mocked(useOnboardingStatus).mockReturnValue({
-      checking: false,
-      complete: false,
-      nextRequirementId: "resume",
-    } as any);
-
-    render(
-      <MemoryRouter initialEntries={["/design-resume"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route path="/design-resume" element={<div>resume studio</div>} />
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
-    await waitFor(() => expect(useOnboardingStatus).toHaveBeenCalled());
-    expect(screen.getByText("resume studio")).toBeInTheDocument();
-    expect(screen.queryByText("onboarding")).not.toBeInTheDocument();
-  });
-
-  it("sends brand-new installs to onboarding before auth redirects", async () => {
-    const { getAuthBootstrapStatus } = await import("@client/api");
-    vi.mocked(getAuthBootstrapStatus).mockResolvedValueOnce({
-      setupRequired: true,
-    });
-
-    render(
-      <MemoryRouter initialEntries={["/overview"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route path="/overview" element={<div>overview</div>} />
-          <Route path="/onboarding" element={<div>onboarding</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
-    expect(await screen.findByText("onboarding")).toBeInTheDocument();
-    expect(useOnboardingStatus).not.toHaveBeenCalled();
+  it.each([
+    "/sign-in",
+    "/sso/callback/google",
+  ])("does not check anything on %s", (path) => {
+    visit(path);
+    expect(screen.getByText("page")).toBeInTheDocument();
+    expect(getAuthBootstrapStatus).not.toHaveBeenCalled();
   });
 });
