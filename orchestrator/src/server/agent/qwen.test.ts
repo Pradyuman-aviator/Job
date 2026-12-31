@@ -84,3 +84,11 @@ describe("Qwen and the web crawler", () => {
       count += 1;
       return callTool("find_jobs", { page: count });
     };
+    const { steps } = await runQwen({
+      task: "x",
+      schema: {},
+      toolbox,
+      ask,
+    });
+    expect(steps).toHaveLength(6);
+  });
