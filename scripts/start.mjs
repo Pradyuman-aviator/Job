@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { startSearch } from "./search.mjs";
 import { findTypst } from "./typst.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -122,6 +123,7 @@ run("Checking the database.", process.execPath, [
 
 const typst = await findTypst(root);
 if (typst) process.env.TYPST_BIN = typst;
+const stopSearch = startSearch(root, process.env.DATA_DIR);
 
 const log = join(process.env.DATA_DIR, "server.log");
 console.log("Starting.");
@@ -135,11 +137,15 @@ const server = spawn(
   },
 );
 server.on("exit", (code) => {
+  stopSearch();
   if (code) console.error(`The app stopped. The reason is in ${log}`);
   process.exit(code ?? 0);
 });
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
-  process.on(signal, () => server.kill());
+  process.on(signal, () => {
+    stopSearch();
+    server.kill();
+  });
 
 const waiting = setInterval(async () => {
   if (!(await isUp())) return;
