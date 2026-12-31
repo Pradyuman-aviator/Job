@@ -432,3 +432,180 @@ export function CoachPage() {
             Turn off
           </button>
         }
+      >
+        Counts what you control. Replies depend on employers, so they are not
+        scored.
+      </Head>
+      <div className="ja-two">
+        <div>
+          {coach.rejections > 0 ? (
+            <section className="ja-note">
+              <h2>{plural(coach.rejections, "rejection")} this week</h2>
+              <p>
+                That is one employer's choice for one role. It does not measure
+                you. Note one thing to change if there is one, then do the next
+                small action.
+              </p>
+            </section>
+          ) : null}
+          <section>
+            <h2>This week</h2>
+            <ul className="ja-stack">
+              {coach.actions.map((action) => (
+                <li key={action.label}>
+                  {action.label}: {action.done} of {action.goal}
+                  <div className="ja-meter" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${action.goal ? Math.min(100, (action.done / action.goal) * 100) : 0}%`,
+                      }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              style={{ marginTop: "1rem" }}
+              onClick={() => practice.mutate()}
+            >
+              I practised for 20 minutes
+            </button>
+          </section>
+          <section>
+            <h2>Your plan</h2>
+            <p className="soft">
+              A fixed time and place makes starting easier.
+            </p>
+            <form
+              className="ja-form"
+              onSubmit={submit}
+              style={{ marginTop: "0.8rem" }}
+            >
+              <label>
+                What will you do?
+                <input
+                  name="what"
+                  required
+                  defaultValue={coach.plan?.what ?? "Review today's list"}
+                />
+              </label>
+              <div className="ja-row">
+                <label>
+                  When?
+                  <input
+                    name="when"
+                    required
+                    defaultValue={coach.plan?.when}
+                    placeholder="After dinner, 9 pm"
+                  />
+                </label>
+                <label>
+                  Where?
+                  <input
+                    name="where"
+                    required
+                    defaultValue={coach.plan?.where}
+                    placeholder="Hostel desk"
+                  />
+                </label>
+              </div>
+              <label>
+                If something gets in the way, then what?
+                <input
+                  name="ifThen"
+                  required
+                  defaultValue={coach.plan?.ifThen}
+                  placeholder="If I have a test, then I do 5 minutes only"
+                />
+              </label>
+              <div className="ja-row">
+                {(
+                  [
+                    ["applications", "Applications a week"],
+                    ["messages", "Messages a week"],
+                    ["practice", "Practice sessions a week"],
+                  ] as const
+                ).map(([name, label]) => (
+                  <label key={name}>
+                    {label}
+                    <input
+                      name={name}
+                      type="number"
+                      min={0}
+                      max={50}
+                      required
+                      defaultValue={coach.goals[name]}
+                    />
+                  </label>
+                ))}
+              </div>
+              <div>
+                <button
+                  type="submit"
+                  className="main"
+                  disabled={save.isPending}
+                >
+                  Save plan
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+        <aside className="ja-side">
+          <section>
+            <h2>Skills jobs ask for</h2>
+            {coach.gaps.length === 0 ? (
+              <p className="small soft">Shown after the first check.</p>
+            ) : (
+              <ul>
+                {coach.gaps.map((gap) => (
+                  <li key={gap.skill}>
+                    {gap.skill}{" "}
+                    <span className="soft small">
+                      in {plural(gap.jobs, "job")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="small soft">You have no proof for these yet.</p>
+          </section>
+          <section>
+            <h2>Pay in these postings</h2>
+            {coach.pay.length === 0 ? (
+              <p className="small soft">None of them state pay in rupees.</p>
+            ) : (
+              <ul className="ja-stack">
+                {coach.pay.map((row) => (
+                  <li key={row.label}>
+                    {row.label}
+                    <br />
+                    <strong>
+                      {row.low === row.high
+                        ? row.low
+                        : `${row.low} to ${row.high}`}
+                    </strong>{" "}
+                    <span className="soft small">
+                      middle of {plural(row.jobs, "job")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section>
+            <h2>Is the app helping?</h2>
+            <p className="small">
+              You chose {coach.results.pursued} of{" "}
+              {plural(coach.results.shown, "job")} shown, in{" "}
+              {plural(minutes, "minute")} of review.
+              {minutes >= 30
+                ? ` That is ${(coach.results.pursued / (minutes / 30)).toFixed(1)} per half hour.`
+                : ""}
+            </p>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
