@@ -68,3 +68,13 @@ CREATE TABLE IF NOT EXISTS agent_inbox (
   candidates TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
   external_id TEXT, UNIQUE (tenant_id, external_id)
 );
+CREATE TABLE IF NOT EXISTS agent_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL,
+  at TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_events ON agent_events (tenant_id, kind, at);
+CREATE TABLE IF NOT EXISTS agent_kv (
+  tenant_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, key)
+);`;
+
