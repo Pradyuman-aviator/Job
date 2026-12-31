@@ -385,3 +385,18 @@ async function namesOn(
             : `Who wrote this post on the ${employer} blog? List only the named authors, not people the post talks about.`
         } Copy each name and job title exactly as written. Use an empty role when none is given. List nobody when no person is named.
 
+${page.title}
+${page.text}`,
+      },
+    ],
+    format: {
+      type: "object",
+      properties: {
+        people: {
+          type: "array",
+          maxItems: 25,
+          items: {
+            type: "object",
+            properties: { name: { type: "string" }, role: { type: "string" } },
+            required: ["name", "role"],
+          },
