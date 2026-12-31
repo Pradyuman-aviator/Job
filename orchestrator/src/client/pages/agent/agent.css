@@ -40,18 +40,6 @@
 .ja output {
   display: block;
 }
-.ja h1 {
-  font-size: 2.35rem;
-}
-.ja h2 {
-  font-size: 1.4rem;
-}
-.ja h3 {
-  font-size: 1.12rem;
-}
-.ja p {
-  max-width: 68ch;
-}
 .ja a {
   color: inherit;
   text-underline-offset: 0.2em;
