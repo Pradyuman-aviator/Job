@@ -5,6 +5,7 @@
 import "./config/env";
 import { logger } from "@infra/logger";
 import { sanitizeUnknown } from "@infra/sanitize";
+import { startAgentScheduler } from "./agent/scheduler";
 import { createApp } from "./app";
 import { initializeExtractorRegistry } from "./extractors/registry";
 import { deleteExpiredOrRevokedAuthSessions } from "./repositories/auth-sessions";
@@ -58,10 +59,12 @@ async function startServer() {
   }
 
   const app = createApp();
-  const PORT = process.env.PORT || 3001;
+  const PORT = Number(process.env.PORT) || 3001;
+  // Personal data stays on this laptop unless HOST is set on purpose.
+  const HOST = process.env.HOST?.trim() || "127.0.0.1";
 
   // Start server
-  const server = app.listen(PORT, async () => {
+  const server = app.listen(PORT, HOST, async () => {
     console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║
@@ -145,6 +148,7 @@ async function startServer() {
       });
     }
 
+    if (process.env.JOB_AGENT_SCAN !== "off") startAgentScheduler();
     void initializeHistoricalServerEventReplaySafely();
     void initializeActivationAnalyticsSafely();
   });
