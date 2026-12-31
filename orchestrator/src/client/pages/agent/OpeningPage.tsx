@@ -413,3 +413,16 @@ function PacketView({ id }: { id: string }) {
       </section>
     </>
   );
+}
+
+function Intro({ intro }: { intro: NonNullable<Packet["intro"]> }) {
+  const [text, setText] = useState(intro.text);
+  const [findings, setFindings] = useState(intro.findings);
+  const [checked, setChecked] = useState(intro.text);
+  const check = useAct(
+    (draft: string) =>
+      send<NonNullable<Packet["intro"]>["findings"]>("POST", "/proof/claims", {
+        text: draft,
+      }),
+    () => null,
+  );
