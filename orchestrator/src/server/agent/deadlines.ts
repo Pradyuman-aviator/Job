@@ -44,3 +44,13 @@ function offsetMinutes(zone: string, at: Date): number {
     parts.hour,
     parts.minute,
   );
+  return Math.round(
+    (local - Math.floor(at.getTime() / 60_000) * 60_000) / 60_000,
+  );
+}
+
+export function readDeadline(text: string, receivedAt: string): Due | null {
+  const received = new Date(receivedAt);
+  const relative = text.match(
+    /\b(?:with ?in|in|next|expires? (?:in|after)|valid for)\s+(?:the next\s+)?(\d{1,3})\s*(hours?|hrs?|days?|minutes?|mins?)\b/i,
+  );
