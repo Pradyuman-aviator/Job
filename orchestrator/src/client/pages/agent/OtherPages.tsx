@@ -731,3 +731,69 @@ export function SourcesPage() {
                       state: source.state === "paused" ? "watching" : "paused",
                     })
                   }
+                >
+                  {source.state === "paused" ? "Resume" : "Pause"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+function RulesForm() {
+  const query = useAgent<AgentRules>("/rules");
+  const [draft, setDraft] = useState<Partial<AgentRules>>({});
+  const [change, setChange] = useState<RuleChange | null>(null);
+  const preview = useAct((body: Partial<AgentRules>) =>
+    send<RuleChange>("POST", "/rules/preview", body),
+  );
+  const save = useAct(
+    (body: Partial<AgentRules>) => send<RuleChange>("PUT", "/rules", body),
+    "Rules saved",
+  );
+  if (!query.data) return <Loading query={query} />;
+  const rules = { ...query.data, ...draft };
+  const set = (next: Partial<AgentRules>) => {
+    const all = { ...draft, ...next };
+    setDraft(all);
+    preview.mutate(all, { onSuccess: setChange });
+  };
+  const names = (list: RuleChange["added"]) => (
+    <ul className="small">
+      {list.slice(0, 15).map((job) => (
+        <li key={job.id}>
+          <Link to={`/openings/${job.id}`}>{job.title}</Link>, {job.employer}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section id="rules">
+      <h2>Rules</h2>
+      <div className="ja-form">
+        <div className="ja-row">
+          <label>
+            Most years of experience a job may ask for
+            <select
+              value={rules.maxYears}
+              onChange={(event) =>
+                set({ maxYears: Number(event.target.value) })
+              }
+            >
+              {[0, 1, 2, 3, 4].map((years) => (
+                <option key={years} value={years}>
+                  {years}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Jobs to review a day
+            <select
+              value={rules.dailyLimit}
+              onChange={(event) =>
+                set({ dailyLimit: Number(event.target.value) })
+              }
