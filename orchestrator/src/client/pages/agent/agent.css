@@ -702,7 +702,7 @@
   border-image: none;
   background: none;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 .ja details.small[open] > summary {
   margin-bottom: 0.2rem;
