@@ -288,3 +288,29 @@ export type ReadQuestion = {
   consent: boolean;
   personal: boolean;
 };
+
+export function readQuestion(
+  label: string,
+  employer: string,
+  location: string,
+): ReadQuestion {
+  const text = label.replace(/\*/g, "").trim();
+  if (PRIVATE.test(text))
+    return { intent: null, context: "", consent: false, personal: true };
+  const intent =
+    PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  if (!intent && CONSENT.test(text))
+    return { intent: null, context: "", consent: true, personal: false };
+  let context = "";
+  if (intent === "relatives" || intent === "worked_before") context = employer;
+  else if (["location_ok", "work_auth", "sponsorship"].includes(intent ?? "")) {
+    const place = text.match(PLACES)?.[0] ?? location.split(/[,;|]/)[0] ?? "";
+    context = place
+      .toLowerCase()
+      .replace("bangalore", "bengaluru")
+      .replace("gurgaon", "gurugram")
+      .trim();
+  } else if (["expected_ctc", "expected_stipend"].includes(intent ?? ""))
+    context = employer;
+  return { intent, context, consent: false, personal: false };
+}
