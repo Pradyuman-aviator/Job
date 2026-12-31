@@ -174,3 +174,11 @@
   margin-bottom: 0.7rem;
 }
 
+/* Title block: job facts laid out like the corner of a drawing sheet. */
+.ja-sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+}
+.ja-title {
+  padding: 1rem 1.15rem 0.9rem;
+}
