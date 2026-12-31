@@ -234,6 +234,7 @@ export function Head({
         ) : null}
         <h1>{title}</h1>
         {children ? <p>{children}</p> : null}
+        {action ? <div className="ja-actions">{action}</div> : null}
       </div>
       {action}
     </header>
