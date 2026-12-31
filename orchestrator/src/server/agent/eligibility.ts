@@ -606,3 +606,26 @@ export function readPay(text: string): {
     stipend,
     ctc: ctc ? { ...ctc, fixed: /\bfixed|base\b/i.test(ctc.excerpt) } : null,
   };
+}
+
+function pay(text: string, facts: Facts): EligibilityCheck[] {
+  const found = readPay(text);
+  const out: EligibilityCheck[] = [];
+  const one = (
+    key: "stipend" | "ctc",
+    label: string,
+    range: { low: number; high: number; excerpt: string } | null,
+    mine: number | null,
+    per: string,
+  ) => {
+    if (!range) return;
+    const shown =
+      range.low === range.high
+        ? rupees(range.low)
+        : `${rupees(range.low)} to ${rupees(range.high)}`;
+    if (mine === null)
+      out.push(
+        check(key, label, "preference", `${shown} ${per}.`, {
+          excerpt: range.excerpt,
+        }),
+      );
