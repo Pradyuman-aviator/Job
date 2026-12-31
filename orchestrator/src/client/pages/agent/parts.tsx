@@ -6,6 +6,7 @@ import type {
 } from "@shared/agent-types";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { setTheme, useTheme } from "@/client/lib/theme";
 import { send, useAct, useAgent } from "./api";
 
 export const plural = (count: number, one: string, many = `${one}s`) =>
