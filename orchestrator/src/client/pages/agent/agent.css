@@ -259,7 +259,15 @@
   margin-top: 0.9rem;
 }
 
-/* Title block: job facts laid out like the corner of a drawing sheet. */
+/* Drawn boxes */
+.ja-sheet,
+.ja-list,
+.ja-side > section:not(.ja-note) {
+  background: var(--sheet);
+  border: 1px solid transparent;
+  border-image: var(--edge-card) 48 / 20px / 10px stretch;
+  border-radius: 0.85rem;
+}
 .ja-sheet {
   background: var(--sheet);
   border: 1.5px solid var(--rule);
