@@ -344,3 +344,14 @@ agentRouter.patch(
         }),
         req,
       ),
+    );
+    ok(res, null);
+  }),
+);
+agentRouter.delete(
+  "/proof/:id",
+  asyncRoute(async (req, res) => {
+    deleteProof(param(req));
+    ok(res, null);
+  }),
+);
