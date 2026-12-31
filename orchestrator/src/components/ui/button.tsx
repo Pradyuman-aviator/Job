@@ -15,7 +15,7 @@ const buttonVariants = cva(
         outline:
           "edge-chip bg-card hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "edge-sky text-secondary-foreground hover:saturate-125 hover:brightness-95",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-foreground underline-offset-4 hover:underline py-0 h-auto",
       },
