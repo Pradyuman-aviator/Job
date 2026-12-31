@@ -313,3 +313,11 @@ function backlogs(text: string, facts: Facts): EligibilityCheck | null {
         resolveBy: "you",
         needsAnswer: "backlogs",
       },
+    );
+  return check(
+    "backlogs",
+    "Backlogs",
+    facts.backlogs === 0 ? "satisfied" : "excluded",
+    `Asks for none. You reported ${facts.backlogs}.`,
+    { excerpt: hit.excerpt },
+  );
