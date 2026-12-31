@@ -399,7 +399,7 @@ function PacketView({ id }: { id: string }) {
               ? `Message to ${packet.intro.to}`
               : "Short introduction"}
           </h2>
-          <MessageBox id={id} draft={packet.intro} />
+          <MessageBox about={{ openingId: id }} draft={packet.intro} />
         </section>
       ) : null}
       <Referrers id={id} />
