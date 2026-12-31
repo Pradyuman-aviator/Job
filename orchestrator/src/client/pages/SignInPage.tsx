@@ -197,24 +197,58 @@ export function SignInPage() {
       : "Enter your username and password.";
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(120,119,198,0.08),_transparent_45%),linear-gradient(180deg,_rgba(15,23,42,0.02),_transparent_30%)] px-4 py-16">
-      <div className="mx-auto flex min-h-[70vh] max-w-md items-center">
-        <Card className="w-full border-border/60 bg-background/95 shadow-xl">
-          <CardHeader className="space-y-2">
-            <CardTitle className="text-2xl tracking-tight">{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {hostedSignupEnabled ? (
-              <Tabs
-                value={authMode}
-                onValueChange={(value) => resetFormFeedback(value as AuthMode)}
-                className="mb-5"
-              >
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger
-                    value="sign-in"
-                    onClick={() => resetFormFeedback("sign-in")}
+    <Entry>
+      <Card className="w-full border-0 bg-transparent shadow-none">
+        <CardHeader className="space-y-2">
+          <CardTitle className="text-2xl tracking-tight">{title}</CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {hostedSignupEnabled ? (
+            <Tabs
+              value={authMode}
+              onValueChange={(value) => resetFormFeedback(value as AuthMode)}
+              className="mb-5"
+            >
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger
+                  value="sign-in"
+                  onClick={() => resetFormFeedback("sign-in")}
+                >
+                  Sign in
+                </TabsTrigger>
+                <TabsTrigger
+                  value="signup"
+                  onClick={() => resetFormFeedback("signup")}
+                >
+                  Create account
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          ) : null}
+          {authMode === "sign-in" && rememberedUsers.length > 0 ? (
+            <div className="mb-5 space-y-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Remembered on this browser
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {rememberedUsers.map((user) => (
+                  <Button
+                    key={user.username}
+                    type="button"
+                    variant={
+                      username.trim() === user.username
+                        ? "secondary"
+                        : "outline"
+                    }
+                    size="sm"
+                    className="h-8 max-w-full px-2.5"
+                    disabled={isBusy}
+                    onClick={() => {
+                      setUsername(user.username);
+                      setPassword("");
+                      setErrorMessage(null);
+                    }}
                   >
                     Sign in
                   </TabsTrigger>
