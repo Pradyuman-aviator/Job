@@ -19,6 +19,7 @@ export type NavLink = {
 };
 
 export const NAV_LINKS: NavLink[] = [
+  { to: "/", label: "Today", icon: CalendarCheck },
   { to: "/overview", label: "Overview", icon: Home },
   {
     to: "/jobs/ready",
