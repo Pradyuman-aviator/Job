@@ -219,3 +219,50 @@ describe("finding people to ask", () => {
   });
 });
 
+describe("the message and links", () => {
+  const opening = {
+    title: "Backend Intern",
+    employer: "Acme",
+    url: "https://jobs.example/acme/12345",
+  } as Opening;
+  const proof = {
+    id: "1",
+    group: "Ledger | Python",
+    text: "Built a ledger service in Python with 40 tests",
+    status: "confirmed",
+    skills: ["Python"],
+    domains: [],
+    linkStatus: "ok",
+  } as unknown as ProofItem;
+
+  it("says you have not met and claims only confirmed proof", () => {
+    const hook = "your commits to engine on GitHub";
+    const text = draftToStranger(opening, [proof], { name: "Ravi Shah", hook });
+    expect(text).toMatch(/^Hi Ravi,\n\nWe have not met\./);
+    expect(text).toContain("I built a ledger service in Python with 40 tests");
+    const findings = checkClaims(
+      text,
+      [proof],
+      [],
+      [opening.url, opening.title, opening.employer, hook],
+    );
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings.every((item) => item.ok)).toBe(true);
+  });
+
+  it("does not greet anyone by a username", () =>
+    expect(draftToStranger(opening, [], { name: "xx_dev", hook: "x" })).toMatch(
+      /^Hi,/,
+    ));
+
+  it("builds the alumni link from a name or the school's page", () => {
+    expect(alumniLink("Acme", "Example College")).toBe(
+      "https://www.linkedin.com/search/results/people/?keywords=Acme+Example+College",
+    );
+    expect(
+      alumniLink("Acme", "https://www.linkedin.com/school/example-college/"),
+    ).toBe(
+      "https://www.linkedin.com/school/example-college/people/?keywords=Acme",
+    );
+  });
+});
