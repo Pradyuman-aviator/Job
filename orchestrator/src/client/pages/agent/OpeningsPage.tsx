@@ -42,3 +42,42 @@ function AddJob() {
       },
     });
   };
+  return (
+    <details>
+      <summary>Add a job from a link</summary>
+      <form className="ja-form" onSubmit={submit}>
+        <label>
+          Job link
+          <input name="url" type="url" required placeholder="https://" />
+        </label>
+        {need ? (
+          <>
+            <p className="ja-note">{need.reason} Paste the details below.</p>
+            <div className="ja-row">
+              <label>
+                Job title
+                <input name="title" required defaultValue={need.title} />
+              </label>
+              <label>
+                Employer
+                <input name="employer" required defaultValue={need.employer} />
+              </label>
+              <label>
+                Place
+                <input name="location" defaultValue={need.location} />
+              </label>
+            </div>
+            <label>
+              Job description
+              <textarea name="description" required />
+            </label>
+          </>
+        ) : null}
+        <div>
+          <button type="submit" className="main" disabled={add.isPending}>
+            {add.isPending ? "Reading the page" : "Add job"}
+          </button>
+        </div>
+      </form>
+    </details>
+  );
