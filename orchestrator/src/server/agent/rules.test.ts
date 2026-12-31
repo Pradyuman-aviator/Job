@@ -124,7 +124,10 @@ describe("eligibility", () => {
       { ...facts, gradMonth: null },
       DEFAULT_RULES,
     );
-    expect(find(checks, "gradBatch")).toMatchObject({ state: "missing", needsAnswer: "grad_month" });
+    expect(find(checks, "gradBatch")).toMatchObject({
+      state: "missing",
+      needsAnswer: "grad_month",
+    });
   });
   it("flags “related field” for a Civil student without deciding it", () => {
     const checks = checkEligibility(
