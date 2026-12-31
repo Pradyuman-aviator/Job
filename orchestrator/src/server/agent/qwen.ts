@@ -47,7 +47,8 @@ export const chat: Chat = async (body) => {
         stream: false,
         think: false,
         keep_alive: "10m",
-        options: { temperature: 0, num_ctx: 12_288 },
+        // Qwen's own default penalty for repeated words spoils exact quotes.
+        options: { temperature: 0, presence_penalty: 0, num_ctx: 12_288 },
         ...body,
       }),
       signal: AbortSignal.timeout(180_000),
