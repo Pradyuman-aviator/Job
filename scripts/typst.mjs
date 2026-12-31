@@ -88,3 +88,6 @@ export async function findTypst(root) {
     console.error(
       `Typst is missing, so resume PDFs will not work yet: ${error.message}. Start the app again to retry.`,
     );
+    return null;
+  }
+}
