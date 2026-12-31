@@ -135,6 +135,10 @@ export function listContacts(employer?: string): Contact[] {
   return rows.map(toContact);
 }
 
+/** People there whom you really know. */
+export const listKnown = (employer: string) =>
+  listContacts(employer).filter((item) => item.relation !== STRANGER);
+
 /** One follow-up is suggested after a first message, then none. */
 export function markMessaged(id: string): void {
   const row = get(
