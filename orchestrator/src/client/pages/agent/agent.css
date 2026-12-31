@@ -131,3 +131,14 @@
   padding: 2.2rem clamp(1rem, 3vw, 3rem) 5rem;
   min-width: 0;
 }
+.ja-main > * {
+  max-width: 74rem;
+}
+.ja-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 1.8rem;
+}
