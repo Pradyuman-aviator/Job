@@ -301,3 +301,15 @@ function backlogs(text: string, facts: Facts): EligibilityCheck | null {
     text,
     /\b(?:no|without|zero)\s+(?:active |current |standing |pending )?(?:backlogs?|arrears?)\b/i,
   );
+  if (!hit) return null;
+  if (facts.backlogs === null)
+    return check(
+      "backlogs",
+      "Backlogs",
+      "missing",
+      "Asks for no active backlogs.",
+      {
+        excerpt: hit.excerpt,
+        resolveBy: "you",
+        needsAnswer: "backlogs",
+      },
