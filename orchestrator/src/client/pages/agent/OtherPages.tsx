@@ -385,3 +385,10 @@ export function CoachPage() {
     (body: unknown) => send("PUT", "/coach/plan", body),
     "Plan saved",
   );
+  const practice = useAct(
+    () => send("POST", "/coach/practice"),
+    "Practice counted",
+  );
+  const toggle = useAct((coachOn: boolean) =>
+    send("PUT", "/rules", { coachOn }),
+  );
