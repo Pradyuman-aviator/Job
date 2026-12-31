@@ -142,3 +142,79 @@ export async function recordScan(
       source.id,
     ).map((row) => [String(row.key), row]),
   );
+  const keyOf = (raw: RawOpening) =>
+    raw.key ?? `${source.kind}:${source.token.toLowerCase()}:${raw.jobId}`;
+
+  // Read full text first, outside the transaction, only where it is needed.
+  const full = new Map<string, Awaited<ReturnType<ReadDetail>>>();
+  const wanted = kept.filter((raw) => {
+    if (raw.description !== null || !readDetail) return false;
+    if (readFamily(raw.title).family === "off") return false;
+    const old = known.get(keyOf(raw));
+    return !old || !old.description || old.updated_token !== raw.updatedToken;
+  });
+  const failed = new Set<string>();
+  await eachLimited(wanted, 4, async (raw) => {
+    try {
+      full.set(keyOf(raw), await (readDetail as ReadDetail)(raw));
+    } catch {
+      // Without the text the job stays "not read" and is retried next time.
+      failed.add(keyOf(raw));
+    }
+  });
+
+  let added = 0;
+  let changed = 0;
+  let closed = 0;
+  const seen = new Set<string>();
+  inTransaction(() => {
+    for (const raw of kept) {
+      const key = keyOf(raw);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const old =
+        known.get(key) ??
+        get(
+          "SELECT * FROM agent_openings WHERE tenant_id=? AND key=?",
+          tenant(),
+          key,
+        );
+      const detail = full.get(key);
+      const description =
+        raw.description ??
+        detail?.description ??
+        String(old?.description ?? "");
+      const deadlineAt = raw.deadlineAt ?? detail?.deadlineAt ?? null;
+      const material = materialOf({ ...raw, description, deadlineAt });
+      const token = failed.has(key) ? null : raw.updatedToken;
+      if (!old) {
+        insert("agent_openings", {
+          id: newId(),
+          tenant_id: tenant(),
+          key,
+          source_id: source.id,
+          source_kind: source.kind,
+          source_label: source.label,
+          employer: raw.employer ?? source.label,
+          requisition_id: raw.jobId,
+          title: raw.title,
+          location: raw.location,
+          url: raw.url,
+          apply_url: raw.applyUrl,
+          description,
+          posted_at: raw.postedAt,
+          first_seen_at: now,
+          verified_at: now,
+          deadline_at: deadlineAt,
+          state: "open",
+          route:
+            source.added_via === "seed" || source.added_via === "you"
+              ? "watched"
+              : "unfamiliar",
+          material,
+          questions: detail?.questions
+            ? JSON.stringify(detail.questions)
+            : null,
+          updated_token: token,
+          repost_of: findRepost(raw.employer ?? source.label, raw, key),
+        });
