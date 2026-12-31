@@ -84,3 +84,11 @@ export function evaluate(
   const why: string[] = [];
   let priority = fit.score * 100;
 
+  const matched = fit.skills.filter((item) => item.proofIds.length > 0);
+  if (matched.length > 0)
+    why.push(
+      `You have proof for ${matched
+        .slice(0, 4)
+        .map((item) => item.skill)
+        .join(", ")}`,
+    );
