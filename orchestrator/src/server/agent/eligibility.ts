@@ -737,3 +737,29 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
               excerpt: noc.excerpt,
               resolveBy: facts.noc === "yes" ? "nobody" : "you",
             },
+          ),
+    );
+  const bond = find(
+    text,
+    /\b(?:service (?:bond|agreement)|employment bond|\d+[- ](?:year|month)s? bond|bond (?:of|period)|training bond)\b[^.\n]{0,80}/i,
+  );
+  if (bond)
+    out.push(
+      facts.bond === "no"
+        ? check(
+            "bond",
+            "Bond",
+            "excluded",
+            "Requires a bond. You said you will not accept one.",
+            { excerpt: bond.excerpt },
+          )
+        : check(
+            "bond",
+            "Bond",
+            facts.bond === "yes" ? "preference" : "missing",
+            "Requires a bond. Read its length and penalty.",
+            {
+              excerpt: bond.excerpt,
+              resolveBy: facts.bond ? "nobody" : "you",
+              needsAnswer: facts.bond ? null : "bond",
+            },
