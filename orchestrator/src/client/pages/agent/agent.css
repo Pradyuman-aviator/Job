@@ -5,6 +5,10 @@
 @import "@fontsource/barlow-semi-condensed/600.css";
 
 /* Field book: pale survey paper, dark ink, and orange kept for dates. */
+/* Pages fade between each other. Keep the paper behind them, not a dark flash. */
+body:has(.ja) {
+  background: #edf2ef;
+}
 .ja {
   --paper: #edf2ef;
   --sheet: #fbfcfb;
@@ -535,6 +539,9 @@
 .ja-entry button[type="submit"]:hover {
   background: #24505f;
 }
+.ja-entry-form .ja-form {
+  margin-top: 1.4rem;
+}
 .ja-password {
   position: relative;
 }
@@ -560,6 +567,13 @@
   .ja,
   .ja.ja-entry {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .ja.ja-entry {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+  .ja-entry-form {
     align-content: start;
   }
   .ja h1 {

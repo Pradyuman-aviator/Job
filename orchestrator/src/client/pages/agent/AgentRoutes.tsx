@@ -1,4 +1,5 @@
-import { hasAuthenticatedSession } from "@client/api";
+import { getAuthBootstrapStatus, hasAuthenticatedSession } from "@client/api";
+import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { type Location, Navigate, Route, Routes } from "react-router-dom";
 import { AppModeContext } from "@/client/components/layout";
@@ -28,12 +29,7 @@ export function AgentRoutes({ location }: { location: Location }) {
   if (isPending) return null;
   if (appMode === "hosted") return <Navigate to="/jobs/ready" replace />;
   if (!hasAuthenticatedSession())
-    return (
-      <Navigate
-        to={buildSignInPath(`${location.pathname}${location.search}`)}
-        replace
-      />
-    );
+    return <AskSignIn next={`${location.pathname}${location.search}`} />;
   return (
     <Shell>
       <Routes location={location}>
@@ -50,5 +46,21 @@ export function AgentRoutes({ location }: { location: Location }) {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>
+  );
+}
+
+/** A first visit goes straight to account setup, without a flash of sign-in. */
+function AskSignIn({ next }: { next: string }) {
+  const { data, isPending } = useQuery({
+    queryKey: ["agent-first-visit"],
+    queryFn: getAuthBootstrapStatus,
+    retry: false,
+  });
+  if (isPending) return null;
+  return (
+    <Navigate
+      to={data?.setupRequired ? "/onboarding" : buildSignInPath(next)}
+      replace
+    />
   );
 }
