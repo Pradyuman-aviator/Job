@@ -140,6 +140,9 @@ function parseText(text: string): ParsedResume {
   const listed = new Set<string>();
   let section = "Resume";
   let group = "";
+  let groupUrl: string | null = null;
+  // Two plain lines in a row are one heading: the place, then the role.
+  let naming = false;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/^#+\s*/, "").trim();
     if (!line) continue;
