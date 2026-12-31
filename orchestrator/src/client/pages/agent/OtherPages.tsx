@@ -770,6 +770,11 @@ function QwenPanel() {
     <section id="qwen">
       <h2>Where Qwen helps</h2>
       <div className="ja-form">
+        <p className="soft">
+          The app reads feeds, applies clear rules and types your answers by
+          itself. Qwen ({model}) runs on this laptop and gets only what the
+          rules cannot settle. It never hides a job and never submits.
+        </p>
         {PARTS.map(([key, label]) => (
           <label key={key} className="check">
             <input
