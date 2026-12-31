@@ -50,3 +50,13 @@
 .ja h2 {
   font-size: 1.4rem;
 }
+.ja h3 {
+  font-size: 1.12rem;
+}
+.ja p {
+  max-width: 68ch;
+}
+.ja a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
