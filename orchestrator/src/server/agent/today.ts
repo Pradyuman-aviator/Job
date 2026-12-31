@@ -215,3 +215,13 @@ export function buildToday(context: Context = readContext()): TodayBrief {
       proof: listProof().filter((item) => item.status === "confirmed").length,
       sources: sources.length,
     },
+    counts: {
+      open: possible.length,
+      excluded: onRole.length - possible.length,
+      offRole: list.length - onRole.length,
+      failedSources: sources.filter(
+        (item) =>
+          item.state === "watching" &&
+          ["failed", "suspicious"].includes(item.health),
+      ).length,
+    },
