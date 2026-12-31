@@ -273,7 +273,13 @@ describe("claims", () => {
     expect(invented.reason).toContain("40%");
   });
   it("does not join numbers from different proof", () => {
-    expect(checkClaims("I authored 10 pull requests to the cBioPortal backend and 23 merged.", [items[0]], [])[0].ok).toBe(false);
+    expect(
+      checkClaims(
+        "I authored 10 pull requests to the cBioPortal backend and 23 merged.",
+        [items[0]],
+        [],
+      )[0].ok,
+    ).toBe(false);
   });
   it("blocks a skill that was never shown", () => {
     expect(checkClaims("I built backend services in Rust.", items, [])[0].reason).toContain("Rust");
