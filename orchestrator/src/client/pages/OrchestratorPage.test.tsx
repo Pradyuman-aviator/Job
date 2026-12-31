@@ -522,7 +522,6 @@ describe("OrchestratorPage", () => {
     vi.clearAllMocks();
     _resetKeyboardAvailabilityForTests();
     localStorage.clear();
-    localStorage.setItem("has-seen-keyboard-shortcuts", "true");
     mockDemoMode = false;
     mockIsPipelineRunning = false;
     mockPipelineTerminalEvent = null;
