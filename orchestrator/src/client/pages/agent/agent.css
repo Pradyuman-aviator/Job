@@ -539,6 +539,9 @@ body:has(.ja) {
 .ja-entry button[type="submit"]:hover {
   background: #24505f;
 }
+.ja-entry-form .ja-form {
+  margin-top: 1.4rem;
+}
 .ja-password {
   position: relative;
 }
