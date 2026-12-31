@@ -218,3 +218,70 @@ export async function recordScan(
           updated_token: token,
           repost_of: findRepost(raw.employer ?? source.label, raw, key),
         });
+        added += 1;
+        continue;
+      }
+      const reopened = old.state === "closed";
+      // Text that was missing before is a first read, not an employer edit.
+      const firstRead = !old.description && Boolean(description);
+      const edited = old.material !== material && !firstRead;
+      if (edited || reopened) changed += 1;
+      patch("agent_openings", String(old.id), {
+        title: raw.title,
+        location: raw.location,
+        url: raw.url,
+        apply_url: raw.applyUrl,
+        description,
+        deadline_at: deadlineAt,
+        posted_at: raw.postedAt ?? old.posted_at,
+        verified_at: now,
+        closed_at: null,
+        state: "open",
+        missed: 0,
+        material,
+        updated_token: token,
+        ...(detail?.questions
+          ? { questions: JSON.stringify(detail.questions) }
+          : {}),
+        ...(edited || reopened
+          ? {
+              changed_at: now,
+              change_note: reopened
+                ? "Opened again after closing"
+                : describeChange(old, { ...raw, deadlineAt }, description),
+            }
+          : {}),
+      });
+    }
+    for (const [key, row] of known) {
+      if (seen.has(key) || row.state === "closed") continue;
+      const missed = Number(row.missed) + 1;
+      if (missed >= 2) closed += 1;
+      patch("agent_openings", String(row.id), {
+        missed,
+        state: missed >= 2 ? "closed" : "unconfirmed",
+        closed_at: missed >= 2 ? now : null,
+      });
+    }
+  });
+  return { added, changed, closed };
+}
+
+function findRepost(
+  employer: string,
+  raw: RawOpening,
+  key: string,
+): string | null {
+  const since = new Date(Date.now() - 150 * 86_400_000).toISOString();
+  const wanted = titleKey(employer, raw.title);
+  const match = all(
+    "SELECT id,title,location FROM agent_openings WHERE tenant_id=? AND employer=? AND state='closed' AND closed_at>? AND key<>?",
+    tenant(),
+    employer,
+    since,
+    key,
+  ).find(
+    (row) =>
+      titleKey(employer, String(row.title)) === wanted &&
+      flat(String(row.location)) === flat(raw.location),
+  );
