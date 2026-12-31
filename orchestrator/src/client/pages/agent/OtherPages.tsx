@@ -428,6 +428,7 @@ export function CoachPage() {
     <>
       <Head
         title="Coach"
+        art="coach"
         action={
           <button
             type="button"
