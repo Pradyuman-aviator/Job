@@ -225,3 +225,19 @@ const smartrecruiters: Feed = {
       updatedToken: job.releasedDate ?? null,
     }));
   },
+  async detail(token, jobId) {
+    const job = await getJson<{
+      jobAd?: { sections?: Record<string, { title?: string; text?: string }> };
+    }>(
+      `https://api.smartrecruiters.com/v1/companies/${slug(token)}/postings/${slug(jobId)}`,
+    );
+    return {
+      description: Object.values(job.jobAd?.sections ?? {})
+        .map(
+          (section) =>
+            `${section.title ?? ""}\n${htmlToText(section.text ?? "")}`,
+        )
+        .join("\n\n")
+        .trim(),
+      questions: null,
+    };
