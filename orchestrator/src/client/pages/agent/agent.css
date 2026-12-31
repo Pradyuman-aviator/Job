@@ -295,3 +295,11 @@
   opacity: 0.55;
   cursor: default;
 }
+.ja label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+.ja label .soft {
+  font-weight: 400;
+}
