@@ -75,7 +75,7 @@ ${description.slice(0, 14_000)}`;
 const INDIA =
   /\bindia\b|bengaluru|bangalore|hyderabad|mumbai|pune|gurgaon|gurugram|noida|delhi|chennai|\bapac\b|\basia\b|anywhere|worldwide|global|any (?:country|location)/i;
 const ELSEWHERE =
-  /united states|\bu\.?s\.?a?\b|canada|united kingdom|\buk\b|europe|\beu\b|\bemea\b|germany|france|australia|singapore|japan|latin america|latam|brazil|americas?/i;
+  /united states|\bu\.?s\.?a?\b|,\s?(?:CA|NY|WA|TX|MA|CO|IL|GA|NC|NJ|DC)\b|san francisco|new york|\bnyc\b|seattle|menlo park|palo alto|mountain view|canada|toronto|vancouver|united kingdom|\buk\b|london|europe|\beu\b|\bemea\b|ireland|dublin|germany|berlin|munich|france|paris|spain|netherlands|amsterdam|poland|warsaw|serbia|belgrade|switzerland|zurich|israel|tel aviv|australia|sydney|melbourne|singapore|japan|tokyo|thailand|bangkok|latin america|latam|brazil|mexico|americas?/i;
 const STUDY =
   /degree|branch|discipline|stream|\bfield|major|engineer|student|graduat|bachelor|b\.?\s?tech|background/i;
 const EARLIER = /\bby\b|before|earlier|no later|until|up to/i;
