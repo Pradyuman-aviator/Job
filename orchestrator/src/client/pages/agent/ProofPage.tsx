@@ -168,3 +168,29 @@ function Item({ item }: { item: ProofItem }) {
         sourceUrl: String(data.get("url")).trim() || null,
         status: "confirmed",
       },
+      { onSuccess: () => setEditing(false) },
+    );
+  };
+  if (editing)
+    return (
+      <li>
+        <form className="ja-form" onSubmit={submit}>
+          <label>
+            What you did
+            <textarea name="text" required defaultValue={item.text} />
+          </label>
+          <label>
+            Link to it
+            <input name="url" type="url" defaultValue={item.sourceUrl ?? ""} />
+          </label>
+          <div className="ja-actions">
+            <button type="submit" className="main">
+              Save and confirm
+            </button>
+            <button type="button" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </li>
+    );
