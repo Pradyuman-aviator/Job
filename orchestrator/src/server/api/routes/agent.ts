@@ -13,6 +13,12 @@ import { addLink, discoverEmployers, prettify } from "@server/agent/discover";
 import { compareRules, evaluateAll, evaluateOne } from "@server/agent/evaluate";
 import { feedFor } from "@server/agent/feeds";
 import { checkOpenForm, openAndFill } from "@server/agent/fill";
+import {
+  employerKey,
+  hiddenKeys,
+  hideEmployer,
+  listHidden,
+} from "@server/agent/hidden";
 import { readJobAddress } from "@server/agent/identity";
 import {
   addEmail,
