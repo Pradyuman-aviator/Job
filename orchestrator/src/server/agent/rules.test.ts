@@ -289,3 +289,17 @@ describe("deadlines and email", () => {
   });
 });
 
+describe("reading outside text", () => {
+  it("reads a LaTeX resume without its commands", () => {
+    const resume = parseResume(String.raw`\begin{document}
+\section{Experience}
+\resumeSubheading{Portal}{Jun 2026}{Contributor $|$ Java, SQL}{Remote}
+\resumeItem{Fixed \textbf{2 bugs} in \texttt{/api/studies}. \href{https://example.com/pr}{[PR]}}
+\section{Technical Skills}
+\begin{itemize}\small\item{\textbf{Languages:} Java, Python \\ \textbf{Tools:} Docker}\end{itemize}
+\end{document}`);
+    expect(resume.items).toEqual([
+      { group: "Portal | Java, SQL", text: "Fixed 2 bugs in /api/studies.", url: "https://example.com/pr" },
+    ]);
+    expect(resume.listed.sort()).toEqual(["Docker", "Java", "Python"]);
+  });
