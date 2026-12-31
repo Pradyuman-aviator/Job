@@ -61,3 +61,18 @@ describe("postings the rules could not settle", () => {
         place_quote: "This remote role is for people in Canada",
         india_allowed: "no",
       },
+      POSTING,
+    );
+    expect(good.degree?.anyBranch).toBe(true);
+    expect(good.place?.india).toBe(false);
+    const invented = checkReading(
+      {
+        ...nothing,
+        batch_quote: "Open to the 2028 batch",
+        batch_from: 2028,
+        batch_to: 2028,
+        years_quote: "Zero experience is fine",
+        years_minimum: 3,
+        place_quote: "This remote role is for people in Canada",
+        india_allowed: "yes",
+      },
