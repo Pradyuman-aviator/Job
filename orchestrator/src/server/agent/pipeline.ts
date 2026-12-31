@@ -68,6 +68,7 @@ export async function readOne(id: string, model: string): Promise<boolean> {
   const opening = getOpening(id);
   if (!opening?.description) return false;
   const reply = await chat({
+    model,
     messages: [
       {
         role: "system",
