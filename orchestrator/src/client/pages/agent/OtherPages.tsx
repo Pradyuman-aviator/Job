@@ -787,17 +787,19 @@ const PARTS: Array<[keyof QwenParts, string]> = [
 const LOOKED = { found: "Jobs found", none: "No match", failed: "Not read" };
 
 function QwenPanel() {
-  const query = useAgent<{ parts: QwenParts; work: QwenWork; model: string }>(
-    "/qwen",
-    5_000,
-  );
+  const query = useAgent<{
+    parts: QwenParts;
+    work: QwenWork;
+    model: string;
+    reader: string;
+  }>("/qwen", 5_000);
   const save = useAct(
     (parts: QwenParts) => send("PUT", "/qwen", parts),
     "Saved",
   );
   const start = useAct(() => send("POST", "/qwen/run"), "Qwen has started");
   if (!query.data) return <Loading query={query} />;
-  const { parts, work, model } = query.data;
+  const { parts, work, model, reader } = query.data;
   return (
     <section id="qwen">
       <h2>Where Qwen helps</h2>
@@ -806,6 +808,9 @@ function QwenPanel() {
           The app reads feeds, applies clear rules and types your answers by
           itself. Qwen ({model}) runs on this laptop and gets only what the
           rules cannot settle. It never hides a job and never submits.
+          {reader !== model
+            ? ` ${reader}, a version trained for this, reads the postings.`
+            : null}
         </p>
         {PARTS.map(([key, label]) => (
           <label key={key} className="check">
