@@ -356,7 +356,9 @@ describe("form questions (CloudSEK)", () => {
   });
   it("keeps private and consent questions for you", () => {
     expect(readQuestion("Gender", "X", "").personal).toBe(true);
-    expect(readQuestion("I consent to the privacy policy", "X", "").consent).toBe(true);
+    expect(
+      readQuestion("I consent to the privacy policy", "X", "").consent,
+    ).toBe(true);
   });
   it("asks for work permission per country", () => {
     const us = readQuestion("Are you authorized to work in the United States?", "X", "Remote");
