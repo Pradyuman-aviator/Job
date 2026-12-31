@@ -134,3 +134,67 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     }))
     .sort((a, b) => Number(b.required) - Number(a.required));
 
+  const resumeEdits: Packet["resumeEdits"] = [];
+  const groups = [...new Set(lead.map((item) => item.group))];
+  if (groups[0])
+    resumeEdits.push({
+      change: `Put ${plainGroup(groups[0])} first`,
+      because: `It covers ${lead[0].skills.filter((skill) => need.has(skill)).join(", ") || lead[0].domains.join(", ")}, which this posting asks for.`,
+    });
+  const listed = listedSkills();
+  const unlisted = evidence.filter(
+    (item) => item.proof && !listed.includes(item.need),
+  );
+  if (unlisted.length > 0)
+    resumeEdits.push({
+      change: `Add ${unlisted.map((item) => item.need).join(", ")} to your skills line`,
+      because:
+        "You have confirmed proof, but the skills line does not name it.",
+    });
+  const absent = evidence.filter(
+    (item) => !item.proof && !listed.includes(item.need) && item.required,
+  );
+  if (absent.length > 0)
+    resumeEdits.push({
+      change: `Leave out ${absent.map((item) => item.need).join(", ")}`,
+      because:
+        "The posting asks for it, but you have no proof. Expect the question in an interview.",
+    });
+  for (const item of lead)
+    if (item.linkStatus === "broken")
+      resumeEdits.push({
+        change: `Remove the link beside “${shortClaim(item.text).slice(0, 60)}”`,
+        because: "The page no longer opens for other people.",
+      });
+
+  return {
+    openingId: id,
+    evidence,
+    resumeEdits,
+    leadProof: lead,
+    sheet: buildSheet(
+      questions,
+      opening.employer,
+      opening.location,
+      listAnswers(),
+    ),
+    sheetSource: source,
+    intro: {
+      text,
+      findings: checkClaims(text, proof, listed),
+      to: contact?.name ?? null,
+    },
+    interview: interviewQuestions(evidence, lead),
+  };
+}
+
+function interviewQuestions(
+  evidence: Packet["evidence"],
+  lead: ProofItem[],
+): string[] {
+  const out = lead
+    .slice(0, 3)
+    .map(
+      (item) =>
+        `${plainGroup(item.group)}: “${shortClaim(item.text)}”. What was broken before, what did you try first, and how do you know it worked?`,
+    );
