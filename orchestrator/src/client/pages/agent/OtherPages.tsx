@@ -641,6 +641,8 @@ export function SourcesPage() {
   const state = useAct((input: { id: string; state: string }) =>
     send("PATCH", `/sources/${input.id}`, { state: input.state }),
   );
+  const [find, setFind] = useState("");
+  const [everyone, setEveryone] = useState(false);
   if (!query.data) return <Loading query={query} />;
   const troubled = (source: AgentSource) =>
     ["failed", "suspicious"].includes(source.health);
