@@ -92,3 +92,13 @@ export function evaluate(
         .map((item) => item.skill)
         .join(", ")}`,
     );
+  if (fit.domains.length > 0)
+    why.push(`Close to your work in ${fit.domains[0].toLowerCase()}`);
+  const early = readLevel(opening.title) === "early";
+  if (early) {
+    priority += 12;
+    why.push(
+      /intern/i.test(opening.title)
+        ? "It is an internship"
+        : "Early-career title",
+    );
