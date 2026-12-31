@@ -97,3 +97,25 @@ export function draftIntro(
       : "I can share the code and walk through how it works.",
   ].join("\n\n");
 }
+
+export async function buildPacket(id: string): Promise<Packet | null> {
+  const opening = getOpening(id);
+  const result = evaluateOne(id);
+  if (!opening || !result) return null;
+  const proof = listProof();
+  const confirmed = proof.filter((item) => item.status === "confirmed");
+  const byId = new Map(confirmed.map((item) => [item.id, item]));
+  const need = new Set(result.fit.skills.map((item) => item.skill));
+  const rank = (item: ProofItem) =>
+    item.skills.filter((skill) => need.has(skill)).length * 2 +
+    item.domains.filter((domain) => result.fit.domains.includes(domain))
+      .length *
+      3 +
+    (item.sourceUrl && item.linkStatus !== "broken" ? 1 : 0);
+  const lead = confirmed
+    .map((item) => ({ item, score: rank(item) }))
+    .filter(({ score }) => score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ item }) => item);
+
