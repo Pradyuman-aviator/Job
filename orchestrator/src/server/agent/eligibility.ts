@@ -35,3 +35,11 @@ export type Posting = {
   description: string;
 };
 
+const INDIA =
+  /\b(india|bengaluru|bangalore|hyderabad|mumbai|navi mumbai|pune|gurgaon|gurugram|noida|new delhi|delhi|ncr|chennai|kolkata|ahmedabad|jaipur|kochi|chandigarh|mohali|indore|coimbatore|trivandrum|thiruvananthapuram|karnataka|telangana|maharashtra|haryana|tamil nadu|himachal)\b/i;
+const REMOTE = /\b(remote|anywhere|work from home|wfh|distributed)\b/i;
+const GLOBAL =
+  /\b(anywhere|worldwide|global(?:ly)?|any location|apac|asia|asia[- ]pacific)\b/i;
+
+export type Place = "india" | "remote_open" | "remote_unstated" | "elsewhere";
+
