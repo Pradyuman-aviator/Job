@@ -77,6 +77,18 @@ export function normalizeName(value: string): string {
     .trim();
 }
 
+/** "Rubrik Job Board" and "Gusto, Inc." are board names, not what people say. */
+export function cleanEmployer(value: string): string {
+  const short = value
+    .replace(/\s+(?:job board|careers?|jobs)$/i, "")
+    .replace(
+      /(?:,\s*|\s+)(?:inc|llc|(?:software )?(?:private limited|pvt\.? ltd)|ltd|limited)\.?$/i,
+      "",
+    )
+    .trim();
+  return short || value.trim();
+}
+
 export function normalizeTitle(value: string): string {
   return value
     .toLowerCase()
