@@ -394,8 +394,8 @@ describe("generateTailoring", () => {
       success: true,
       data: {
         summary: "backend builder",
-        headline: "Principal Engineer",
-        skills: [{ name: "Backend", keywords: ["TypeScript", "Node.js"] }],
+        headline: "Engineer",
+        skills: [{ name: "Backend", keywords: ["TypeScript"] }],
       },
     });
   });
