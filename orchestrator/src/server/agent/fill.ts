@@ -211,3 +211,22 @@ export async function openAndFill(
   );
   return report;
 }
+
+/** Reads the form again after you finished it. Nothing on it is changed. */
+export async function checkOpenForm(
+  job: Job,
+  answers: SavedAnswer[],
+): Promise<FormCheck> {
+  const page = open.get(job.id);
+  if (!page || page.isClosed())
+    throw new Error("The form is not open. Fill it from here first.");
+  if (!FORM_HOSTS.test(new URL(page.url()).hostname))
+    throw new Error("That window has moved to another site.");
+  return checkForm(
+    await readFields(page),
+    answers,
+    job,
+    listMatches(),
+    checker(),
+  );
+}
