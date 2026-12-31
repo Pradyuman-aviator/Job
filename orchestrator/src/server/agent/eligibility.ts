@@ -658,3 +658,12 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
     text,
     /\b(?:security clearance|(?:us|u\.s\.) citizen\w*|citizenship (?:is )?required|(?:not|unable to|cannot|don't) (?:offer |provide )?sponsor\w*|no (?:visa )?sponsorship)\b[^.\n]{0,80}/i,
   );
+  if (auth && readPlace(post.location) !== "india")
+    out.push(
+      check(
+        "workAuth",
+        "Right to work",
+        /clearance|citizen/i.test(auth.text) ? "excluded" : "missing",
+        "The posting limits who can legally work in this role.",
+        { excerpt: auth.excerpt, resolveBy: "employer" },
+      ),
