@@ -147,3 +147,12 @@ describe("oddly worded form questions", () => {
     expect(isSafeMatch("Why do you want this job?", "heard_from")).toBe(false);
     expect(isSafeMatch("Best number to reach you", "phone")).toBe(true);
   });
+
+  it("uses a match, says who made it, and keeps fixed patterns first", () => {
+    const label = "Best number to reach you *";
+    const matches = { "Best number to reach you": "phone", Email: "phone" };
+    expect(readQuestion(label, "", "").intent).toBeNull();
+    expect(readQuestion(label, "", "", matches)).toMatchObject({
+      intent: "phone",
+      guessed: true,
+    });
