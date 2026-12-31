@@ -53,3 +53,10 @@ export function payRanges(
       "Monthly stipend",
       pay.map((item) => item.stipend),
     ),
+    ...row(
+      "Yearly CTC",
+      pay.map((item) => item.ctc),
+    ),
+  ];
+}
+
