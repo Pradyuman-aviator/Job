@@ -13,7 +13,7 @@ const buttonVariants = cva(
           "edge-yellow text-primary-foreground hover:saturate-125 hover:brightness-95",
         destructive: "edge-red bg-card text-destructive hover:bg-accent",
         outline:
-          "border border-input shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "edge-chip bg-card hover:bg-accent hover:text-accent-foreground",
         secondary:
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
