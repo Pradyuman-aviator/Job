@@ -163,6 +163,10 @@ describe("eligibility", () => {
   });
   it("reads experience, and ignores company age", () => {
     expect(readYears("3+ years of experience with Go")?.years).toBe(3);
+    expect(
+      readYears("Join our platform team. Requires 2+ years of experience.")
+        ?.years,
+    ).toBe(2);
     expect(readYears("0-2 years of professional experience")?.years).toBe(0);
     expect(readYears("We have been building software for over 10 years")).toBeNull();
   });
