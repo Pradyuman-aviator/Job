@@ -323,3 +323,198 @@ function backlogs(text: string, facts: Facts): EligibilityCheck | null {
   );
 }
 
+/** Lowest number of years asked of the applicant. */
+export function readYears(
+  text: string,
+): { years: number; excerpt: string } | null {
+  const pattern =
+    /\b(?:minimum(?: of)?|at least|over|around)?\s*(\d{1,2})(?:\.\d)?\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*\+?\s*)?(?:years?|yrs?)\b(?!\s*(?:old|ago|contract|bond|degree|program))([^.\n]{0,80})/gi;
+  let best: { years: number; excerpt: string } | null = null;
+  for (const match of text.matchAll(pattern)) {
+    const around =
+      text.slice(Math.max(0, match.index - 70), match.index) + match[0];
+    if (
+      !/experience|exp\b|working|hands[- ]on|building|professional|industry|software|engineering|development/i.test(
+        around,
+      )
+    )
+      continue;
+    if (
+      /\b(our|we have|we've|company|founded|for over|past|last|graduat\w+ within|within)\b/i.test(
+        around.slice(0, 90),
+      )
+    )
+      continue;
+    const years = Number(match[1]);
+    if (years > 20) continue;
+    // Several lines usually list separate skills. The strictest one governs.
+    if (!best || years > best.years)
+      best = { years, excerpt: excerptAt(text, match.index, match[0].length) };
+  }
+  return best;
+}
+
+const EARLY =
+  /\b(intern(?:ship)?|graduate|new grad|fresher|freshers|entry[- ]level|early career|campus|trainee|apprentice|junior|jr\.?|sde[- ]?(?:1|i)\b|engineer[- ]?(?:1|i)\b|associate (?:software|developer|engineer))\b/i;
+const SENIOR =
+  /\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect|distinguished|fellow|chief|(?:sde|engineer|developer|swe)[- ]?(?:2|3|4|ii|iii|iv)|sme)\b/i;
+
+export function readLevel(title: string): "early" | "senior" | "open" {
+  // "Senior Associate" is senior; "Associate Software Engineer" is not.
+  if (/\bintern(?:ship)?\b/i.test(title)) return "early";
+  if (SENIOR.test(title)) return "senior";
+  return EARLY.test(title) ? "early" : "open";
+}
+
+function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
+  const out: EligibilityCheck[] = [];
+  const level = readLevel(post.title);
+  if (level === "senior")
+    out.push(
+      check(
+        "seniority",
+        "Level",
+        rules.allowSenior ? "preference" : "excluded",
+        "The title is a senior or lead role.",
+        { excerpt: post.title },
+      ),
+    );
+  const years = readYears(post.description);
+  if (years) {
+    const over = years.years > rules.maxYears;
+    out.push(
+      check(
+        "experience",
+        "Experience",
+        over ? (level === "early" ? "conflict" : "excluded") : "satisfied",
+        over && level === "early"
+          ? `Title is early-career, yet it asks for ${years.years}+ years.`
+          : `Asks for ${years.years}+ years. Your rule allows up to ${rules.maxYears}.`,
+        {
+          excerpt: years.excerpt,
+          resolveBy: over && level === "early" ? "employer" : "nobody",
+        },
+      ),
+    );
+  } else {
+    out.push(
+      check(
+        "experience",
+        "Experience",
+        level === "early" ? "satisfied" : "missing",
+        level === "early"
+          ? "Early-career role with no years stated."
+          : "No years of experience stated.",
+        { resolveBy: level === "early" ? "nobody" : "employer" },
+      ),
+    );
+  }
+  return out;
+}
+
+function location(
+  post: Posting,
+  facts: Facts,
+  rules: AgentRules,
+): EligibilityCheck {
+  const label = "Location";
+  const place = readPlace(post.location);
+  const limited = find(
+    post.description,
+    /\b(?:must (?:be|reside|live|work)|only (?:open to|considering|accept\w*|hir\w+)|residents? of|located in|based in|authori[sz]ed to work in|eligible to work in)\b[^.\n]{0,60}\b(united states|u\.?s\.?a?\b|canada|united kingdom|uk|europe|eu\b|germany|australia|singapore|latam|brazil)/i,
+  );
+  if (place === "elsewhere")
+    return check(
+      "location",
+      label,
+      "excluded",
+      `Listed for ${post.location}, not India.`,
+      {
+        excerpt: post.location,
+      },
+    );
+  if (limited && !INDIA.test(limited.excerpt))
+    return place === "india"
+      ? check(
+          "location",
+          label,
+          "conflict",
+          `Listed for ${post.location}, but the text limits it elsewhere.`,
+          {
+            excerpt: limited.excerpt,
+            resolveBy: "employer",
+          },
+        )
+      : check(
+          "location",
+          label,
+          "excluded",
+          "Remote, but limited to another country.",
+          {
+            excerpt: limited.excerpt,
+          },
+        );
+  if (place === "remote_unstated") {
+    const india = find(post.description, INDIA);
+    if (india && /hir|based|locat|remote|office|team/i.test(india.excerpt))
+      return check("location", label, "satisfied", "The text mentions India.", {
+        excerpt: india.excerpt,
+      });
+    return check(
+      "location",
+      label,
+      rules.includeRemoteUnstated ? "missing" : "excluded",
+      "Remote, but no hiring country is stated.",
+      { excerpt: post.location || null, resolveBy: "employer" },
+    );
+  }
+  if (place === "remote_open")
+    return check(
+      "location",
+      label,
+      "satisfied",
+      "Remote across a region that includes India.",
+      {
+        excerpt: post.location,
+      },
+    );
+  if (REMOTE.test(post.location))
+    return check("location", label, "satisfied", "Remote in India.", {
+      excerpt: post.location,
+    });
+  if (facts.cities.length === 0 && facts.relocate === null)
+    return check(
+      "location",
+      label,
+      "missing",
+      `On site or hybrid in ${post.location}. Your cities are not confirmed.`,
+      {
+        excerpt: post.location,
+        resolveBy: "you",
+        needsAnswer: "cities",
+      },
+    );
+  const near = facts.cities.some((city) => sameCity(post.location, city));
+  if (
+    near ||
+    /any|anywhere/i.test(facts.cities.join(" ")) ||
+    facts.relocate === "yes"
+  )
+    return check(
+      "location",
+      label,
+      "satisfied",
+      `${post.location} works for you.`,
+      { excerpt: post.location },
+    );
+  return check(
+    "location",
+    label,
+    "preference",
+    `${post.location} is outside your preferred cities.`,
+    {
+      excerpt: post.location,
+    },
+  );
+}
+
