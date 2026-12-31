@@ -433,3 +433,14 @@ export function addSource(
     added_via: via,
     added_at: nowIso(),
   });
+  return id;
+}
+
+export function getSource(id: string): SourceRow | null {
+  return (
+    (get(
+      "SELECT * FROM agent_sources WHERE id=? AND tenant_id=?",
+      id,
+      tenant(),
+    ) as unknown as SourceRow) ?? null
+  );
