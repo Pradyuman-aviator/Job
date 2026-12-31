@@ -178,3 +178,14 @@ describe("finding people to ask", () => {
       isEmployersOrg({ ...org, name: "Acme Fans", login: "fans" }, "Acme"),
     ).toBe(false);
   });
+
+  it.each([
+    ["@acme", "", true],
+    ["Acme Inc, Pune", "", true],
+    ["Globex", "", false],
+    [null, "Loves tea", null],
+    [null, "Ex-Acme, now travelling", false],
+    ["Acme", "Formerly at Acme", false],
+  ])("reads company %s and bio “%s”", (company, bio, expected) =>
+    expect(worksThere({ company, bio }, "Acme", "acme")).toBe(expected));
+
