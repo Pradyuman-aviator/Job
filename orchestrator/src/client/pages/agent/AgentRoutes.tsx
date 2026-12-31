@@ -1,4 +1,5 @@
-import { hasAuthenticatedSession } from "@client/api";
+import { getAuthBootstrapStatus, hasAuthenticatedSession } from "@client/api";
+import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { type Location, Navigate, Route, Routes } from "react-router-dom";
 import { AppModeContext } from "@/client/components/layout";
