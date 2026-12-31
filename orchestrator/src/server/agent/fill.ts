@@ -98,3 +98,15 @@ export async function fillPage(
       } else skip("No saved answer");
       continue;
     }
+    const saved = answers.find(
+      (item) =>
+        item.intent === read.intent &&
+        item.context === read.context &&
+        !item.stale,
+    );
+    if (!saved) skip("No saved answer");
+    else if (info.value) skip("Already filled");
+    else if (!PLAIN.has(saved.intent) || INTENT.get(saved.intent)?.sensitive)
+      skip(
+        `Your saved answer is ${saved.value}. Check it and type it yourself`,
+      );
