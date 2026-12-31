@@ -432,11 +432,12 @@
   font: inherit;
   font-weight: 450;
   width: 100%;
-  min-height: 2.6rem;
-  padding: 0.45rem 0.7rem;
-  border: 1.5px solid #7d959a;
-  border-radius: 3px;
-  background: #fff;
+  min-height: 2.7rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid transparent;
+  border-image: var(--edge-field) 48 / 20px / 10px stretch;
+  border-radius: 0.7rem;
+  background: var(--sheet);
   color: var(--ink);
 }
 .ja input:not([type="checkbox"]):not([type="file"]):hover,
