@@ -28,7 +28,7 @@ After that, open **Today**. It holds at most ten jobs, and the same job is not s
 
 ## Finding people to ask
 
-Open a job, choose **Pursue**, then **Find people to ask**. The app reads:
+Open **Referrals** and type a company, or choose **Find people to ask** on a job you are pursuing. A search takes a minute or two. The app reads:
 
 - **GitHub's public API**, without an account: the employer's own organisation, its recent commits and its public members. A commit alone is not enough, because anyone can send code to a public project. The person's profile or public membership must name the employer.
 - **The employer's team page and blog**, through WebCrawler. The local model copies names from the page, and the app drops any name that is not really there.
