@@ -140,3 +140,19 @@ const READABLE = ["gradBatch", "degree", "experience", "location"];
 export const isUnclear = (checks: EligibilityCheck[]) =>
   checks.some((item) => READABLE.includes(item.key) && isOpen(item));
 
+export function applyReading(
+  checks: EligibilityCheck[],
+  reading: Reading | undefined,
+  facts: Facts,
+  maxYears: number,
+): EligibilityCheck[] {
+  if (!reading) return checks;
+  return checks.map((item) => {
+    if (!isOpen(item)) return item;
+    const settle = (ok: boolean, detail: string, quote: string) => ({
+      ...item,
+      state: ok ? ("satisfied" as const) : ("conflict" as const),
+      detail: `Qwen read: ${detail}`,
+      excerpt: quote,
+      resolveBy: ok ? ("nobody" as const) : ("employer" as const),
+    });
