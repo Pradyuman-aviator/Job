@@ -380,7 +380,7 @@
 }
 .ja button:hover,
 .ja .btn:hover {
-  background: #e1eae6;
+  background: var(--hover);
 }
 .ja button.main,
 .ja .btn.main {
