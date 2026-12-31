@@ -1,12 +1,6 @@
 /** Shared contracts for the Job Agent screens and server. */
 
-export type SourceKind =
-  | "greenhouse"
-  | "lever"
-  | "ashby"
-  | "smartrecruiters"
-  | "jobicy"
-  | "manual";
+export type SourceKind = "greenhouse" | "lever" | "ashby" | "jobicy" | "manual";
 
 export type SourceState = "watching" | "candidate" | "paused";
 export type SourceHealth = "never" | "ok" | "failed" | "suspicious";
