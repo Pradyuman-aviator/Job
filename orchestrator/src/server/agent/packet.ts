@@ -42,3 +42,11 @@ async function readQuestions(
         source.token,
         opening.requisitionId,
       );
+      if (detail?.questions?.length) {
+        patch("agent_openings", opening.id, {
+          questions: JSON.stringify(detail.questions),
+        });
+        return {
+          questions: detail.questions,
+          source: "Read from the employer's form",
+        };
