@@ -654,3 +654,22 @@ export async function findReferrers(
   } catch (error) {
     notes.push(`GitHub was not read to the end. ${reason(error)}`);
   }
+  people.push(...github.people);
+  let { site } = github;
+  if (!tools.toolbox)
+    notes.push(
+      "Team pages and blogs were not read, because WebCrawler is off.",
+    );
+  else {
+    try {
+      site ||= (await tools.siteOf?.(job.employer).catch(() => "")) ?? "";
+      if (!site)
+        notes.push(`The website of ${job.employer} is not known here.`);
+      else {
+        const found = await peopleOnSite(
+          job,
+          site,
+          tools.toolbox,
+          tools.ask,
+          onStep,
+        );
