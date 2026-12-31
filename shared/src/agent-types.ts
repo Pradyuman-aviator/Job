@@ -64,3 +64,15 @@ export type EligibilityCheck = {
   /** The answer that would settle it, when it is yours to give. */
   needsAnswer: string | null;
 };
+
+export type Verdict = "eligible" | "check" | "excluded";
+
+export type RoleFamily = "core" | "adjacent" | "off";
+export type FitBand = "strong" | "good" | "stretch" | "weak" | "unread";
+
+export type SkillMatch = {
+  skill: string;
+  required: boolean;
+  proofIds: string[];
+  listed: boolean;
+};
