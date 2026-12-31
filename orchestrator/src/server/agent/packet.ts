@@ -1,0 +1,100 @@
+/** Everything needed for one application, built without a model. */
+
+import * as jobsRepo from "@server/repositories/jobs";
+import type {
+  FormQuestion,
+  Opening,
+  Packet,
+  ProofItem,
+} from "@shared/agent-types";
+import { buildSheet, listAnswers } from "./answers";
+import { checkClaims } from "./claims";
+import { evaluateOne } from "./evaluate";
+import { feedFor } from "./feeds";
+import { listContacts } from "./people";
+import { listedSkills, listProof } from "./proof";
+import { getOpening, getSource } from "./scan";
+import { patch } from "./store";
+
+const USUAL: FormQuestion[] = [
+  "First name",
+  "Last name",
+  "Email",
+  "Phone",
+  "LinkedIn profile",
+  "GitHub link",
+  "When do you graduate?",
+  "Earliest start date",
+].map((label) => ({ label, required: true, type: "input_text" }));
+
+async function readQuestions(
+  opening: Opening,
+): Promise<{ questions: FormQuestion[]; source: string }> {
+  if (opening.questions?.length)
+    return {
+      questions: opening.questions,
+      source: "Read from the employer's form",
+    };
+  const source = opening.sourceId ? getSource(opening.sourceId) : null;
+  if (source?.kind === "greenhouse" && opening.requisitionId) {
+    try {
+      const detail = await feedFor("greenhouse").detail?.(
+        source.token,
+        opening.requisitionId,
+      );
+      if (detail?.questions?.length) {
+        patch("agent_openings", opening.id, {
+          questions: JSON.stringify(detail.questions),
+        });
+        return {
+          questions: detail.questions,
+          source: "Read from the employer's form",
+        };
+      }
+    } catch {
+      // The usual questions below still help when the board is offline.
+    }
+  }
+  return {
+    questions: USUAL,
+    source:
+      "Usual questions. This employer's form could not be read in advance",
+  };
+}
+
+const plainGroup = (group: string) => group.split("|")[0].trim();
+const lower = (text: string) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+/** First full thought of a proof item, short enough for a message. */
+function shortClaim(text: string): string {
+  const first = text.split(/;\s|\.\s|:\s(?=[A-Z/])/)[0].replace(/[.;:]$/, "");
+  return first.length <= 190
+    ? first
+    : `${first.slice(0, first.lastIndexOf(",", 190) > 60 ? first.lastIndexOf(",", 190) : first.lastIndexOf(" ", 190))}`;
+}
+const VERB =
+  /^(built|fixed|added|authored|created|designed|wrote|led|made|shipped|replaced|broke|generated|deployed|developed|implemented|hardened|improved)\b/i;
+
+export function draftIntro(
+  opening: Opening,
+  lead: ProofItem[],
+  to: string | null,
+): string {
+  const claims = lead
+    .filter((item) => VERB.test(item.text))
+    .slice(0, 2)
+    .map((item) => {
+      const where = plainGroup(item.group);
+      const claim = lower(shortClaim(item.text));
+      return `For ${where}, I ${claim}.`;
+    });
+  return [
+    `Hi${to ? ` ${to.split(" ")[0]}` : ""},`,
+    `I am applying for ${opening.title} at ${opening.employer}${opening.requisitionId && opening.sourceId ? ` (job ${opening.requisitionId.slice(0, 12)})` : ""}.`,
+    ...claims,
+    to
+      ? "Is this role still open for someone at my stage? I would value any advice before I apply."
+      : "I can share the code and walk through how it works.",
+  ].join("\n\n");
+}
+
