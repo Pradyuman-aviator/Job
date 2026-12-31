@@ -238,3 +238,11 @@ export function PeoplePage() {
       send<{ added: number; rows: number }>("POST", "/people/import", { text }),
     (result) => `${plural(result.added, "person", "people")} added`,
   );
+  const add = useAct(
+    (body: Record<string, string>) => send("POST", "/people", body),
+    "Person added",
+  );
+  const messaged = useAct(
+    (id: string) => send("POST", `/people/${id}/messaged`),
+    "Noted",
+  );
