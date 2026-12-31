@@ -43,3 +43,15 @@ const GLOBAL =
 
 export type Place = "india" | "remote_open" | "remote_unstated" | "elsewhere";
 
+export function readPlace(location: string): Place {
+  if (INDIA.test(location)) return "india";
+  if (REMOTE.test(location)) {
+    if (GLOBAL.test(location.replace(/remote/gi, ""))) return "remote_open";
+    const rest = location
+      .replace(
+        /remote|work from home|wfh|distributed|hybrid|friendly|first/gi,
+        "",
+      )
+      .replace(/[^a-z]/gi, "");
+    return rest ? "elsewhere" : "remote_unstated";
+  }
