@@ -419,3 +419,12 @@
   padding: 0.6rem 0;
   border-top: 1px solid var(--line);
 }
+.ja-plan li::before {
+  content: counter(step);
+  font: 600 1.05rem / 1.4 var(--head);
+}
+.ja-plan small {
+  grid-column: 2 / -1;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
