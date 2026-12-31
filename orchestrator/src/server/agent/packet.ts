@@ -160,3 +160,10 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       because:
         "The posting asks for it, but you have no proof. Expect the question in an interview.",
     });
+  for (const item of lead)
+    if (item.linkStatus === "broken")
+      resumeEdits.push({
+        change: `Remove the link beside “${shortClaim(item.text).slice(0, 60)}”`,
+        because: "The page no longer opens for other people.",
+      });
+
