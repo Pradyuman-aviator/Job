@@ -198,3 +198,15 @@ function interviewQuestions(
       (item) =>
         `${plainGroup(item.group)}: “${shortClaim(item.text)}”. What was broken before, what did you try first, and how do you know it worked?`,
     );
+  for (const item of evidence
+    .filter((entry) => entry.required && entry.proof)
+    .slice(0, 3))
+    out.push(
+      `Where have you used ${item.need}, and what would you do differently now?`,
+    );
+  for (const item of evidence
+    .filter((entry) => entry.required && !entry.proof)
+    .slice(0, 2))
+    out.push(
+      `You have not shown ${item.need} yet. How would you learn enough in your first two weeks?`,
+    );
