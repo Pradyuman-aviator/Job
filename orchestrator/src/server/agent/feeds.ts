@@ -241,3 +241,16 @@ const smartrecruiters: Feed = {
         .trim(),
       questions: null,
     };
+  },
+};
+
+type JobicyJob = {
+  id: number;
+  url: string;
+  jobTitle: string;
+  companyName: string;
+  jobGeo?: string;
+  jobDescription?: string;
+  pubDate?: string;
+  expiryDate?: string;
+};
