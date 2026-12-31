@@ -95,3 +95,39 @@ export function TodayPage() {
               : "Check for new jobs"}
           </button>
         }
+      >
+        {status.finishedAt
+          ? `${plural(brief.queue.length, "job")} to review. Employers checked ${ago(status.finishedAt).toLowerCase()}.`
+          : "The first check takes about a minute."}
+        {counts.failedSources > 0 ? (
+          <>
+            {" "}
+            <Link to="/sources">
+              {plural(counts.failedSources, "employer")} could not be checked
+            </Link>
+            .
+          </>
+        ) : null}
+      </Head>
+      <div className="ja-two side-first">
+        <div className="ja-stack" id="queue">
+          <Setup brief={brief} />
+          {brief.queue.map((item) => (
+            <OpeningCard key={item.opening.id} item={item} />
+          ))}
+          {brief.queue.length === 0 ? (
+            running || !status.finishedAt ? (
+              <Empty art="look" title="Looking at employers' own job pages">
+                {status.total > 0
+                  ? `${status.done} of ${status.total} checked, ${plural(status.found, "new opening")} so far.`
+                  : "Your first list appears here when the check ends."}
+              </Empty>
+            ) : (
+              <Empty
+                art="look"
+                title="That is everything for today"
+                action={
+                  <Link className="btn" to="/openings">
+                    Browse all openings
+                  </Link>
+                }
