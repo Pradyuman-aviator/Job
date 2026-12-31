@@ -8,7 +8,7 @@ export function Entry({ children }: { children: ReactNode }) {
     <main className="ja ja-entry">
       <div className="ja-entry-art">
         <p className="ja-brand">Job</p>
-        <img src="/doodles/look.webp" alt="" />
+        <Doodle scene="look" />
         <p>
           Finds software jobs you can really apply to, and gets each application
           ready. You press Submit.
