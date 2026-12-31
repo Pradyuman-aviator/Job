@@ -333,3 +333,83 @@ function PacketView({ id }: { id: string }) {
               onSuccess: ({ jobId }) => navigate(`/job/${jobId}`),
             })
           }
+        >
+          Tailor the resume in JobOps
+        </button>
+        <p className="small soft">
+          Optional. Tailoring there needs an AI model.
+        </p>
+      </section>
+      <section>
+        <h2>Answer sheet</h2>
+        <p className="soft">
+          {packet.sheetSource}. {ready} of{" "}
+          {plural(packet.sheet.length, "answer")} ready.
+        </p>
+        <ul className="ja-list">
+          {packet.sheet.map((row) => (
+            <li key={row.question} className="ja-item">
+              <div>
+                <h3>
+                  {row.question.replace(/\*$/, "")}
+                  {row.required ? "" : " (optional)"}
+                </h3>
+                {row.value ? <p>{row.value}</p> : null}
+                <p className="small soft">{row.note}</p>
+              </div>
+              {row.value ? (
+                <button
+                  type="button"
+                  onClick={() => void copy(row.value ?? "", "Answer")}
+                >
+                  Copy
+                </button>
+              ) : row.status === "needs_you" && row.intent ? (
+                <Link to="/questions">Answer</Link>
+              ) : (
+                <span className="soft small">You fill this</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="ja-actions" style={{ marginTop: "0.8rem" }}>
+          <button
+            type="button"
+            disabled={fill.isPending}
+            onClick={() => fill.mutate(undefined, { onSuccess: setReport })}
+          >
+            {fill.isPending
+              ? "Filling the form"
+              : "Fill the simple fields for me"}
+          </button>
+        </div>
+        <p className="small soft">
+          Opens a separate Chrome window. It stops before Submit, and leaves
+          CAPTCHAs, pay and private questions to you.
+        </p>
+        {report ? (
+          <output className="ja-note">
+            Filled {plural(report.filled.length, "field")}.
+            {report.left.length > 0
+              ? ` Left for you: ${report.left.map((row) => row.label).join(", ")}.`
+              : ""}
+          </output>
+        ) : null}
+      </section>
+      {packet.intro ? <Intro intro={packet.intro} /> : null}
+      <section>
+        <h2>Practise these</h2>
+        {packet.interview.length === 0 ? (
+          <p className="soft">
+            Confirm some proof to get questions about your own work.
+          </p>
+        ) : (
+          <ul className="ja-list">
+            {packet.interview.map((question) => (
+              <li key={question}>{question}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
