@@ -89,3 +89,96 @@ export type RoleFit = {
 export type OpeningState = "open" | "unconfirmed" | "closed";
 export type Decision = "pursue" | "later" | "skip";
 
+export type Opening = {
+  id: string;
+  key: string;
+  sourceId: string | null;
+  sourceKind: SourceKind;
+  sourceLabel: string;
+  employer: string;
+  requisitionId: string | null;
+  title: string;
+  location: string;
+  url: string;
+  applyUrl: string;
+  description: string;
+  postedAt: string | null;
+  firstSeenAt: string;
+  changedAt: string | null;
+  verifiedAt: string | null;
+  closedAt: string | null;
+  deadlineAt: string | null;
+  state: OpeningState;
+  route: "watched" | "unfamiliar" | "manual";
+  decision: Decision | null;
+  decidedAt: string | null;
+  laterUntil: string | null;
+  changeNote: string | null;
+  firstShownOn: string | null;
+  repostOf: string | null;
+  questions: FormQuestion[] | null;
+};
+
+export type FormQuestion = { label: string; required: boolean; type: string };
+
+export type EvaluatedOpening = {
+  opening: Omit<Opening, "description">;
+  checks: EligibilityCheck[];
+  verdict: Verdict;
+  fit: RoleFit;
+  priority: number;
+  why: string[];
+  blockers: string[];
+  nextAction: string;
+  minutes: number;
+  connections: number;
+  siblings: Array<{
+    id: string;
+    location: string;
+    requisitionId: string | null;
+  }>;
+};
+
+export type AnswerUnit =
+  | "text"
+  | "month"
+  | "date"
+  | "yes_no"
+  | "inr_per_month"
+  | "inr_per_year"
+  | "days"
+  | "number"
+  | "list";
+
+export type IntentDefinition = {
+  id: string;
+  label: string;
+  help: string;
+  unit: AnswerUnit;
+  /** Days before the answer should be confirmed again. */
+  freshDays: number | null;
+  /** Always shown for approval on each form, even when saved. */
+  sensitive: boolean;
+};
+
+export type SavedAnswer = {
+  intent: string;
+  context: string;
+  value: string;
+  unit: AnswerUnit;
+  approvedAt: string;
+  expiresAt: string | null;
+  stale: boolean;
+};
+
+export type PendingQuestion = {
+  intent: string;
+  context: string;
+  label: string;
+  help: string;
+  unit: AnswerUnit;
+  wordings: string[];
+  affects: Array<{ id: string; title: string; employer: string }>;
+  staleValue: string | null;
+};
+
