@@ -782,3 +782,18 @@ function RulesForm() {
               onChange={(event) =>
                 set({ maxYears: Number(event.target.value) })
               }
+            >
+              {[0, 1, 2, 3, 4].map((years) => (
+                <option key={years} value={years}>
+                  {years}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Jobs to review a day
+            <select
+              value={rules.dailyLimit}
+              onChange={(event) =>
+                set({ dailyLimit: Number(event.target.value) })
+              }
