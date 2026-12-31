@@ -136,3 +136,15 @@ export function buildToday(context: Context = readContext()): TodayBrief {
       .filter((item) => item.state !== "preparing")
       .map((item) => item.openingId),
   );
+
+  const shownToday = list.filter((item) => item.opening.firstShownOn === day);
+  const pool = possible.filter(
+    (item) => !item.opening.firstShownOn && !item.opening.decision,
+  );
+  const hasProof = context.proof.some((item) => item.status === "confirmed");
+  const fresh = chooseQueue(
+    pool,
+    shownToday,
+    context.rules.dailyLimit,
+    hasProof,
+  );
