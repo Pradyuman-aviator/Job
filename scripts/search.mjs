@@ -161,3 +161,9 @@ search: {formats: [html, json]}
     console.error(
       `Web search is off: ${error.message}. The rest of the app works. Start the app again to retry.`,
     ),
+  );
+  return () => {
+    stopped = true;
+    child?.kill();
+  };
+}
