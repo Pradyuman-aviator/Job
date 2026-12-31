@@ -6,6 +6,7 @@
 import type {
   Opening,
   ProofItem,
+  Referrals,
   Referrer,
   ReferrerSearch,
 } from "@shared/agent-types";
