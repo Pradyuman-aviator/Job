@@ -44,3 +44,18 @@ async function assertPublic(url: URL): Promise<void> {
   )
     throw new Error("This link points to a private address");
 }
+
+/** Follows redirects one at a time so each hop is checked. */
+export async function publicFetch(
+  raw: string,
+  options: { timeoutMs?: number } = {},
+): Promise<Response> {
+  let url = new URL(raw);
+  const signal = AbortSignal.timeout(options.timeoutMs ?? 20_000);
+  for (let hop = 0; hop < 6; hop += 1) {
+    await assertPublic(url);
+    const response = await fetch(url, {
+      headers: HEADERS,
+      redirect: "manual",
+      signal,
+    });
