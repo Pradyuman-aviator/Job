@@ -90,7 +90,14 @@ export async function openCrawler(
       args,
       cwd,
       stderr: "ignore",
-      env: { ...getDefaultEnvironment(), WEBCRAWLER_TOOLS: "core" },
+      env: {
+        ...getDefaultEnvironment(),
+        WEBCRAWLER_TOOLS: "core",
+        // Your own search engine on this computer. See scripts/search.mjs.
+        ...(process.env.WEBCRAWLER_SEARXNG_URL
+          ? { WEBCRAWLER_SEARXNG_URL: process.env.WEBCRAWLER_SEARXNG_URL }
+          : {}),
+      },
     }),
   );
   const { tools } = await client.listTools();

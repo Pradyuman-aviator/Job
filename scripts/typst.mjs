@@ -1,15 +1,9 @@
 // Resume PDFs are made on this computer by Typst, a free program (Apache-2.0).
 // It is fetched once from its official release and checked before it is used.
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { getArchive } from "./get.mjs";
 
 const VERSION = "0.14.2";
 const FILES = {
@@ -63,24 +57,11 @@ export async function findTypst(root) {
   const [asset, sha256] = file;
   try {
     console.log("Getting Typst, which makes the resume PDFs. Only once.");
-    const response = await fetch(
+    await getArchive(
       `https://github.com/typst/typst/releases/download/v${VERSION}/${asset}`,
-      { signal: AbortSignal.timeout(180_000) },
+      folder,
+      { sha256 },
     );
-    if (!response.ok) throw new Error(`the download said ${response.status}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (createHash("sha256").update(bytes).digest("hex") !== sha256)
-      throw new Error("the file is not the one Typst published");
-    mkdirSync(folder, { recursive: true });
-    const archive = join(folder, asset);
-    writeFileSync(archive, bytes);
-    // Windows has its own tar, which also opens zip files.
-    const tar =
-      process.platform === "win32"
-        ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
-        : "tar";
-    spawnSync(tar, ["-xf", asset], { cwd: folder, stdio: "inherit" });
-    rmSync(archive);
     const path = inside();
     if (path && works(path)) return path;
     throw new Error("it did not start");
