@@ -90,7 +90,7 @@ export function useDesignResumeStudio() {
     toast.info("Ready PDFs will refresh automatically.");
   }, []);
 
-  const pdfRenderer = settings?.pdfRenderer?.value ?? "rxresume";
+  const pdfRenderer = settings?.pdfRenderer?.value ?? "typst";
   const typstTheme = settings?.typstTheme?.value ?? "classic";
   const canDownloadPdf = status?.exists && !pdfDownloading;
   const pictureEnabled = Boolean(tracerReadiness?.isPubliclyAvailable);
