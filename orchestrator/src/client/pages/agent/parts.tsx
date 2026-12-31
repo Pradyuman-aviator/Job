@@ -211,6 +211,8 @@ export function Shell({
 
 export function Head({
   title,
+  art,
+  mark,
   children,
   action,
 }: {
