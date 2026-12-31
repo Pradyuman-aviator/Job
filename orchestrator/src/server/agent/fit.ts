@@ -268,3 +268,7 @@ export function scoreFit(
     skills,
     domains,
   };
+}
+
+export const titleKey = (employer: string, title: string) =>
+  `${employer.toLowerCase().trim()}|${normalizeTitle(title)}`;
