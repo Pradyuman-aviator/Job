@@ -735,7 +735,7 @@ describe("JobPage emails", () => {
     expect(await screen.findByText("Captured emails")).toBeInTheDocument();
     expect(screen.queryByTestId("job-right-sidebar")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^emails$/i })).toHaveClass(
-      "border-input",
+      "edge-chip",
     );
     expect(api.getJobEmails).toHaveBeenCalledWith("job-1", { limit: 100 });
   });
