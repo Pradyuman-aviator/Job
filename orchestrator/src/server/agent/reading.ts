@@ -99,11 +99,11 @@ export function checkReading(raw: RawReading, posting: string): Reading {
   const named = [from, to].filter((year) => year !== null);
   return {
     batch:
-      from !== null &&
-      to !== null &&
-      from <= to &&
-      from >= 2020 &&
-      to <= 2039 &&
+      named.length > 0 &&
+      named.every(
+        (year) => year >= 2020 && year <= 2039 && saysYear(batch_quote, year),
+      ) &&
+      (from ?? 0) <= (to ?? 9999) &&
       quoted(batch_quote) &&
       says(batch_quote, from) &&
       says(batch_quote, to) &&
