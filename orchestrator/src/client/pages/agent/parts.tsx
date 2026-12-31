@@ -187,6 +187,7 @@ export function Shell({
         {/* Choosing a page closes the phone menu. */}
         <ul>{LINKS.map(row)}</ul>
         <ul className="rest">
+          {MORE.map(row)}
           <li>
             <Link to="/design-resume">Resume studio</Link>
           </li>
