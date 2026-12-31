@@ -34,7 +34,9 @@ export const OnboardingGate: React.FC = () => {
         const bootstrap = await getAuthBootstrapStatus();
         if (!cancelled) setSetupRequired(bootstrap.setupRequired);
       } catch {
-        if (!cancelled) setSetupRequired(false);
+        // Unknown is not the same as done, so leave the setup page alone.
+        if (!cancelled && location.pathname !== "/onboarding")
+          setSetupRequired(false);
       }
     })();
 
