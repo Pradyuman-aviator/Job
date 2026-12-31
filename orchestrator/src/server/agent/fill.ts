@@ -46,6 +46,7 @@ export async function fillPage(
   answers: SavedAnswer[],
   employer: string,
   location: string,
+  matches: Matches = {},
 ): Promise<FillReport> {
   const report: FillReport = { filled: [], left: [] };
   const fields = page.locator(
