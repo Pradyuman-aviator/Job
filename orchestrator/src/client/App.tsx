@@ -240,6 +240,26 @@ export const App: React.FC = () => {
   );
 };
 
+/** Sign-in and setup have no menu. Every other page keeps the same one. */
+const NO_MENU = /^\/(sign-in|onboarding|offline|sso|oauth)(\/|$)/;
+function BesideMenu({
+  path,
+  children,
+}: {
+  path: string;
+  children: React.ReactNode;
+}) {
+  const { appMode, isPending } = React.useContext(AppModeContext);
+  if (
+    NO_MENU.test(path) ||
+    isPending ||
+    appMode === "hosted" ||
+    !hasAuthenticatedSession()
+  )
+    return children;
+  return <Shell old>{children}</Shell>;
+}
+
 function TrackingInboxRoute() {
   const { appMode, isPending } = React.useContext(AppModeContext);
 
