@@ -28,3 +28,22 @@ export function decodeEntities(value: string): string {
         ? String.fromCodePoint(point)
         : " ";
     }
+    return ENTITIES[code.toLowerCase()] ?? match;
+  });
+}
+
+export function htmlToText(html: string): string {
+  // Some boards return HTML that is itself entity-encoded.
+  const source = /&lt;\/?[a-z]/i.test(html) ? decodeEntities(html) : html;
+  return decodeEntities(
+    source
+      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<li[^>]*>/gi, "\n- ")
+      .replace(/<\/?(p|div|br|ul|ol|h[1-6]|tr|table|section)[^>]*>/gi, "\n")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
