@@ -50,9 +50,7 @@
 }
 .ja h3 a,
 .ja-title h2 a {
-  text-decoration: underline;
-  text-decoration-color: #8fa8a8;
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--input);
 }
 .ja h3 a:hover,
 .ja-title h2 a:hover {
