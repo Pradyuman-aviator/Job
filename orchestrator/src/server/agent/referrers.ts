@@ -387,7 +387,7 @@ const ASKS: Record<Kind, (employer: string) => string> = {
 async function namesOn(
   page: WebPage,
   employer: string,
-  kind: "team" | "post",
+  kind: Kind,
   ask: Chat,
 ): Promise<Array<{ name: string; role: string }>> {
   const reply = await ask({
