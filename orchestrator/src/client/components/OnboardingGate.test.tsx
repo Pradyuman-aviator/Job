@@ -52,19 +52,9 @@ describe("OnboardingGate", () => {
     expect(screen.getByText("onboarding")).toBeInTheDocument();
   });
 
-  it("does not check onboarding while the user is on sign-in", () => {
-    render(
-      <MemoryRouter initialEntries={["/sign-in"]}>
-        <OnboardingGate />
-        <Routes>
-          <Route path="/sign-in" element={<div>sign-in</div>} />
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: createWrapper() },
-    );
-
-    expect(screen.getByText("sign-in")).toBeInTheDocument();
-    expect(useOnboardingStatus).not.toHaveBeenCalled();
+  it("leaves the old setup steps once there is an account", async () => {
+    visit("/onboarding");
+    expect(await screen.findByText("today")).toBeInTheDocument();
   });
 
   it("does not check onboarding while an SSO callback is being completed", () => {
