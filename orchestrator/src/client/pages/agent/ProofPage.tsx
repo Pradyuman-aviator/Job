@@ -133,3 +133,15 @@ export function ProofPage() {
             </ul>
           </section>
         );
+      })}
+      {listed.length > 0 ? (
+        <section>
+          <h2>Skills your resume lists</h2>
+          <p>{listed.join(", ")}</p>
+          <p className="small soft">
+            A listed skill counts for half as much as one with proof.
+          </p>
+        </section>
+      ) : null}
+    </>
+  );
