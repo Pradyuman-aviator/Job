@@ -128,3 +128,67 @@ async function findOrg(employer: string, read: Read): Promise<Org | null> {
     const org = await read<Org>(`/orgs/${login}`).catch(missing);
     if (org && isEmployersOrg(org, employer)) return org;
   }
+  const { items } = await read<{ items: Array<{ login: string }> }>(
+    `/search/users?q=${encodeURIComponent(`${employer} type:org`)}&per_page=3`,
+  );
+  for (const { login } of items) {
+    const org = await read<Org>(`/orgs/${login}`).catch(missing);
+    if (org && isEmployersOrg(org, employer)) return org;
+  }
+  return null;
+}
+
+/** What a profile says about working at the employer. Null when it is silent. */
+export function worksThere(
+  person: Pick<Person, "company" | "bio">,
+  employer: string,
+  login: string,
+): boolean | null {
+  const key = normalizeName(employer);
+  const mine = (text: string) => {
+    const name = normalizeName(text);
+    return (
+      name === key ||
+      name.startsWith(`${key} `) ||
+      name === normalizeName(login)
+    );
+  };
+  const bio = person.bio ?? "";
+  const past = new RegExp(
+    `\\b(?:ex|former(?:ly)?|previously|past|was)\\b[^.;|\\n]{0,40}${key.replace(/ /g, "\\W+")}`,
+    "i",
+  );
+  if (past.test(bio) || past.test(person.company ?? "")) return false;
+  const company = person.company?.trim();
+  if (!company) return null;
+  return company.split(/[,|/&;]|\band\b|\s@/i).some(mine);
+}
+
+const noContact = (text: string) =>
+  text
+    .replace(/\S+\s*(?:@|\[at\]|\(at\))\s*\S+\.\S+/gi, "")
+    .replace(/\+?\d[\d\s-]{8,}\d/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const clip = (text: string, most: number) =>
+  text.length <= most ? text : `${text.slice(0, most).replace(/\s\S*$/, "")}…`;
+
+export async function peopleOnGitHub(
+  job: Job,
+  read: Read,
+  notMe = "",
+  /** Filled as it goes, so a limit reached midway loses nothing. */
+  found: { people: Found[]; site: string } = { people: [], site: "" },
+): Promise<string | null> {
+  const org = await findOrg(job.employer, read);
+  if (!org) return `No GitHub organisation could be tied to ${job.employer}.`;
+  found.site = hostOf(org.blog);
+  const need = skillsIn(`${job.title}\n${job.description}`);
+  const repos = (
+    await read<Repo[]>(`/orgs/${org.login}/repos?sort=pushed&per_page=50`)
+  )
+    .filter((repo) => !repo.fork && !repo.archived)
+    .map((repo) => {
+      const about = skillsIn(
+        `${repo.language ?? ""} ${repo.name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`,
+      );
