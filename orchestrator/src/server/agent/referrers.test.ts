@@ -125,3 +125,11 @@ describe("finding people to ask", () => {
       expect(found.sources[0].url).toMatch(/^https:\/\//);
     expect(JSON.stringify(people)).not.toContain("meena@");
   });
+
+  it("does not list you", async () => {
+    const { people } = await findReferrers(job, {
+      read,
+      toolbox: null,
+      ask,
+      notMe: "ravi",
+    });
