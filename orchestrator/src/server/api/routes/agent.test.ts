@@ -31,3 +31,14 @@ describe.sequential("Job Agent", () => {
   let scan: typeof import("@server/agent/scan");
   let source: import("@server/agent/scan").SourceRow;
 
+  beforeEach(async () => {
+    ({ server, baseUrl, closeDb, tempDir } = await startServer());
+    scan = await import("@server/agent/scan");
+    source = scan.getSource(
+      scan.addSource("lever", "juspay", "Juspay", "seed"),
+    ) as typeof source;
+    // The first start loads the whole app, which is slow on a cold disk.
+  }, 180_000);
+  afterEach(async () => {
+    await stopServer({ server, closeDb, tempDir });
+  });
