@@ -296,7 +296,10 @@ describe("claims", () => {
       )[0].reason,
     ).toContain("blocked");
     const dead = { ...items[1], linkStatus: "broken" as const };
-    expect(checkClaims("I authored 23 pull requests to the backend.", [dead], [])[0].reason).toContain("link is dead");
+    expect(
+      checkClaims("I authored 23 pull requests to the backend.", [dead], [])[0]
+        .reason,
+    ).toContain("link is dead");
   });
 });
 
