@@ -434,6 +434,29 @@ function PacketView({ id }: { id: string }) {
   );
 }
 
+function CheckResult({ check }: { check: FormCheck }) {
+  const who = check.qwen ? "The rules and Qwen" : "The rules";
+  return (
+    <>
+      <p>
+        {who} looked at {plural(check.fields, "filled field")}.{" "}
+        {check.issues.length === 0
+          ? "Nothing stood out. Read it once yourself, then press Submit."
+          : "Look at these before you press Submit:"}
+      </p>
+      {check.issues.length > 0 ? (
+        <ul>
+          {check.issues.map((issue) => (
+            <li key={issue.label}>
+              <strong>{issue.label}</strong>: {issue.problem}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
 function Intro({ intro }: { intro: NonNullable<Packet["intro"]> }) {
   const [text, setText] = useState(intro.text);
   const [findings, setFindings] = useState(intro.findings);
