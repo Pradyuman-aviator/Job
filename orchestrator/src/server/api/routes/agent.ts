@@ -396,8 +396,12 @@ agentRouter.post(
 agentRouter.post(
   "/proof/claims",
   asyncRoute(async (req, res) => {
-    const input = parse(z.object({ text: text(10_000) }), req);
-    ok(res, checkClaims(input.text, listProof(), listedSkills()));
+    const input = parse(
+      z.object({ text: text(10_000), openingId: text(100).optional() }),
+      req,
+    );
+    const about = input.openingId ? jobWords(opening(input.openingId)) : [];
+    ok(res, checkClaims(input.text, listProof(), listedSkills(), about));
   }),
 );
 const link = z.string().trim().url("Use a full link").max(2000).nullable();
