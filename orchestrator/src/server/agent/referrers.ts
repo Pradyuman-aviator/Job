@@ -772,7 +772,7 @@ export function readReferrers(id: string): ReferrerSearch {
   const proof = listProof();
   const skills = listedSkills();
   const asked = new Map(
-    listContacts(opening.employer).map((item) => [
+    listContacts(target.employer).map((item) => [
       normalizeName(item.name),
       item.lastContactAt,
     ]),
