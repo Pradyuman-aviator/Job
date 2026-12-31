@@ -1,6 +1,7 @@
 import type {
   Contact,
   EvaluatedOpening,
+  FormCheck,
   Packet,
   Submission,
 } from "@shared/agent-types";
