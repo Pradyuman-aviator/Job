@@ -638,3 +638,13 @@ function pay(text: string, facts: Facts): EligibilityCheck[] {
           `${shown} ${per}. Your minimum is ${rupees(mine)}.`,
           { excerpt: range.excerpt },
         ),
+      );
+  };
+  one("stipend", "Stipend", found.stipend, facts.stipendMin, "a month");
+  one(
+    "ctc",
+    found.ctc?.fixed ? "Yearly pay (fixed)" : "Yearly CTC",
+    found.ctc,
+    facts.ctcMin,
+    "a year",
+  );
