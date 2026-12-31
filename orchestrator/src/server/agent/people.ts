@@ -82,3 +82,15 @@ export function addContact(input: {
     url: input.url ?? null,
     source: input.source ?? "Added by you",
   });
+  return true;
+}
+
+/** LinkedIn's own export. Email addresses in the file are not stored. */
+export function importConnections(text: string): {
+  added: number;
+  rows: number;
+} {
+  const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+  const head = rows.findIndex((row) =>
+    row.some((cell) => /^first name$/i.test(cell.trim())),
+  );
