@@ -120,10 +120,63 @@ describe("finding people to ask", () => {
       "Meena Example",
       "Ravi Example",
     ]);
-    expect(notes).toEqual([]);
+    expect(notes).toEqual([
+      "The web was not searched, because the search engine is off.",
+    ]);
     for (const found of people)
       expect(found.sources[0].url).toMatch(/^https:\/\//);
     expect(JSON.stringify(people)).not.toContain("meena@");
+  });
+
+  it("searches the whole web and joins what it finds", async () => {
+    const asked: string[] = [];
+    const { people, notes } = await findReferrers(job, {
+      read,
+      ask,
+      web: true,
+      wait: 0,
+      toolbox: {
+        ...toolbox,
+        call: async (name, input) => {
+          if (name !== "search_web") return toolbox.call(name, input);
+          asked.push(String(input.query));
+          return {
+            ok: true,
+            text: JSON.stringify({
+              results: [
+                {
+                  title: "Tara Sen - Recruiter at Acme | LinkedIn",
+                  url: "https://in.linkedin.com/in/tara-sen",
+                  snippet: "",
+                },
+                {
+                  title: "Old Timer - Recruiter | Ex-Acme",
+                  url: "https://in.linkedin.com/in/old-timer",
+                  snippet: "",
+                },
+              ],
+            }),
+          };
+        },
+      },
+    });
+    expect(asked).toHaveLength(4);
+    expect(people[0]).toMatchObject({ name: "Tara Sen" });
+    expect(people.map((item) => item.name)).not.toContain("Old Timer");
+    expect(people.map((item) => item.name)).toContain("Ravi Example");
+    expect(notes).toEqual([]);
+  });
+
+  it("says so when the search engine does not answer", async () => {
+    const { people, notes } = await findReferrers(job, {
+      read,
+      ask,
+      toolbox,
+      web: true,
+      wait: 0,
+    });
+    expect(notes.join(" ")).toContain("web search did not answer");
+    expect(people.length).toBeGreaterThan(0);
   });
 
   it("does not list you", async () => {
@@ -198,7 +251,26 @@ describe("finding people to ask", () => {
     expect(roleBeside(text, "Sam Roy", "Recruiter", "Acme")).toBe("");
   });
 
-  it("joins one person from two pages and stops at five", () => {
+  it("shows colleagues before the fifth recruiter", () => {
+    const person = (name: string, about: string, score: number): Found => ({
+      name,
+      about,
+      why: "",
+      hook: "",
+      sources: [{ label: name, url: name }],
+      score,
+    });
+    const names = pickBest([
+      ...["A", "B", "C", "D", "E", "F"].map((x) =>
+        person(`Hire ${x}`, "Recruiter at Acme", 9),
+      ),
+      person("Dev One", "Engineer at Acme", 4),
+    ]).map((item) => item.name);
+    expect(names).toHaveLength(7);
+    expect(names.indexOf("Dev One")).toBe(4);
+  });
+
+  it("joins one person from two pages and stops at ten", () => {
     const found = (name: string, url: string, score: number): Found => ({
       name,
       about: "",
@@ -208,11 +280,13 @@ describe("finding people to ask", () => {
       score,
     });
     const best = pickBest([
-      found("Asha Rao", "a", 3),
-      found("asha rao", "b", 4),
-      ...[1, 2, 3, 4, 5, 6].map((n) => found(`Person ${n}`, `p${n}`, n)),
+      found("Asha Rao", "a", 30),
+      found("asha rao", "b", 40),
+      ...Array.from({ length: 12 }, (_, n) => n).map((n) =>
+        found(`Person ${n}`, `p${n}`, n),
+      ),
     ]);
-    expect(best).toHaveLength(5);
+    expect(best).toHaveLength(10);
     expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
       2,
     );
