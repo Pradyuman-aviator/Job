@@ -1,0 +1,62 @@
+/** Questions for the local model. Its answers are checked before you see them. */
+import type { QwenAnswer, QwenJob, QwenRun } from "@shared/agent-types";
+import {
+  type Chat,
+  linkWasSeen,
+  openToolbox,
+  runQwen,
+  type Toolbox,
+  wasSeen,
+} from "./qwen";
+
+const text = { type: "string" };
+const ANSWER = {
+  type: "object",
+  properties: {
+    answer: text,
+    jobs: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { title: text, employer: text, location: text, url: text },
+        required: ["title", "employer", "location", "url"],
+      },
+    },
+    links: { type: "array", items: text },
+  },
+  required: ["answer", "jobs", "links"],
+};
+
+/** Drops every job and link that no tool returned, and says how many. */
+export function checkAnswer(raw: QwenAnswer, seen: string): QwenAnswer {
+  const jobs: QwenJob[] = [];
+  for (const job of raw.jobs ?? []) {
+    if (!linkWasSeen(seen, job.url) || !wasSeen(seen, job.title)) continue;
+    jobs.push({
+      ...job,
+      employer: wasSeen(seen, job.employer) ? job.employer : "",
+      location: wasSeen(seen, job.location) ? job.location : "",
+    });
+  }
+  const links = (raw.links ?? []).filter((link) => linkWasSeen(seen, link));
+  const dropped =
+    (raw.jobs ?? []).length -
+    jobs.length +
+    (raw.links ?? []).length -
+    links.length;
+  return { answer: String(raw.answer ?? ""), jobs, links, dropped };
+}
+
+export async function answerQuestion(
+  question: string,
+  toolbox: Toolbox | null,
+  onStep?: (steps: QwenRun["steps"]) => void,
+  ask?: Chat,
+): Promise<{ answer: QwenAnswer; steps: QwenRun["steps"] }> {
+  const result = await runQwen<QwenAnswer>({
+    task: question,
+    schema: ANSWER,
+    toolbox,
+    onStep,
+    ask,
+  });
