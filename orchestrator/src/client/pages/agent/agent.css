@@ -212,7 +212,7 @@
 }
 .ja-two {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 2.4rem;
   align-items: start;
 }
