@@ -330,3 +330,35 @@ export function listAnswers(): SavedAnswer[] {
     stale: Boolean(row.expires_at && String(row.expires_at) < now),
   }));
 }
+
+export function validateAnswer(intent: string, raw: string): string {
+  const definition = INTENT.get(intent);
+  if (!definition) throw new Error("Unknown question");
+  const value = raw.trim();
+  if (!value) throw new Error("Write an answer first");
+  if (value.length > 500)
+    throw new Error("Keep the answer under 500 characters");
+  switch (definition.unit) {
+    case "month":
+      if (!/^20[2-4]\d-(0[1-9]|1[0-2])$/.test(value))
+        throw new Error("Use a month and year");
+      return value;
+    case "date":
+      if (
+        !/^20[2-4]\d-\d\d-\d\d$/.test(value) ||
+        Number.isNaN(Date.parse(value))
+      )
+        throw new Error("Use a full date");
+      return value;
+    case "yes_no":
+      if (!/^(yes|no)$/i.test(value)) throw new Error("Answer yes or no");
+      return value.toLowerCase();
+    case "inr_per_month":
+    case "inr_per_year":
+    case "days":
+    case "number": {
+      const number = Number(value.replace(/[₹,\s]/g, ""));
+      if (!Number.isFinite(number) || number < 0)
+        throw new Error("Use a number, without words");
+      return String(number);
+    }
