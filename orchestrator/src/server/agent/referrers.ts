@@ -545,6 +545,108 @@ export async function peopleOnSite(
   };
 }
 
+/* The whole web */
+
+/** The search engine on this computer, reached through WebCrawler. */
+export const searchThrough =
+  (toolbox: Toolbox): WebSearch =>
+  async (query) => {
+    const result = await toolbox.call("search_web", { query, limit: 20 });
+    if (!result.ok) throw new Error(clip(result.text, 200));
+    return (JSON.parse(result.text) as { results?: Hit[] }).results ?? [];
+  };
+
+export async function peopleOnWeb(
+  job: Job,
+  toolbox: Toolbox,
+  ask: Chat,
+  onStep: (now: string) => void = () => undefined,
+  wait = 1_500,
+): Promise<{ people: Found[]; note: string | null }> {
+  const search = searchThrough(toolbox);
+  const need = skillsIn(`${job.title}\n${job.description}`);
+  const shared = (line: string) =>
+    Math.min(2, skillsIn(line).filter((skill) => need.includes(skill)).length);
+  const people: Found[] = [];
+  const pages = new Map<string, Hit>();
+  let answered = 0;
+  let trouble = "";
+  for (const [i, query] of peopleQueries(job.employer, job.title).entries()) {
+    // Search engines are asked slowly, one question at a time.
+    if (i > 0) await new Promise((done) => setTimeout(done, wait));
+    onStep(`Searching the web: ${query}`);
+    let hits: Hit[];
+    try {
+      hits = await search(query);
+      answered += 1;
+    } catch (error) {
+      trouble = error instanceof Error ? error.message : "";
+      continue;
+    }
+    for (const hit of hits) {
+      const person = readLinkedInHit(hit, job.employer, shared);
+      if (person) {
+        const { source, ...rest } = person;
+        people.push({ ...rest, sources: [source] });
+      } else if (
+        !/linkedin\.com|facebook\.com|instagram\.com|glassdoor|ambitionbox|naukri|indeed\./i.test(
+          hostOf(hit.url),
+        ) &&
+        normalizeName(`${hit.title} ${hit.snippet}`).includes(
+          normalizeName(job.employer),
+        )
+      )
+        pages.set(hit.url, hit);
+    }
+  }
+  if (answered === 0)
+    return {
+      people,
+      note: `The web search did not answer. ${trouble}`.trim(),
+    };
+  for (const hit of [...pages.values()]
+    .sort(
+      (a, b) =>
+        Number(worksNow(b.snippet, job.employer)) -
+        Number(worksNow(a.snippet, job.employer)),
+    )
+    .slice(0, 3)) {
+    onStep(`Reading ${hit.url}`);
+    const page = await readPage(toolbox, hit.url);
+    if (!page) continue;
+    const named = await namesOn(page, job.employer, "web", ask);
+    const names = named.map((item) => item.name).filter(Boolean);
+    const flat = page.text.replace(/[*_#[\]()]/g, " ").replace(/\s+/g, " ");
+    for (const { name, role } of named) {
+      if (!isName(name, job.employer)) continue;
+      const beside = roleBeside(page.text, name, role, job.employer, names);
+      const at = flat.indexOf(name);
+      // The employer must stand close to the name, not just on the same page.
+      if (
+        beside === null ||
+        !worksNow(flat.slice(Math.max(0, at - 60), at + 260), job.employer)
+      )
+        continue;
+      people.push({
+        name,
+        about: beside,
+        why: `A public page says they work at ${job.employer}. Check that they still do`,
+        hook: `the page “${clip(page.title || hit.title, 60)}”`,
+        sources: [
+          { label: clip(page.title || hostOf(page.url), 70), url: page.url },
+        ],
+        score: roleScore(beside) + shared(beside),
+      });
+    }
+  }
+  return {
+    people,
+    note: people.length
+      ? null
+      : `The web search showed nobody it could tie to ${job.employer}.`,
+  };
+}
+
 /** One entry a person, best first. A short list is never padded. */
 export function pickBest(people: Found[], most = MOST): Found[] {
   const byName = new Map<string, Found>();
