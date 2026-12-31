@@ -261,3 +261,13 @@ agentRouter.get(
   "/submissions",
   asyncRoute(async (_req, res) => ok(res, listSubmissions())),
 );
+
+agentRouter.get(
+  "/questions",
+  asyncRoute(async (_req, res) =>
+    ok(res, {
+      pending: pendingQuestions(evaluateAll()),
+      answers: listAnswers(),
+      intents: INTENTS,
+    }),
+  ),
