@@ -191,3 +191,15 @@ const SAID: Record<Submission["state"], string> = {
   uncertain:
     "You are not sure it went through. Check your email and the employer's site before trying again.",
 };
+
+function SubmissionBox({
+  item,
+  submission,
+}: {
+  item: EvaluatedOpening;
+  submission: Submission | null;
+}) {
+  const { id, applyUrl } = item.opening;
+  const act = useAct((body: Record<string, unknown>) =>
+    send("POST", `/openings/${id}/submission`, body),
+  );
