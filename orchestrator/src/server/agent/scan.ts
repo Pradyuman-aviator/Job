@@ -334,3 +334,11 @@ export async function scanSource(source: SourceRow): Promise<number> {
       last_count: raws.length,
       ...(name && source.kind !== "jobicy" ? { label: name } : {}),
     });
+    return result.added;
+  } catch (error) {
+    patch("agent_sources", source.id, {
+      last_attempt_at: attempt,
+      health: "failed",
+      last_error:
+        error instanceof Error ? error.message.slice(0, 200) : "Unknown error",
+    });
