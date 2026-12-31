@@ -205,3 +205,10 @@ describe("claims", () => {
       items,
       [],
     );
+    expect(good).toMatchObject({ ok: true, proofId: "a" });
+    expect(invented.ok).toBe(false);
+    expect(invented.reason).toContain("40%");
+  });
+  it("does not join numbers from different proof", () => {
+    expect(checkClaims("I authored 10 pull requests to the cBioPortal backend and 23 merged.", [items[0]], [])[0].ok).toBe(false);
+  });
