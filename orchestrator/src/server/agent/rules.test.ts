@@ -252,3 +252,70 @@ describe("form questions (CloudSEK)", () => {
     expect(readQuestion("Gender", "X", "").personal).toBe(true);
     expect(readQuestion("I consent to the privacy policy", "X", "").consent).toBe(true);
   });
+  it("asks for work permission per country", () => {
+    const us = readQuestion("Are you authorized to work in the United States?", "X", "Remote");
+    const india = readQuestion("Are you legally authorized to work in India?", "X", "Remote");
+    expect([us.context, india.context]).toEqual(["united states", "india"]);
+  });
+});
+
+describe("deadlines and email", () => {
+  const at = "2026-12-31T04:00:00.000Z";
+  it("reads an assessment that expires in three hours", () => {
+    expect(readDeadline("Your assessment link expires in 3 hours.", at)?.at).toBe("2026-12-31T07:00:00.000Z");
+  });
+  it("respects the written time zone", () => {
+    expect(readDeadline("Complete it by 3 January 2027, 5:00 PM PST", at)?.at).toBe("2027-01-04T01:00:00.000Z");
+    expect(readDeadline("Complete it by Jan 3, 2027 at 5:00 PM IST", at)?.at).toBe("2027-01-03T11:30:00.000Z");
+  });
+  it("says so when no zone was written", () => {
+    const due = readDeadline("Deadline: 3 January", at);
+    expect(due?.at).toBe("2027-01-03T18:29:00.000Z");
+    expect(due?.zone).toContain("none was written");
+  });
+  it("does not pick between two applications at one employer", () => {
+    const job = (id: string, title: string) =>
+      ({ id, employer: "Juspay", title, requisitionId: id, location: "" }) as never;
+    const jobs = [job("DEV-BE02", "Backend Engineer"), job("DEV-BE04", "Backend Engineer")];
+    const vague = matchOpenings("Juspay online assessment for Backend Engineer", jobs);
+    expect(vague.openingId).toBeNull();
+    expect(vague.candidates).toHaveLength(2);
+    expect(matchOpenings("Juspay assessment, DEV-BE04", jobs).openingId).toBe("DEV-BE04");
+  });
+  it("sorts emails", () => {
+    expect(readKind("Unfortunately we will not be moving forward")).toBe("rejection");
+    expect(readKind("Your HackerRank test")).toBe("assessment");
+    expect(readKind("Thank you for applying to Acme")).toBe("receipt");
+  });
+});
+
+describe("reading outside text", () => {
+  it("reads a LaTeX resume without its commands", () => {
+    const resume = parseResume(String.raw`\begin{document}
+\section{Experience}
+\resumeSubheading{Portal}{Jun 2026}{Contributor $|$ Java, SQL}{Remote}
+\resumeItem{Fixed \textbf{2 bugs} in \texttt{/api/studies}. \href{https://example.com/pr}{[PR]}}
+\section{Technical Skills}
+\begin{itemize}\small\item{\textbf{Languages:} Java, Python \\ \textbf{Tools:} Docker}\end{itemize}
+\end{document}`);
+    expect(resume.items).toEqual([
+      { group: "Portal | Java, SQL", text: "Fixed 2 bugs in /api/studies.", url: "https://example.com/pr" },
+    ]);
+    expect(resume.listed.sort()).toEqual(["Docker", "Java", "Python"]);
+  });
+  it("reads job data embedded in a page", () => {
+    const job = readJobPosting(
+      `<script type="application/ld+json">{"@type":"JobPosting","title":"SDE Intern","hiringOrganization":{"name":"Acme"},"jobLocation":{"address":{"addressLocality":"Pune","addressCountry":"IN"}},"description":"<p>Hi</p>"}</script>`,
+    );
+    expect(job).toMatchObject({ title: "SDE Intern", employer: "Acme", location: "Pune, India", description: "Hi" });
+  });
+  it("strips scripts from job text", () => {
+    expect(htmlToText("&lt;p&gt;Hello&lt;/p&gt;&lt;script&gt;bad()&lt;/script&gt;")).toBe("Hello");
+  });
+  it("parses quoted CSV and refuses private addresses", () => {
+    expect(parseCsv('a,"b, ""c"""\r\nd,e')).toEqual([["a", 'b, "c"'], ["d", "e"]]);
+    for (const ip of ["127.0.0.1", "10.1.1.1", "192.168.0.2", "169.254.169.254", "::1", "fd00::1", "::ffff:127.0.0.1"])
+      expect(isPrivateAddress(ip)).toBe(true);
+    expect(isPrivateAddress("140.82.121.4")).toBe(false);
+  });
+});
