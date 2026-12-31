@@ -82,3 +82,13 @@ ${INTENTS.map((item) => `${item.id}: ${item.label} ${item.help}`).join("\n")}`,
             { type: "string", enum: [NONE, ...INTENTS.map((item) => item.id)] },
           ]),
         ),
+        required: batch.map((_, i) => `q${i + 1}`),
+      },
+    });
+    const picked = JSON.parse(reply.content) as Record<string, string>;
+    batch.forEach((label, i) => {
+      const intent = picked[`q${i + 1}`] ?? NONE;
+      const safe = isSafeMatch(label, intent);
+      known[label] = safe ? intent : NONE;
+      if (safe) matched += 1;
+    });
