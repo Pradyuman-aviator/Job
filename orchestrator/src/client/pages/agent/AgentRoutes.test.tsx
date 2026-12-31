@@ -77,8 +77,10 @@ describe("AgentRoutes", () => {
       setupRequired: false,
     } as never);
     show("/openings", "/openings");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "/sign-in?next=%2Fopenings",
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "/sign-in?next=%2Fopenings",
+      ),
     );
     expect(screen.queryByText("openings")).not.toBeInTheDocument();
   });
