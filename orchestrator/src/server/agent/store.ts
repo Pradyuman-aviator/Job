@@ -147,3 +147,14 @@ export function writeKv(key: string, value: unknown): void {
     key,
     JSON.stringify(value),
   );
+}
+
+export function logEvent(kind: string, ref: string | null, detail = ""): void {
+  run(
+    "INSERT INTO agent_events (tenant_id,at,kind,ref,detail) VALUES (?,?,?,?,?)",
+    tenant(),
+    nowIso(),
+    kind,
+    ref,
+    detail,
+  );
