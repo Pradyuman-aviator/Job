@@ -145,3 +145,10 @@ export function ProofPage() {
       ) : null}
     </>
   );
+}
+
+const LABEL = {
+  unconfirmed: "Not confirmed",
+  confirmed: "Confirmed",
+  blocked: "Blocked",
+};
