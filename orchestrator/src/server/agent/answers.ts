@@ -166,3 +166,15 @@ export const INTENTS: IntentDefinition[] = [
     365,
     true,
   ),
+  def(
+    "phone",
+    "Which phone number should employers use?",
+    "Stays on this laptop.",
+    "text",
+  ),
+  def(
+    "email",
+    "Which email should employers use?",
+    "Stays on this laptop.",
+    "text",
+  ),
