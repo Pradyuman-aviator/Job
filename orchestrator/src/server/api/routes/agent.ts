@@ -328,3 +328,19 @@ agentRouter.post(
       z.object({ group: text(200), text: text(1000), url: link.default(null) }),
       req,
     );
+    ok(res, { id: addProof(input.group, input.text, input.url) }, 201);
+  }),
+);
+agentRouter.patch(
+  "/proof/:id",
+  asyncRoute(async (req, res) => {
+    updateProof(
+      param(req),
+      parse(
+        z.object({
+          status: z.enum(["unconfirmed", "confirmed", "blocked"]).optional(),
+          text: text(1000).optional(),
+          sourceUrl: link.optional(),
+        }),
+        req,
+      ),
