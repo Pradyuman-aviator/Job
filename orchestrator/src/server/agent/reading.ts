@@ -192,3 +192,12 @@ export function applyReading(
           : `asks for ${years.years}+ years. Your rule allows up to ${maxYears}.`,
         years.quote,
       );
+    if (item.key === "location" && place)
+      return settle(
+        place.india,
+        place.india ? "open to India." : "limited to another country.",
+        place.quote,
+      );
+    return item;
+  });
+}
