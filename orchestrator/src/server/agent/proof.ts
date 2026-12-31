@@ -294,3 +294,13 @@ export async function checkLinks(): Promise<{
               ? "ok"
               : "unchecked",
         );
+      } catch {
+        states.set(url, "unchecked");
+      }
+    }),
+  );
+  for (const item of items)
+    patch("agent_proof", item.id, {
+      link_status: states.get(item.sourceUrl as string) ?? "unchecked",
+      link_checked_at: nowIso(),
+    });
