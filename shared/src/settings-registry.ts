@@ -442,7 +442,8 @@ export const settingsRegistry = {
   pdfRenderer: {
     kind: "typed" as const,
     schema: z.enum(PDF_RENDERER_VALUES),
-    default: (): PdfRenderer => "rxresume",
+    // Works on this computer, with no account.
+    default: (): PdfRenderer => "typst",
     parse: parsePdfRendererOrNull,
     serialize: (value: PdfRenderer | null | undefined): string | null =>
       value ?? null,
