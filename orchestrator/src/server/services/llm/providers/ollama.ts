@@ -63,7 +63,7 @@ export const ollamaStrategy = createProviderStrategy({
           model,
           messages,
           ...(mode === "json_schema" ? { format: jsonSchema.schema } : {}),
-        },
+        }),
       };
     return {
       url: joinUrl(baseUrl, "/v1/chat/completions"),
