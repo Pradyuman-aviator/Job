@@ -188,3 +188,48 @@ async function searchEmployers(
   }
 }
 
+export async function runQwenWork(): Promise<void> {
+  if (work) return;
+  const parts = getParts();
+  const state: QwenWork = {
+    ...IDLE,
+    employers: qwenWork().employers,
+    running: true,
+  };
+  work = state;
+  let toolbox: Toolbox | null = null;
+  try {
+    if (parts.search) {
+      toolbox = await openToolbox();
+      if (toolbox) await searchEmployers(state, toolbox);
+    }
+    if (parts.read) await readUnclear(state);
+    if (parts.match) {
+      state.now = "Matching form questions";
+      state.matched = await matchQuestions(
+        possible(evaluateAll())
+          .filter((item) => item.opening.questions?.length)
+          .slice(0, 60)
+          .flatMap((item) => item.opening.questions ?? [])
+          .filter((question) => question.required)
+          .map((question) => question.label),
+      );
+    }
+    if (parts.search && !toolbox)
+      state.error =
+        "The web crawler is not installed, so no new sites were searched.";
+  } catch (error) {
+    state.error =
+      error instanceof Error ? error.message : "Qwen stopped early.";
+    logger.warn("Qwen work stopped", { error: sanitizeUnknown(error) });
+  } finally {
+    await toolbox?.close().catch(() => undefined);
+    work = null;
+    writeKv("qwen_work", {
+      ...state,
+      running: false,
+      now: null,
+      finishedAt: nowIso(),
+    });
+  }
+}
