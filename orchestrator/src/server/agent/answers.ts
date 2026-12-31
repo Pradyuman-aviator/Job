@@ -259,7 +259,7 @@ const PATTERNS: Array<[string, RegExp]> = [
   ["noc", /\bnoc\b|no[- ]objection/i],
   [
     "available_from",
-    /\b(?:earliest|available|when)\b[^?]{0,30}\b(?:start|join|begin)|start date|availability date/i,
+    /\b(?:earliest|available|when)\b[^?]{0,30}\b(?:start|join|begin)|start date(?! (?:month|year))|availability date/i,
   ],
   [
     "full_time",
