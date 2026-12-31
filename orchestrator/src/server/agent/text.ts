@@ -47,3 +47,15 @@ export function htmlToText(html: string): string {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
+
+/** The sentence or line around a match, trimmed so it can be shown as proof. */
+export function excerptAt(text: string, index: number, length: number): string {
+  let start = index;
+  while (start > 0 && index - start < 110 && !/[\n.;]/.test(text[start - 1]))
+    start -= 1;
+  let end = index + length;
+  while (end < text.length && end - index - length < 130) {
+    if (text[end] === "\n" || text[end] === ";") break;
+    if (text[end] === "." && /\s|$/.test(text[end + 1] ?? " ")) break;
+    end += 1;
+  }
