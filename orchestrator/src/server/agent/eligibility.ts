@@ -572,3 +572,14 @@ export function readPay(text: string): {
         `${money}\\s*(?:lpa|per annum|p\\.?a\\.?\\b|(?:\\/|per|a)\\s*(?:year|yr|annum))`,
         "i",
       ),
+    ) ??
+    find(
+      text,
+      /()()\b(\d+(?:\.\d+)?)\s*(?:(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:lpa|lakhs? per annum)\b/i,
+    ) ??
+    find(
+      text,
+      new RegExp(
+        `\\b(?:ctc|compensation|salary)\\b[^.\\n₹]{0,40}${money}`,
+        "i",
+      ),
