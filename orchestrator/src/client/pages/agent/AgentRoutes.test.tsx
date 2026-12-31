@@ -1,0 +1,24 @@
+import { hasAuthenticatedSession } from "@client/api";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppModeContext } from "@/client/components/layout";
+import { AgentRoutes } from "./AgentRoutes";
+
+vi.mock("@client/api", () => ({ hasAuthenticatedSession: vi.fn() }));
+vi.mock("./parts", () => ({
+  Shell: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("./TodayPage", () => ({ TodayPage: () => <p>today</p> }));
+vi.mock("./OpeningsPage", () => ({ OpeningsPage: () => <p>openings</p> }));
+vi.mock("./OpeningPage", () => ({ OpeningPage: () => null }));
+vi.mock("./QuestionsPage", () => ({ QuestionsPage: () => null }));
+vi.mock("./ProofPage", () => ({ ProofPage: () => null }));
+vi.mock("./OtherPages", () => ({
+  ApplicationsPage: () => null,
+  CoachPage: () => null,
+  InboxPage: () => null,
+  PeoplePage: () => null,
+  SourcesPage: () => null,
+}));
+
