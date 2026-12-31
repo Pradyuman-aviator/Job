@@ -37,3 +37,17 @@ export function worksNow(line: string, employer: string): boolean {
     new RegExp(`(?:^|[|·•,–-]\\s*)${key}\\s*(?:$|[|·•,–-])`, "i"),
   ].some((pattern) => pattern.test(line));
 }
+
+const isPerson = (name: string) =>
+  /^\p{Lu}[\p{L}'’.-]*(?: \p{Lu}[\p{L}'’.-]*){1,3}$/u.test(name);
+const tidy = (text: string) =>
+  text
+    .replace(/\s*[|–-]\s*LinkedIn.*$/i, "")
+    .replace(/\S+@\S+\.\S+/g, "")
+    .replace(/\+?\d[\d\s-]{8,}\d/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*\.{3}$/, "…")
+    .trim();
+const clip = (text: string, most: number) =>
+  text.length <= most ? text : `${text.slice(0, most).replace(/\s\S*$/, "")}…`;
+
