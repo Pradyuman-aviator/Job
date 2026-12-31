@@ -46,6 +46,8 @@ import {
 export type JobChatPromptContext = {
   job: Job;
   style: WritingStyle;
+  /** What replies are checked against before they are shown. */
+  profile: ResumeProfile;
   systemPrompt: string;
   jobSnapshot: string;
   profileSnapshot: string;
@@ -446,6 +448,7 @@ export async function buildJobChatPromptContext(
   return {
     job,
     style,
+    profile,
     systemPrompt,
     jobSnapshot,
     profileSnapshot,
