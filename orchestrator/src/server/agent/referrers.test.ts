@@ -120,7 +120,9 @@ describe("finding people to ask", () => {
       "Meena Example",
       "Ravi Example",
     ]);
-    expect(notes).toEqual([]);
+    expect(notes).toEqual([
+      "The web was not searched, because the search engine is off.",
+    ]);
     for (const found of people)
       expect(found.sources[0].url).toMatch(/^https:\/\//);
     expect(JSON.stringify(people)).not.toContain("meena@");
