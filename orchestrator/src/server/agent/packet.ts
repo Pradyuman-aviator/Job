@@ -72,3 +72,19 @@ function shortClaim(text: string): string {
     ? first
     : `${first.slice(0, first.lastIndexOf(",", 190) > 60 ? first.lastIndexOf(",", 190) : first.lastIndexOf(" ", 190))}`;
 }
+const VERB =
+  /^(built|fixed|added|authored|created|designed|wrote|led|made|shipped|replaced|broke|generated|deployed|developed|implemented|hardened|improved)\b/i;
+
+export function draftIntro(
+  opening: Opening,
+  lead: ProofItem[],
+  to: string | null,
+): string {
+  const claims = lead
+    .filter((item) => VERB.test(item.text))
+    .slice(0, 2)
+    .map((item) => {
+      const where = plainGroup(item.group);
+      const claim = lower(shortClaim(item.text));
+      return `For ${where}, I ${claim}.`;
+    });
