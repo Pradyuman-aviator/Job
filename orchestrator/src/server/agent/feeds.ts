@@ -136,3 +136,21 @@ const lever: Feed = {
         deadlineAt: null,
         updatedToken: null,
       };
+    });
+  },
+};
+
+type AshbyJob = {
+  id: string;
+  title: string;
+  location?: string;
+  secondaryLocations?: Array<{ location?: string }>;
+  isListed?: boolean;
+  isRemote?: boolean | null;
+  publishedAt?: string;
+  jobUrl: string;
+  applyUrl: string;
+  descriptionPlain?: string;
+  descriptionHtml?: string;
+  address?: { postalAddress?: { addressCountry?: string } };
+};
