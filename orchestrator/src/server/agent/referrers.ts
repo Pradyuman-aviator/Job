@@ -252,3 +252,66 @@ export async function peopleOnGitHub(
         label: `Commits to ${mine.repo.name}`,
         url: `${mine.repo.html_url}/commits?author=${login}`,
       });
+    if (members.has(login))
+      sources.push({
+        label: `Public members of ${org.login}`,
+        url: `https://github.com/orgs/${org.login}/people`,
+      });
+    const inIndia = readPlace(person.location ?? "") === "india";
+    people.push({
+      name: person.name?.trim() || login,
+      about: clip(noContact(person.bio ?? ""), 140),
+      why: [
+        says
+          ? `Their GitHub profile names ${job.employer}`
+          : `Public member of ${job.employer} on GitHub`,
+        mine
+          ? `${mine.commits === 100 ? "100 or more" : plural(mine.commits, "commit")}${mine.commits === 100 ? " commits" : ""} to ${mine.repo.name} in the last nine months${mine.shared.length ? `, which uses ${mine.shared.slice(0, 2).join(" and ")} like this job` : ""}`
+          : null,
+        inIndia ? "in India" : null,
+      ]
+        .filter(Boolean)
+        .join("; "),
+      hook: mine
+        ? `your commits to ${mine.repo.name} on GitHub`
+        : `the ${job.employer} page on GitHub`,
+      sources,
+      score: guess(login) + (says ? 2 : 0) + (inIndia ? 1.5 : 0),
+    });
+  }
+  return people.length
+    ? null
+    : `GitHub shows nobody who publicly says they work at ${job.employer}.`;
+}
+
+/* Team pages and blogs, through WebCrawler */
+
+type WebPage = {
+  url: string;
+  title: string;
+  text: string;
+  links: Array<{ text: string; url: string }>;
+};
+async function readPage(
+  toolbox: Toolbox,
+  url: string,
+): Promise<WebPage | null> {
+  const result = await toolbox.call("scrape", {
+    url,
+    links: true,
+    max_chars: 14_000,
+  });
+  if (!result.ok) return null;
+  const page = JSON.parse(result.text) as Partial<WebPage>;
+  return {
+    url: page.url ?? url,
+    title: page.title ?? "",
+    text: page.text ?? "",
+    links: page.links ?? [],
+  };
+}
+
+const TEAM =
+  /\b(?:team|our-team|people|leadership|founders|about|about-us)\/?$/i;
+const BLOG = /\b(?:blog|engineering|tech-?blog)\b/i;
+
