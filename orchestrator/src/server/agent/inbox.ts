@@ -62,3 +62,10 @@ export function matchOpenings(
   };
 }
 
+const applied = () =>
+  all(
+    `SELECT o.* FROM agent_openings o WHERE o.tenant_id=? AND
+     (o.decision='pursue' OR EXISTS (SELECT 1 FROM agent_submissions s WHERE s.opening_id=o.id AND s.tenant_id=o.tenant_id))`,
+    tenant(),
+  ).map(toOpening);
+
