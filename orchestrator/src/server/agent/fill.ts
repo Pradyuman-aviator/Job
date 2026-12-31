@@ -146,6 +146,14 @@ export async function fillPage(
 }
 
 let browser: BrowserContext | null = null;
+/** Forms still open in the Chrome window, by job. */
+const open = new Map<string, Page>();
+
+/** With this part switched off, only the fixed rules check the form. */
+const checker = () =>
+  readKv<Partial<QwenParts>>("qwen_parts", {}).check === false ? null : chat;
+
+type Job = Pick<Opening, "id" | "title" | "employer" | "location" | "applyUrl">;
 
 export async function openAndFill(
   url: string,
