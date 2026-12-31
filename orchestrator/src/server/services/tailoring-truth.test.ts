@@ -116,3 +116,12 @@ describe("keepToResume", () => {
       }).summary,
     ).toBe("Software engineer who built recommendation systems at Northwind.");
   });
+
+  it("does not credit one employer with work done at another", () => {
+    expect(
+      run({
+        summary:
+          "Built recommendation systems at Contoso. Cleaned survey data at Contoso.",
+      }).summary,
+    ).toBe("Cleaned survey data at Contoso.");
+  });
