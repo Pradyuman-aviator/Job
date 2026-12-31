@@ -77,3 +77,20 @@ const isPromising = (raw: RawOpening) =>
   (readPlace(raw.location) === "india" || readLevel(raw.title) === "early") &&
   (readYears(raw.description ?? "")?.years ?? 0) <= 2;
 
+export async function discoverEmployers(
+  limit = 90,
+): Promise<{ checked: number; added: number }> {
+  const lists = await Promise.allSettled([fromHackerNews(), fromYc()]);
+  const tried = readKv<Record<string, string>>("discovery_tried", {});
+  const again = new Date(Date.now() - 21 * 86_400_000).toISOString();
+  const boards = new Map<string, Board>();
+  for (const list of lists)
+    if (list.status === "fulfilled")
+      for (const board of list.value) {
+        const key = `${board.kind}:${board.token}`;
+        const known = get(
+          "SELECT id FROM agent_sources WHERE tenant_id=? AND kind=? AND token=?",
+          tenant(),
+          board.kind,
+          board.token,
+        );
