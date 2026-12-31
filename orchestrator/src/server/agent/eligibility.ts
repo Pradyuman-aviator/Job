@@ -378,3 +378,69 @@ function experience(post: Posting, rules: AgentRules): EligibilityCheck[] {
         "The title is a senior or lead role.",
         { excerpt: post.title },
       ),
+    );
+  const years = readYears(post.description);
+  if (years) {
+    const over = years.years > rules.maxYears;
+    out.push(
+      check(
+        "experience",
+        "Experience",
+        over ? (level === "early" ? "conflict" : "excluded") : "satisfied",
+        over && level === "early"
+          ? `Title is early-career, yet it asks for ${years.years}+ years.`
+          : `Asks for ${years.years}+ years. Your rule allows up to ${rules.maxYears}.`,
+        {
+          excerpt: years.excerpt,
+          resolveBy: over && level === "early" ? "employer" : "nobody",
+        },
+      ),
+    );
+  } else {
+    out.push(
+      check(
+        "experience",
+        "Experience",
+        level === "early" ? "satisfied" : "missing",
+        level === "early"
+          ? "Early-career role with no years stated."
+          : "No years of experience stated.",
+        { resolveBy: level === "early" ? "nobody" : "employer" },
+      ),
+    );
+  }
+  return out;
+}
+
+function location(
+  post: Posting,
+  facts: Facts,
+  rules: AgentRules,
+): EligibilityCheck {
+  const label = "Location";
+  const place = readPlace(post.location);
+  const limited = find(
+    post.description,
+    /\b(?:must (?:be|reside|live|work)|only (?:open to|considering|accept\w*|hir\w+)|residents? of|located in|based in|authori[sz]ed to work in|eligible to work in)\b[^.\n]{0,60}\b(united states|u\.?s\.?a?\b|canada|united kingdom|uk|europe|eu\b|germany|australia|singapore|latam|brazil)/i,
+  );
+  if (place === "elsewhere")
+    return check(
+      "location",
+      label,
+      "excluded",
+      `Listed for ${post.location}, not India.`,
+      {
+        excerpt: post.location,
+      },
+    );
+  if (limited && !INDIA.test(limited.excerpt))
+    return place === "india"
+      ? check(
+          "location",
+          label,
+          "conflict",
+          `Listed for ${post.location}, but the text limits it elsewhere.`,
+          {
+            excerpt: limited.excerpt,
+            resolveBy: "employer",
+          },
