@@ -1,0 +1,93 @@
+/** Compares a filled form with your saved answers. It reports and never edits. */
+import type { FormCheck, SavedAnswer } from "@shared/agent-types";
+import type { Page } from "playwright-core";
+import { INTENT, PRIVATE, readQuestion } from "./answers";
+import type { Matches } from "./matching";
+import { type Chat, chat } from "./qwen";
+
+export type FormField = {
+  label: string;
+  value: string;
+  required: boolean;
+  type: string;
+};
+
+/** Private answers, passwords and files are left out before Qwen sees any. */
+export async function readFields(page: Page): Promise<FormField[]> {
+  const fields = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >("input, textarea, select"),
+    ]
+      .filter(
+        (node) =>
+          node.offsetParent !== null &&
+          ![
+            "hidden",
+            "submit",
+            "button",
+            "search",
+            "password",
+            "file",
+            "checkbox",
+            "radio",
+          ].includes(node.type),
+      )
+      .slice(0, 80)
+      .map((node) => {
+        const by = (node.getAttribute("aria-labelledby") ?? "")
+          .split(/\s+/)
+          .map((id) => document.getElementById(id)?.innerText ?? "")
+          .join(" ");
+        const label =
+          node.labels?.[0]?.innerText ||
+          by.trim() ||
+          node.getAttribute("aria-label") ||
+          node.getAttribute("placeholder") ||
+          node.name;
+        // Custom menus keep the picked choice beside the text box.
+        const chosen =
+          node.getAttribute("role") === "combobox"
+            ? (node.closest("[class*=control]") as HTMLElement | null)
+                ?.innerText
+            : "";
+        const value =
+          node instanceof HTMLSelectElement
+            ? (node.selectedOptions[0]?.text ?? "")
+            : node.value || chosen || "";
+        return {
+          label: label ?? "",
+          value: value.trim(),
+          required:
+            node.required ||
+            node.getAttribute("aria-required") === "true" ||
+            /[*✱]\s*$/.test(label ?? ""),
+          type: node.type,
+        };
+      }),
+  );
+  return fields
+    .map((field) => ({
+      ...field,
+      label: field.label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim(),
+    }))
+    .filter((field) => field.label && !PRIVATE.test(field.label));
+}
+
+const digits = (value: string) => value.replace(/\D/g, "");
+const same = (typed: string, saved: string) => {
+  const flat = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/^https?:\/\/(?:www\.)?|\/+$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  if (flat(typed) === flat(saved)) return true;
+  // Phone boxes often add a country code or spaces.
+  return (
+    digits(saved).length >= 10 &&
+    digits(typed).slice(-10) === digits(saved).slice(-10)
+  );
+};
+
