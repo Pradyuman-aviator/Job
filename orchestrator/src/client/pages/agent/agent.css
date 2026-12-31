@@ -644,8 +644,8 @@
 }
 .ja-empty {
   display: grid;
-  grid-template-columns: minmax(9rem, 17rem) minmax(0, 1fr);
-  gap: 1.6rem;
+  grid-template-columns: minmax(9rem, 19rem) minmax(0, 1fr);
+  gap: 2rem;
   align-items: center;
   padding: 1rem 0;
 }
