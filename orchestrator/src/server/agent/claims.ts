@@ -39,6 +39,8 @@ export function checkClaims(
   draft: string,
   proof: ProofItem[],
   listed: string[],
+  /** Words that name the job, such as its title and ID, are not claims. */
+  jobWords: string[] = [],
 ): ClaimFinding[] {
   const confirmed = proof.filter((item) => item.status === "confirmed");
   const proven = new Set([
@@ -46,7 +48,9 @@ export function checkClaims(
     ...confirmed.flatMap((item) => item.skills),
   ]);
   return sentences(draft).flatMap((sentence): ClaimFinding[] => {
-    const figures = numbers(sentence);
+    const figures = numbers(
+      jobWords.reduce((text, word) => text.replaceAll(word, " "), sentence),
+    );
     const isClaim = CLAIM.test(sentence);
     if (!isClaim && figures.length === 0) return [];
     const mine = words(sentence);
