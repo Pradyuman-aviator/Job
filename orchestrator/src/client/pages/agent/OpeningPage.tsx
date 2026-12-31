@@ -33,3 +33,152 @@ export async function copy(text: string, what: string) {
   } catch {
     toast.error("Your browser blocked copying. Select the text instead.");
   }
+}
+
+export function OpeningPage() {
+  const { id = "" } = useParams();
+  const query = useAgent<Detail>(`/openings/${id}`);
+  if (!query.data) return <Loading query={query} />;
+  const { evaluated: item, description, contacts, submission } = query.data;
+  const { opening } = item;
+  return (
+    <>
+      <Head title={opening.title}>
+        {opening.state === "closed"
+          ? `This job closed on ${day(opening.closedAt)}.`
+          : opening.state === "unconfirmed"
+            ? "The last check did not find this job. Confirm it is open before you spend time on it."
+            : `Open when last checked, ${ago(opening.verifiedAt).toLowerCase()}.`}
+      </Head>
+      <div className="ja-two">
+        <div className="ja-stack">
+          <div className="ja-sheet">
+            <TitleBlock item={item} />
+            <div className="ja-foot" style={{ borderTop: 0 }}>
+              <Decide item={item} />
+              <a
+                className="btn"
+                href={opening.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open the posting
+              </a>
+            </div>
+          </div>
+          <section>
+            <h2>Can you apply?</h2>
+            <ul className="ja-list">
+              {item.checks.map((check) => (
+                <li key={check.key} className="ja-item">
+                  <div>
+                    <h3>{check.label}</h3>
+                    <p>{check.detail}</p>
+                    {check.excerpt ? (
+                      <blockquote className="small">
+                        “{check.excerpt}”
+                      </blockquote>
+                    ) : null}
+                    {check.needsAnswer ? (
+                      <Link to="/questions">Answer this once</Link>
+                    ) : check.state === "excluded" ? (
+                      <Link to="/sources#rules">Change this rule</Link>
+                    ) : null}
+                  </div>
+                  <span className={`ja-state ${check.state}`}>
+                    {STATE[check.state]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {opening.decision === "pursue" ? (
+            <PacketView id={id} />
+          ) : (
+            <p className="ja-note">
+              Choose Pursue to get matching proof, an answer sheet and a message
+              draft for this job.
+            </p>
+          )}
+          <details>
+            <summary>Read the full posting</summary>
+            <p className="ja-post">
+              {description || "The employer's feed gave no text for this job."}
+            </p>
+          </details>
+        </div>
+        <aside className="ja-side">
+          <SubmissionBox item={item} submission={submission} />
+          <section>
+            <h2>People you know there</h2>
+            {contacts.length === 0 ? (
+              <p className="small soft">
+                Nobody yet.{" "}
+                <Link to="/people">Import your LinkedIn connections</Link> to
+                check.
+              </p>
+            ) : (
+              <ul className="ja-stack">
+                {contacts.slice(0, 6).map((person) => (
+                  <li key={person.id}>
+                    {person.url ? (
+                      <a href={person.url} target="_blank" rel="noreferrer">
+                        {person.name}
+                      </a>
+                    ) : (
+                      person.name
+                    )}
+                    <br />
+                    <span className="small soft">{person.role}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section>
+            <h2>Dates</h2>
+            <ul className="small">
+              <li>Posted: {day(opening.postedAt)}</li>
+              <li>First seen here: {day(opening.firstSeenAt)}</li>
+              <li>Last checked: {ago(opening.verifiedAt)}</li>
+              {opening.changedAt ? (
+                <li>
+                  Changed: {day(opening.changedAt)}. {opening.changeNote}
+                </li>
+              ) : null}
+              <li>
+                Source: {opening.sourceLabel}
+                {opening.sourceKind === "jobicy" ? (
+                  <>
+                    {" "}
+                    (
+                    <a href={opening.url} target="_blank" rel="noreferrer">
+                      listed on Jobicy
+                    </a>
+                    )
+                  </>
+                ) : null}
+              </li>
+              {opening.requisitionId ? (
+                <li>Job ID: {opening.requisitionId}</li>
+              ) : null}
+            </ul>
+          </section>
+          {item.siblings.length > 0 ? (
+            <section>
+              <h2>Same title, other places</h2>
+              <ul className="small">
+                {item.siblings.map((other) => (
+                  <li key={other.id}>
+                    <Link to={`/openings/${other.id}`}>
+                      {other.location || "Place not stated"}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </aside>
+      </div>
+    </>
+  );
