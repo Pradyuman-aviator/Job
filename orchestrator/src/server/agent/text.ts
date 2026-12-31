@@ -16,3 +16,15 @@ const ENTITIES: Record<string, string> = {
   bull: "•",
   hellip: "…",
 };
+
+export function decodeEntities(value: string): string {
+  return value.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, code: string) => {
+    if (code[0] === "#") {
+      const point =
+        code[1]?.toLowerCase() === "x"
+          ? Number.parseInt(code.slice(2), 16)
+          : Number.parseInt(code.slice(1), 10);
+      return Number.isFinite(point) && point > 0 && point < 0x110000
+        ? String.fromCodePoint(point)
+        : " ";
+    }
