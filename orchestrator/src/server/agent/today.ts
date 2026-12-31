@@ -95,3 +95,21 @@ export function pendingQuestions(
         title: item.opening.title,
         employer: item.opening.employer,
       });
+    found.set(key, entry);
+  };
+  for (const intent of SETUP_INTENTS) add(intent, "", null, null);
+  for (const saved of answers)
+    if (saved.stale) add(saved.intent, saved.context, null, null);
+  for (const item of list) {
+    if (item.verdict === "excluded" || item.fit.family === "off") continue;
+    if (item.fit.band === "weak" && item.opening.decision !== "pursue")
+      continue;
+    for (const check of item.checks)
+      if (check.needsAnswer) add(check.needsAnswer, "", check.excerpt, item);
+    if (item.opening.decision === "pursue")
+      for (const question of item.opening.questions ?? []) {
+        const read = readQuestion(
+          question.label,
+          item.opening.employer,
+          item.opening.location,
+        );
