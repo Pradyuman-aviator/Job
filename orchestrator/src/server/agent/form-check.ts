@@ -74,3 +74,18 @@ export async function readFields(page: Page): Promise<FormField[]> {
     }))
     .filter((field) => field.label && !PRIVATE.test(field.label));
 }
+
+const digits = (value: string) => value.replace(/\D/g, "");
+const same = (typed: string, saved: string) => {
+  const flat = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/^https?:\/\/(?:www\.)?|\/+$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  if (flat(typed) === flat(saved)) return true;
+  // Phone boxes often add a country code or spaces.
+  return (
+    digits(saved).length >= 10 &&
+    digits(typed).slice(-10) === digits(saved).slice(-10)
+  );
