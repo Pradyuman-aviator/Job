@@ -72,3 +72,73 @@ export function toOpening(row: Row): Opening {
       ? (JSON.parse(String(row.questions)) as FormQuestion[])
       : null,
   };
+}
+
+export function getOpening(id: string): Opening | null {
+  const row = get(
+    "SELECT * FROM agent_openings WHERE id=? AND tenant_id=?",
+    id,
+    tenant(),
+  );
+  return row ? toOpening(row) : null;
+}
+
+const flat = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim();
+export const materialOf = (raw: {
+  title: string;
+  location: string;
+  description: string;
+  deadlineAt: string | null;
+}) =>
+  createHash("sha1")
+    .update(
+      [
+        flat(raw.title),
+        flat(raw.location),
+        flat(raw.description),
+        raw.deadlineAt,
+      ].join("|"),
+    )
+    .digest("hex");
+
+function describeChange(
+  old: Row,
+  raw: RawOpening,
+  description: string,
+): string {
+  const parts: string[] = [];
+  if (flat(String(old.title)) !== flat(raw.title))
+    parts.push(`Title was “${old.title}”`);
+  if (flat(String(old.location)) !== flat(raw.location))
+    parts.push(`Location was ${old.location || "not stated"}`);
+  if ((old.deadline_at ?? null) !== raw.deadlineAt)
+    parts.push("Deadline changed");
+  if (flat(String(old.description)) !== flat(description))
+    parts.push("Description edited");
+  return parts.join(". ");
+}
+
+export type ReadDetail = (raw: RawOpening) => Promise<{
+  description: string;
+  questions: FormQuestion[] | null;
+  deadlineAt?: string | null;
+}>;
+
+/** Keeps India and remote openings. Others are counted, not stored. */
+export const isRelevant = (raw: RawOpening) =>
+  readPlace(raw.location) !== "elsewhere";
+
+export async function recordScan(
+  source: SourceRow,
+  raws: RawOpening[],
+  readDetail?: ReadDetail,
+): Promise<{ added: number; changed: number; closed: number }> {
+  const now = nowIso();
+  const kept = raws.filter(isRelevant);
+  const known = new Map(
+    all(
+      "SELECT * FROM agent_openings WHERE tenant_id=? AND source_id=?",
+      tenant(),
+      source.id,
+    ).map((row) => [String(row.key), row]),
+  );
