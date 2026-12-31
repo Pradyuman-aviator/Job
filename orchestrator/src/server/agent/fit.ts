@@ -110,3 +110,14 @@ export const DOMAINS: Record<
       "solutions engineer Kubernetes",
     ],
   },
+  "Speech and audio AI": {
+    proof: /\bstutter|wavlm|speech|audio|asr\b/i,
+    posting:
+      /\bspeech\b|\bvoice (?:ai|agent|model)s?\b|\baudio\b|\btts\b|\basr\b/i,
+    roles: [
+      "speech engineer",
+      "voice AI",
+      "audio ML intern",
+      "conversational AI",
+    ],
+  },
