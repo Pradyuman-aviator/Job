@@ -342,3 +342,16 @@ export async function scanSource(source: SourceRow): Promise<number> {
       last_error:
         error instanceof Error ? error.message.slice(0, 200) : "Unknown error",
     });
+    throw error;
+  }
+}
+
+const status: ScanStatus = {
+  running: false,
+  startedAt: null,
+  finishedAt: null,
+  done: 0,
+  total: 0,
+  found: 0,
+  failed: 0,
+};
