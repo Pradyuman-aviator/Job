@@ -101,7 +101,7 @@ export async function fillPage(
       skip("Never typed by this app");
       continue;
     }
-    const read = readQuestion(info.label, employer, location);
+    const read = readQuestion(info.label, employer, location, matches);
     if (read.personal || read.consent) {
       skip("Private or consent question");
       continue;
