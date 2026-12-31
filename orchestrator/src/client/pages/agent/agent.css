@@ -174,9 +174,8 @@
 }
 .ja-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem 2rem;
-  align-items: end;
+  gap: 1rem 2rem;
+  align-items: start;
   justify-content: space-between;
   margin-bottom: 1.8rem;
 }
