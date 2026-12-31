@@ -1,0 +1,95 @@
+/**
+ * People you do not know who may refer you. Only public pages are read:
+ * GitHub's open API, and the employer's own team page and blog. Every person
+ * needs a page that ties them to the employer. The app drafts; you send.
+ */
+import type {
+  Opening,
+  ProofItem,
+  Referrer,
+  ReferrerSearch,
+} from "@shared/agent-types";
+import { listAnswers } from "./answers";
+import { checkClaims } from "./claims";
+import { listYcIndia } from "./discover";
+import { readPlace } from "./eligibility";
+import { skillsIn } from "./fit";
+import { claimLines, jobWords, leadProof } from "./packet";
+import { addContact, listContacts, markMessaged, STRANGER } from "./people";
+import { getParts } from "./pipeline";
+import { listedSkills, listProof } from "./proof";
+import { type Chat, chat, openToolbox, type Toolbox, wasSeen } from "./qwen";
+import { getOpening } from "./scan";
+import { nowIso, readKv, writeKv } from "./store";
+import { normalizeName } from "./text";
+
+const MOST = 5;
+const GITHUB = "https://api.github.com";
+
+export type Found = Omit<
+  Referrer,
+  "message" | "findings" | "linkedin" | "messagedAt"
+> & {
+  score: number;
+};
+export type Read = <T>(path: string) => Promise<T>;
+type Job = Pick<Opening, "title" | "employer" | "description">;
+
+/* GitHub */
+
+export const readGitHub: Read = async <T>(path: string): Promise<T> => {
+  const response = await fetch(`${GITHUB}${path}`, {
+    headers: {
+      accept: "application/vnd.github+json",
+      "user-agent": "job-agent",
+    },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (response.ok) return (await response.json()) as T;
+  await response.body?.cancel();
+  if (
+    response.status === 429 ||
+    (response.status === 403 &&
+      response.headers.get("x-ratelimit-remaining") === "0")
+  ) {
+    const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+    const wait = Math.max(1, Math.ceil((reset - Date.now()) / 60_000));
+    throw new Error(
+      `GitHub allows a limited number of free reads an hour. Try again in ${plural(Number.isFinite(wait) ? wait : 60, "minute")}.`,
+    );
+  }
+  throw new Error(
+    response.status === 404 ? NOT_FOUND : `GitHub answered ${response.status}.`,
+  );
+};
+const NOT_FOUND = "Not on GitHub";
+const plural = (count: number, one: string) =>
+  `${count} ${one}${count === 1 ? "" : "s"}`;
+
+type Org = {
+  login: string;
+  name: string | null;
+  blog: string | null;
+  html_url: string;
+  is_verified?: boolean;
+};
+type Repo = {
+  name: string;
+  full_name: string;
+  html_url: string;
+  language: string | null;
+  description: string | null;
+  topics?: string[];
+  fork: boolean;
+  archived: boolean;
+};
+type Commit = { author: { login: string; type: string } | null };
+type Person = {
+  login: string;
+  name: string | null;
+  company: string | null;
+  bio: string | null;
+  location: string | null;
+  html_url: string;
+};
+
