@@ -86,8 +86,10 @@ export function checkReading(raw: RawReading, posting: string): Reading {
     quote.trim().length >= 6 && wasSeen(posting, quote);
   const says = (quote: string, value: number) =>
     new RegExp(`(?<!\\d)${value}(?!\\d)`).test(quote);
-  const from = raw.batch_from ?? raw.batch_to;
-  const to = raw.batch_to ?? raw.batch_from;
+  // "2027/28" names 2028 too.
+  const saysYear = (quote: string, year: number) =>
+    says(quote, year) ||
+    new RegExp(`20\\d\\d\\s?[/–-]\\s?${year % 100}(?!\\d)`).test(quote);
   const years = raw.years_minimum;
   const { batch_quote, degree_quote, years_quote, place_quote } = raw;
   return {
