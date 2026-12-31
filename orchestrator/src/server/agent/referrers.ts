@@ -608,3 +608,22 @@ export function readReferrers(id: string): ReferrerSearch {
       item.lastContactAt,
     ]),
   );
+  return {
+    running: running?.id === id,
+    now: running?.id === id ? running.now : null,
+    at: saved?.at ?? null,
+    notes: saved?.notes ?? [],
+    college,
+    alumni: college ? alumniLink(opening.employer, college) : null,
+    people: (saved?.people ?? []).map(({ score: _score, ...person }) => {
+      const message = draftToStranger(opening, lead, person);
+      return {
+        ...person,
+        linkedin: search(`${person.name} ${opening.employer}`),
+        message,
+        messagedAt: asked.get(normalizeName(person.name)) ?? null,
+        findings: checkClaims(message, proof, skills, [
+          ...jobWords(opening),
+          person.hook,
+        ]),
+      };
