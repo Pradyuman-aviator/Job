@@ -34,3 +34,10 @@ export const INTENTS: IntentDefinition[] = [
     "Your exact branch, for example Civil Engineering.",
     "text",
   ),
+  def(
+    "cities",
+    "Which cities can you work in?",
+    "Separate with commas. Write “any” if location does not matter.",
+    "list",
+    120,
+  ),
