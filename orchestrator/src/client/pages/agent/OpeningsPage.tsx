@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { send, useAct, useAgent } from "./api";
-import { BAND, day, Empty, Head, Loading, plural } from "./parts";
+import { BAND, day, Empty, Head, Loading, Mark, plural } from "./parts";
 
 const VIEWS: Array<[string, string]> = [
   ["possible", "Could suit you"],
