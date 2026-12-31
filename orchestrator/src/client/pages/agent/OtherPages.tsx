@@ -12,3 +12,10 @@ import { Link } from "react-router-dom";
 import { send, useAct, useAgent } from "./api";
 import { ago, clock, day, Empty, Head, Loading, plural, until } from "./parts";
 
+const read = (event: FormEvent<HTMLFormElement>) =>
+  Object.fromEntries(
+    [...new FormData(event.currentTarget)].map(([key, value]) => [
+      key,
+      String(value).trim(),
+    ]),
+  );
