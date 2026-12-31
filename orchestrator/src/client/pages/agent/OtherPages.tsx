@@ -200,3 +200,20 @@ export function InboxPage() {
                             body: { openingId: job.id },
                           })
                         }
+                      >
+                        {job.title}, {job.location || "place not stated"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <details className="small">
+                <summary>Read it</summary>
+                <p className="ja-post">{mail.body}</p>
+              </details>
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    change.mutate({ id: mail.id, body: { done: !mail.done } })
+                  }
