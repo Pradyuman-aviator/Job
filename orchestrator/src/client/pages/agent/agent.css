@@ -853,8 +853,8 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .ja-empty img {
-    max-width: 14rem;
+  .ja-empty .ja-doodle {
+    max-width: 15rem;
   }
   .ja-entry-art {
     padding: 1.2rem;
