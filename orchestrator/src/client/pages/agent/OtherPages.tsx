@@ -760,6 +760,15 @@ export function SourcesPage() {
             </li>
           ))}
         </ul>
+        {!words && list.length > FIRST ? (
+          <button
+            type="button"
+            style={{ marginTop: "1rem" }}
+            onClick={() => setEveryone(!everyone)}
+          >
+            {everyone ? "Show fewer" : `Show all ${list.length} employers`}
+          </button>
+        ) : null}
       </section>
     </>
   );
