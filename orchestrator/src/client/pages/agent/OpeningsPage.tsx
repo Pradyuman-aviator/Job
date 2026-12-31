@@ -3,7 +3,16 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { send, useAct, useAgent } from "./api";
-import { BAND, day, Empty, Head, Loading, Mark, plural } from "./parts";
+import {
+  BAND,
+  day,
+  Empty,
+  Head,
+  Loading,
+  Mark,
+  payLine,
+  plural,
+} from "./parts";
 
 const VIEWS: Array<[string, string]> = [
   ["possible", "Could suit you"],
@@ -260,11 +269,34 @@ export function OpeningsPage() {
   const [params, setParams] = useSearchParams();
   const view = params.get("view") ?? "possible";
   const q = params.get("q") ?? "";
-  const query = useAgent<{ total: number; items: EvaluatedOpening[] }>(
-    `/openings?view=${encodeURIComponent(view)}&q=${encodeURIComponent(q)}`,
+  const pay = params.get("pay") ?? "";
+  const min = params.get("min") ?? "";
+  const unstated = params.get("unstated") ?? "";
+  // Yearly pay is typed in lakhs, the way job posts write it.
+  const least = (Number(min) || 0) * (pay === "ctc" ? 100_000 : 1);
+  const query = useAgent<{
+    total: number;
+    items: EvaluatedOpening[];
+    unstated: number;
+  }>(
+    `/openings?${new URLSearchParams({
+      view,
+      q,
+      ...(pay ? { pay, min: String(least), unstated } : {}),
+    })}`,
   );
   const update = (next: Record<string, string>) =>
-    setParams({ view, q, ...next }, { replace: true });
+    setParams(
+      Object.fromEntries(
+        Object.entries({ view, q, pay, min, unstated, ...next }).filter(
+          ([, value]) => value,
+        ),
+      ),
+      { replace: true },
+    );
+  const noPay = `${plural(query.data?.unstated ?? 0, "opening")} ${
+    query.data?.unstated === 1 ? "states" : "state"
+  } no ${pay === "ctc" ? "yearly pay" : "monthly stipend"} in rupees`;
   return (
     <>
       <Head title="Openings" art="look">
@@ -282,6 +314,49 @@ export function OpeningsPage() {
             onChange={(event) => update({ q: event.target.value })}
           />
         </label>
+        <div className="ja-row">
+          <label>
+            Pay
+            <select
+              value={pay}
+              onChange={(event) =>
+                update({ pay: event.target.value, min: "", unstated: "" })
+              }
+            >
+              <option value="">Any pay</option>
+              <option value="stipend">Monthly stipend</option>
+              <option value="ctc">Yearly pay</option>
+            </select>
+          </label>
+          {pay ? (
+            <label key={pay}>
+              {pay === "ctc"
+                ? "At least, in lakh rupees a year"
+                : "At least, in rupees a month"}
+              <input
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                placeholder={pay === "ctc" ? "12" : "25000"}
+                defaultValue={min}
+                onChange={(event) => update({ min: event.target.value })}
+              />
+            </label>
+          ) : null}
+        </div>
+        {pay ? (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={unstated === "1"}
+              onChange={(event) =>
+                update({ unstated: event.target.checked ? "1" : "" })
+              }
+            />
+            Also show jobs that do not state this pay
+          </label>
+        ) : null}
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add an unwanted border and legend. */}
         <div className="ja-tabs" role="group" aria-label="Show">
           {VIEWS.map(([value, label]) => (
@@ -299,9 +374,13 @@ export function OpeningsPage() {
           <Loading query={query} />
         ) : query.data.items.length === 0 ? (
           <Empty art="ask" title="Nothing here yet">
-            {q
-              ? "No opening matches this search. Try fewer words."
-              : "Jobs appear here after employers are checked or you decide on them."}
+            {pay && query.data.unstated > 0
+              ? `No job here states pay that high. ${noPay}.`
+              : pay
+                ? "No job here states pay that high. Try a lower amount."
+                : q
+                  ? "No opening matches this search. Try fewer words."
+                  : "Jobs appear here after employers are checked or you decide on them."}
           </Empty>
         ) : (
           <>
@@ -311,6 +390,11 @@ export function OpeningsPage() {
                 ? `. Showing the first ${query.data.items.length}.`
                 : ""}
             </p>
+            {pay && query.data.unstated > 0 ? (
+              <p className="small soft">
+                {noPay}. {unstated ? "They are shown too." : "Left out."}
+              </p>
+            ) : null}
             <ul className="ja-list">
               {query.data.items.map((item) => (
                 <Row key={item.opening.id} item={item} />
@@ -335,6 +419,7 @@ function Row({ item }: { item: EvaluatedOpening }) {
         </h3>
         <p className="small">
           {opening.employer}, {opening.location || "place not stated"}
+          {payLine(item) ? `. ${payLine(item)}` : ""}
         </p>
         <p className="small soft">
           {excluded ? excluded.detail : (item.why[0] ?? item.nextAction)}
