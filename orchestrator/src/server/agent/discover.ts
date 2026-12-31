@@ -242,7 +242,22 @@ export type ManualResult =
       location: string;
     };
 
-export async function addLink(input: ManualInput): Promise<ManualResult> {
+/** The page text comes from the crawler as it is. No model rewrites it. */
+async function readWithCrawler(
+  crawler: Toolbox,
+  url: string,
+): Promise<{ description?: string }> {
+  const result = await crawler.call("scrape", { url }).catch(() => null);
+  return result?.ok && result.text.length > 300
+    ? { description: result.text.slice(0, 20_000) }
+    : {};
+}
+
+export async function addLink(
+  input: ManualInput,
+  sourceLabel = "Added by you",
+  crawler: Toolbox | null = null,
+): Promise<ManualResult> {
   const address = readJobAddress(input.url);
   const known = get(
     "SELECT opening_id id FROM agent_aliases WHERE tenant_id=? AND url=? UNION SELECT id FROM agent_openings WHERE tenant_id=? AND (key=? OR url=?)",
