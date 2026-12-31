@@ -93,7 +93,7 @@
   padding: 1.5rem 0.9rem 1.2rem 1.3rem;
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  gap: 1.2rem;
 }
 .ja-brand {
   font: 600 1.45rem / 1 var(--head);
