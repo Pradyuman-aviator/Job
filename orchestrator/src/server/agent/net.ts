@@ -81,6 +81,8 @@ export async function publicFetch(
   throw new Error("Too many redirects");
 }
 
+export class NotFound extends Error {}
+
 /** For the fixed job-board hosts this app already knows. */
 export async function getJson<T>(url: string, timeoutMs = 25_000): Promise<T> {
   const response = await fetch(url, {
@@ -89,11 +91,8 @@ export async function getJson<T>(url: string, timeoutMs = 25_000): Promise<T> {
   });
   if (!response.ok) {
     await response.body?.cancel();
-    throw new Error(
-      response.status === 404
-        ? "Board not found (404)"
-        : `Board answered with ${response.status}`,
-    );
+    if (response.status === 404) throw new NotFound("Board not found (404)");
+    throw new Error(`Board answered with ${response.status}`);
   }
   return (await response.json()) as T;
 }
