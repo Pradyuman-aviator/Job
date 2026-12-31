@@ -130,3 +130,13 @@ export function checkReading(raw: RawReading, posting: string): Reading {
         ? { quote: place_quote, india: raw.india_allowed === "yes" }
         : null,
   };
+}
+
+/** Rules that already reached an answer from the posting are left alone. */
+const isOpen = (item: EligibilityCheck) =>
+  item.resolveBy === "employer" &&
+  (item.state === "missing" || item.state === "conflict");
+const READABLE = ["gradBatch", "degree", "experience", "location"];
+export const isUnclear = (checks: EligibilityCheck[]) =>
+  checks.some((item) => READABLE.includes(item.key) && isOpen(item));
+
