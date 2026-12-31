@@ -664,6 +664,7 @@ export function SourcesPage() {
     <>
       <Head
         title="Sources and rules"
+        art="signs"
         action={
           <button
             type="button"
