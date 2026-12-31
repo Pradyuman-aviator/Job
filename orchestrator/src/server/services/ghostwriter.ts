@@ -25,6 +25,7 @@ import type {
   JobChatMessage,
   JobChatRun,
 } from "@shared/types";
+import { stripHtmlTags } from "@shared/utils/string";
 import * as jobChatRepo from "../repositories/ghostwriter";
 import * as jobDocumentsRepo from "../repositories/job-documents";
 import * as jobsRepo from "../repositories/jobs";
@@ -41,6 +42,7 @@ import { LlmService } from "./llm/service";
 import type { JsonSchemaDefinition } from "./llm/types";
 import { resolveLlmRuntimeSettings as resolveRuntimeLlmSettings } from "./modelSelection";
 import { listJobPostApplicationEmailsByIds } from "./post-application/job-emails";
+import { honestReply } from "./tailoring-truth";
 
 type LlmRuntimeSettings = {
   model: string;
@@ -845,7 +847,23 @@ async function runAssistantReply(
       );
     }
 
-    const finalText = llmResult.data.response.trim();
+    // Small models invent, however clearly they are told not to.
+    const finalText = honestReply(
+      llmResult.data.response.trim(),
+      options.prompt,
+      context.profile ?? {},
+      stripHtmlTags(context.job?.jobDescription ?? ""),
+      [
+        ...history
+          .filter((message) => message.role === "user")
+          .map((message) => message.content),
+        options.prompt,
+        context.selectedNotesSnapshot,
+        context.selectedDocumentsSnapshot,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
     const chunks = chunkText(finalText);
 
     for (const chunk of chunks) {
