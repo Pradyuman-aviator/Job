@@ -208,6 +208,16 @@ describe("eligibility", () => {
   });
 });
 
+describe("employer names", () => {
+  it("drops board and company-form words", () => {
+    expect(cleanEmployer("Rubrik Job Board")).toBe("Rubrik");
+    expect(cleanEmployer("HackerRank Careers")).toBe("HackerRank");
+    expect(cleanEmployer("Gusto, Inc.")).toBe("Gusto");
+    expect(cleanEmployer("Razorpay Software Private Limited")).toBe("Razorpay");
+    expect(cleanEmployer("New Relic")).toBe("New Relic");
+  });
+});
+
 describe("role fit", () => {
   it("sorts titles into families", () => {
     expect(readFamily("Software Engineer Intern").family).toBe("core");
