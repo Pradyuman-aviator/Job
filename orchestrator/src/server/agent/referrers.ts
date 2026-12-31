@@ -73,3 +73,13 @@ type Org = {
   html_url: string;
   is_verified?: boolean;
 };
+type Repo = {
+  name: string;
+  full_name: string;
+  html_url: string;
+  language: string | null;
+  description: string | null;
+  topics?: string[];
+  fork: boolean;
+  archived: boolean;
+};
