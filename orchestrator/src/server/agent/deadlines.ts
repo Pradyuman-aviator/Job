@@ -68,3 +68,57 @@ export function readDeadline(text: string, receivedAt: string): Due | null {
       text: relative[0],
       zone: "counted from when the email arrived",
     };
+  }
+  const month = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+  const clock = String.raw`(\d{1,2})(?::(\d{2}))?\s*(am|pm)?`;
+  const date = new RegExp(
+    String.raw`\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+${month}|${month}\s+(\d{1,2})(?:st|nd|rd|th)?)\b,?\s*(20\d\d)?`,
+    "gi",
+  );
+  for (const match of text.matchAll(date)) {
+    const around = text.slice(
+      Math.max(0, match.index - 90),
+      match.index + match[0].length + 45,
+    );
+    if (!due.test(around)) continue;
+    const day = Number(match[1] ?? match[4]);
+    const monthIndex = MONTHS.indexOf(
+      (match[2] ?? match[3]).toLowerCase().slice(0, 3),
+    );
+    let year = match[5] ? Number(match[5]) : received.getUTCFullYear();
+    if (!match[5] && Date.UTC(year, monthIndex, day + 1) < received.getTime())
+      year += 1;
+    const after = text.slice(
+      match.index + match[0].length,
+      match.index + match[0].length + 45,
+    );
+    const before = text.slice(Math.max(0, match.index - 40), match.index);
+    const time =
+      after.match(
+        new RegExp(String.raw`^[\s,]*(?:at|by|,)?\s*${clock}(?=\s|\W|$)`, "i"),
+      ) ??
+      before.match(
+        new RegExp(
+          String.raw`${clock}\s*(?:\(?[a-z]{2,4}\)?)?\s*(?:on|,)?\s*$`,
+          "i",
+        ),
+      );
+    const hasTime = Boolean(time && (time[2] || time[3]));
+    let hour = hasTime ? Number(time?.[1]) : 23;
+    const minute = hasTime ? Number(time?.[2] ?? 0) : 59;
+    if (hasTime && /pm/i.test(time?.[3] ?? "") && hour < 12) hour += 12;
+    if (hasTime && /am/i.test(time?.[3] ?? "") && hour === 12) hour = 0;
+    const named = `${before} ${after}`.match(
+      /\b(ist|utc|gmt|pst|pdt|pt|est|edt|et|cet|cest|bst|sgt)\b/i,
+    )?.[1];
+    const zone = ZONES[named?.toLowerCase() ?? "ist"];
+    const wall = Date.UTC(year, monthIndex, day, hour, minute);
+    const at = new Date(wall - offsetMinutes(zone, new Date(wall)) * 60_000);
+    return {
+      at: at.toISOString(),
+      text: around.replace(/\s+/g, " ").trim(),
+      zone: `${named ? named.toUpperCase() : "IST, because none was written"}${hasTime ? "" : ", end of day assumed"}`,
+    };
+  }
+  return null;
+}
