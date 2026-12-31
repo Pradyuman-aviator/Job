@@ -59,3 +59,69 @@ export function readPlace(location: string): Place {
   return location.trim() ? "elsewhere" : "remote_unstated";
 }
 
+type Found = { text: string; excerpt: string; match: RegExpMatchArray };
+function find(text: string, pattern: RegExp): Found | null {
+  const match = text.match(pattern);
+  if (!match || match.index === undefined) return null;
+  return {
+    text: match[0],
+    excerpt: excerptAt(text, match.index, match[0].length),
+    match,
+  };
+}
+
+const check = (
+  key: CheckKey,
+  label: string,
+  state: CheckState,
+  detail: string,
+  extra: Partial<EligibilityCheck> = {},
+): EligibilityCheck => ({
+  key,
+  label,
+  state,
+  detail,
+  excerpt: null,
+  resolveBy: "nobody",
+  needsAnswer: null,
+  ...extra,
+});
+
+/** Years named next to graduation words. An internship year is not a batch. */
+export function readBatches(text: string): {
+  years: number[];
+  excerpt: string | null;
+  open: "after" | "before" | null;
+} {
+  const patterns = [
+    /(?:graduat\w*|class of|batch(?: of)?|pass(?:ing)?[- ]?out(?: in| of)?|complet\w+ (?:your |their |a )?(?:degree|studies))[^.\n]{0,90}?\b20[2-3]\d\b(?:[^.\n]{0,40}\b20[2-3]\d\b)*/i,
+    /\b20[2-3]\d\b(?:\s*(?:,|\/|&|and|or|-|–|to)\s*\b20[2-3]\d\b)*\s*(?:graduat\w*|batch|pass[- ]?outs?|grads?)\b/i,
+  ];
+  for (const pattern of patterns) {
+    const hit = find(text, pattern);
+    if (!hit) continue;
+    // "Summer 2027 internship ... graduating" must not lend its year.
+    const cleaned = hit.text.replace(
+      /\b(?:summer|winter|spring|fall|autumn|intern(?:ship)?)\s+20[2-3]\d\b|\b20[2-3]\d\s+(?:summer|winter|intern(?:ship)?s?)\b/gi,
+      " ",
+    );
+    let years = [...cleaned.matchAll(/\b(20[2-3]\d)\b/g)].map((m) =>
+      Number(m[1]),
+    );
+    if (years.length === 0) continue;
+    if (
+      years.length === 2 &&
+      /between|from|to\b|through|–|\d\s*-\s*[a-z]*\s*\d/i.test(cleaned)
+    ) {
+      const [low, high] = [Math.min(...years), Math.max(...years)];
+      years = Array.from({ length: high - low + 1 }, (_, i) => low + i);
+    }
+    const open = /or later|onwards|and after|\bafter\b|no earlier/i.test(
+      hit.excerpt,
+    )
+      ? "after"
+      : /or earlier|\bbefore\b|\bby\b|no later/i.test(hit.excerpt)
+        ? "before"
+        : null;
+    return { years: [...new Set(years)].sort(), excerpt: hit.excerpt, open };
+  }
