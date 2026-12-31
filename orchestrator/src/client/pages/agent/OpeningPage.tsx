@@ -266,6 +266,7 @@ function SubmissionBox({
 type FillReport = {
   filled: string[];
   left: Array<{ label: string; reason: string }>;
+  check?: FormCheck;
 };
 
 function PacketView({ id }: { id: string }) {
