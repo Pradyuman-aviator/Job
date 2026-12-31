@@ -277,3 +277,10 @@ export async function addLink(input: ManualInput): Promise<ManualResult> {
   } catch (error) {
     reason = error instanceof Error ? error.message : reason;
   }
+  const title = input.title || read.title || "";
+  const employer = input.employer || read.employer || "";
+  const location = input.location || read.location || "";
+  const description = input.description || read.description || "";
+  if (!title || !employer || !description)
+    return { status: "needs_text", reason, title, employer, location };
+
