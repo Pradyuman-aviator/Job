@@ -756,3 +756,8 @@ export function noteReferrerMessaged(id: string, name: string): void {
     url: person.sources[0].url,
     source: person.sources[0].label,
   });
+  const contact = listContacts(opening.employer).find(
+    (item) => item.name === name,
+  );
+  if (contact) markMessaged(contact.id);
+}
