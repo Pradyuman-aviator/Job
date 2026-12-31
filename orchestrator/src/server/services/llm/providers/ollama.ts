@@ -61,10 +61,7 @@ export const ollamaStrategy = createProviderStrategy({
         ...buildNativeChatRequest({
           baseUrl,
           model,
-          messages: messages.map(toNativeMessage),
-          stream: false,
-          think: false,
-          options: { temperature: 0, presence_penalty: 0, num_ctx: CONTEXT },
+          messages,
           ...(mode === "json_schema" ? { format: jsonSchema.schema } : {}),
         },
       };
