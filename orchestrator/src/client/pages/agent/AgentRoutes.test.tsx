@@ -60,7 +60,7 @@ describe("AgentRoutes", () => {
     expect(screen.getByText("today")).toBeInTheDocument();
   });
 
-  it("asks for sign-in before loading anything and remembers the page", () => {
+  it("sends a first visit to account setup", async () => {
     vi.mocked(hasAuthenticatedSession).mockReturnValue(false);
     show("/openings", "/openings");
     expect(screen.getByRole("status")).toHaveTextContent(
