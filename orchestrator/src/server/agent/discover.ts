@@ -159,3 +159,14 @@ type JsonLdPlace = {
     addressCountry?: string | { name?: string };
   };
 };
+
+export function readJobPosting(html: string) {
+  for (const [, block] of html.matchAll(
+    /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(block);
+    } catch {
+      continue;
+    }
