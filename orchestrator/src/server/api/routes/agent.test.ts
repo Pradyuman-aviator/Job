@@ -59,3 +59,29 @@ describe.sequential("Job Agent", () => {
       data: json.data,
       error: json.error?.message,
     };
+  }
+  const list = async (view = "possible") =>
+    (await call<{ items: EvaluatedOpening[] }>("GET", `/openings?view=${view}`))
+      .data.items;
+
+  it("closes a job only after two clean scans miss it, and reopens it", async () => {
+    await scan.recordScan(source, [
+      raw("A-100001"),
+      raw("B-100002", { title: "Data Engineer" }),
+    ]);
+    await scan.recordScan(source, [raw("A-100001")]);
+    expect((await list()).map((item) => item.opening.state).sort()).toEqual([
+      "open",
+      "unconfirmed",
+    ]);
+    await scan.recordScan(source, [raw("A-100001")]);
+    expect(
+      (await list("closed")).map((item) => item.opening.requisitionId),
+    ).toEqual(["B-100002"]);
+    await scan.recordScan(source, [
+      raw("A-100001"),
+      raw("B-100002", { title: "Data Engineer" }),
+    ]);
+    const back = (await list()).find(
+      (item) => item.opening.requisitionId === "B-100002",
+    );
