@@ -374,6 +374,16 @@ const isName = (name: string, employer: string) =>
   /^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]*){1,3}$/u.test(name) &&
   !normalizeName(name).includes(normalizeName(employer));
 
+type Kind = "team" | "post" | "web";
+const ASKS: Record<Kind, (employer: string) => string> = {
+  team: (employer) =>
+    `List the people this page shows as working at ${employer}. Leave out customers, investors, advisers and people quoted from other companies.`,
+  post: (employer) =>
+    `Who wrote this post on the ${employer} blog? List only the named authors, not people the post talks about.`,
+  web: (employer) =>
+    `List the people this page says work at ${employer} now. Leave out people who left, and everyone from other companies.`,
+};
+
 async function namesOn(
   page: WebPage,
   employer: string,
