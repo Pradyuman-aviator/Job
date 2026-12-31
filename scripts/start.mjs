@@ -118,3 +118,11 @@ const server = spawn(
     env: process.env,
     stdio: ["ignore", openSync(log, "w"), openSync(log, "a")],
   },
+);
+server.on("exit", (code) => {
+  if (code) console.error(`The app stopped. The reason is in ${log}`);
+  process.exit(code ?? 0);
+});
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+  process.on(signal, () => server.kill());
+
