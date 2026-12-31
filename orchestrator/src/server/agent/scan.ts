@@ -153,3 +153,11 @@ export async function recordScan(
     const old = known.get(keyOf(raw));
     return !old || !old.description || old.updated_token !== raw.updatedToken;
   });
+  const failed = new Set<string>();
+  await eachLimited(wanted, 4, async (raw) => {
+    try {
+      full.set(keyOf(raw), await (readDetail as ReadDetail)(raw));
+    } catch {
+      // Without the text the job stays "not read" and is retried next time.
+      failed.add(keyOf(raw));
+    }
