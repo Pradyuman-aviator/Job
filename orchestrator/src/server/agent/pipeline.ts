@@ -97,6 +97,15 @@ export async function readOne(id: string, model: string): Promise<boolean> {
   return Object.values(reading).some(Boolean);
 }
 
+/** When this model took over the reading. What another one read is read again. */
+export function readerSince(model: string): string {
+  const kept = readKv("qwen_reader", { model: modelName(), since: "" });
+  if (kept.model === model) return kept.since;
+  const since = nowIso();
+  writeKv("qwen_reader", { model, since });
+  return since;
+}
+
 async function readUnclear(state: QwenWork): Promise<void> {
   const done = new Set(
     all(
