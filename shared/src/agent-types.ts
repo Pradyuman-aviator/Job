@@ -231,6 +231,32 @@ export type Contact = {
   followUpOn: string | null;
 };
 
+/** Somebody you do not know, tied to an employer by a public page. */
+export type Referrer = {
+  name: string;
+  about: string;
+  /** Why the app thinks they work there. */
+  why: string;
+  /** Where you came across them, as the message says it. */
+  hook: string;
+  sources: Array<{ label: string; url: string }>;
+  /** A LinkedIn search you open yourself. */
+  linkedin: string;
+  message: string;
+  findings: ClaimFinding[];
+  messagedAt: string | null;
+};
+export type ReferrerSearch = {
+  running: boolean;
+  now: string | null;
+  at: string | null;
+  people: Referrer[];
+  /** What could not be read, or was read and gave nobody. */
+  notes: string[];
+  college: string;
+  alumni: string | null;
+};
+
 export type SubmissionState =
   | "preparing"
   | "submitted"
