@@ -731,3 +731,13 @@ export function SourcesPage() {
                       state: source.state === "paused" ? "watching" : "paused",
                     })
                   }
+                >
+                  {source.state === "paused" ? "Resume" : "Pause"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
