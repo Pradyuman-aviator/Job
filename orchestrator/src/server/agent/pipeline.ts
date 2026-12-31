@@ -103,3 +103,11 @@ async function readUnclear(state: QwenWork): Promise<void> {
       tenant(),
     ).map((row) => String(row.id)),
   );
+  const open = possible(evaluateAll()).filter(
+    (item) => isUnclear(item.checks) && !done.has(item.opening.id),
+  );
+  for (const { opening } of open.slice(0, READ_LIMIT)) {
+    state.now = `Reading ${opening.title} at ${opening.employer}`;
+    if (await readOne(opening.id)) state.settled += 1;
+    state.read += 1;
+  }
