@@ -281,7 +281,7 @@ export function PeoplePage() {
   );
   return (
     <>
-      <Head title="People">
+      <Head title="People" art="line">
         People you already know at employers with openings. The app drafts
         messages and never sends one.
       </Head>
