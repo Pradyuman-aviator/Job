@@ -362,3 +362,67 @@ export function validateAnswer(intent: string, raw: string): string {
         throw new Error("Use a number, without words");
       return String(number);
     }
+    default:
+      if (intent === "cgpa" && !/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(value))
+        throw new Error("Include the scale, for example 8.1/10");
+      return value;
+  }
+}
+
+export function saveAnswer(intent: string, context: string, raw: string): void {
+  const definition = INTENT.get(intent);
+  const value = validateAnswer(intent, raw);
+  const expires = definition?.freshDays
+    ? new Date(Date.now() + definition.freshDays * 86_400_000).toISOString()
+    : null;
+  run(
+    `INSERT INTO agent_answers VALUES (?,?,?,?,?,?,?)
+     ON CONFLICT (tenant_id,intent,context) DO UPDATE SET
+     value=excluded.value, approved_at=excluded.approved_at, expires_at=excluded.expires_at`,
+    tenant(),
+    intent,
+    context,
+    value,
+    definition?.unit ?? "text",
+    nowIso(),
+    expires,
+  );
+}
+
+export function deleteAnswer(intent: string, context: string): void {
+  run(
+    "DELETE FROM agent_answers WHERE tenant_id=? AND intent=? AND context=?",
+    tenant(),
+    intent,
+    context,
+  );
+}
+
+/** Expired answers count as unknown, so nothing old is used silently. */
+export function readFacts(answers = listAnswers()): Facts {
+  const value = (intent: string) =>
+    answers.find(
+      (item) => item.intent === intent && item.context === "" && !item.stale,
+    )?.value ?? null;
+  const number = (intent: string) =>
+    value(intent) === null ? null : Number(value(intent));
+  const cgpa = value("cgpa")?.split("/").map(Number);
+  return {
+    gradMonth: value("grad_month"),
+    degree: value("degree"),
+    branch: value("branch"),
+    cgpa: cgpa?.[0] ?? null,
+    cgpaScale: cgpa?.[1] ?? null,
+    backlogs: number("backlogs"),
+    availableFrom: value("available_from"),
+    fullTime: value("full_time"),
+    cities: (value("cities") ?? "")
+      .split(",")
+      .map((city) => city.trim())
+      .filter(Boolean),
+    relocate: value("relocate"),
+    stipendMin: number("stipend_min"),
+    ctcMin: number("ctc_min"),
+    noc: value("noc"),
+    bond: value("bond"),
+  };
