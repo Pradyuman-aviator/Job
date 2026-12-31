@@ -160,3 +160,30 @@ const ADJACENT =
 const NOT_SOFTWARE =
   /\b(sales|account (?:executive|manager)|recruit\w*|talent|hr\b|people (?:ops|partner)|finance|accountant|legal|counsel|marketing|payroll|procurement|facilities|customer success|business development|video editor|content|copywriter|office|executive assistant|insurance|collections|kirana|telecall\w*|driver|nurse|teacher)\b/i;
 
+export function readFamily(title: string): {
+  family: RoleFamily;
+  reason: string;
+} {
+  const adjacent = title.match(ADJACENT);
+  const core = title.match(CORE);
+  if (
+    NOT_SOFTWARE.test(title) &&
+    !/\b(software|developer|engineer)\b/i.test(title)
+  )
+    return { family: "off", reason: "Not a technical role" };
+  if (
+    /\b(sales|pre-?sales|customer) (?:development|success)?\s*engineer\b/i.test(
+      title,
+    )
+  )
+    return { family: "off", reason: "Sales or customer role" };
+  if (
+    core &&
+    !(adjacent && /support|solutions?|advocate|writer/i.test(adjacent[0]))
+  )
+    return { family: "core", reason: "Software role" };
+  if (adjacent)
+    return {
+      family: "adjacent",
+      reason: `Near software: ${adjacent[0].toLowerCase()}`,
+    };
