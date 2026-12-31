@@ -86,3 +86,19 @@ export function pageLines(pieces: Piece[], links: PageLink[] = []): string[] {
       out.push(text + link);
       bullet = null;
     }
+  }
+  return out;
+}
+
+async function readPdf(file: File): Promise<string> {
+  const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
+  GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.mjs",
+    import.meta.url,
+  ).toString();
+  const task = getDocument({ data: await file.arrayBuffer() });
+  try {
+    const pdf = await task.promise.catch(() => {
+      throw new Error(
+        "This PDF could not be opened. It may be damaged or have a password.",
+      );
