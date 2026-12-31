@@ -454,3 +454,10 @@ export function buildSheet(
         value: null,
         note: "Attach the file yourself after checking it.",
       };
+    if (read.personal)
+      return {
+        ...base,
+        status: "yours_to_tick",
+        value: null,
+        note: "Private question. The app never fills this.",
+      };
