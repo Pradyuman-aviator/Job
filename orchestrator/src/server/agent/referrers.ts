@@ -192,3 +192,15 @@ export async function peopleOnGitHub(
       const about = skillsIn(
         `${repo.language ?? ""} ${repo.name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`,
       );
+      return { repo, shared: about.filter((skill) => need.includes(skill)) };
+    })
+    // The sort is stable, so the most recently changed stay in front.
+    .sort((a, b) => b.shared.length - a.shared.length)
+    .slice(0, 4);
+  const members = new Set(
+    (
+      await read<Array<{ login: string }>>(
+        `/orgs/${org.login}/public_members?per_page=100`,
+      )
+    ).map((member) => member.login),
+  );
