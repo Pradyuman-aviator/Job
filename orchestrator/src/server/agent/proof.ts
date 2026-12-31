@@ -156,3 +156,10 @@ function parseText(text: string): ParsedResume {
         text: bullet[1].trim(),
         url: bullet[1].match(/https?:\/\/\S+/)?.[0] ?? null,
       });
+    else if (previous && previous.group === group && /^[a-z(]/.test(line))
+      previous.text += ` ${line}`;
+    else if (section !== "Resume") group = line;
+  }
+  return { items, listed: [...listed] };
+}
+
