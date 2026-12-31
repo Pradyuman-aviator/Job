@@ -228,3 +228,58 @@ export function buildToday(context: Context = readContext()): TodayBrief {
   };
 }
 
+function makePlan(input: {
+  urgent: number;
+  uncertain: number;
+  questions: number;
+  queue: EvaluatedOpening[];
+  waiting: EvaluatedOpening[];
+}): PlanStep[] {
+  const steps: PlanStep[] = [];
+  let left = 15;
+  const add = (step: PlanStep) => {
+    if (left < 2) return;
+    const minutes = Math.min(step.minutes, left);
+    steps.push({ ...step, minutes });
+    left -= minutes;
+  };
+  const some = (count: number, word: string) =>
+    `${count} ${word}${count === 1 ? "" : "s"}`;
+  if (input.urgent > 0)
+    add({
+      title: `Handle ${some(input.urgent, "dated email")}`,
+      detail: "Deadlines come before new jobs.",
+      minutes: 4,
+      link: "/inbox",
+    });
+  if (input.uncertain > 0)
+    add({
+      title: `Settle ${some(input.uncertain, "unclear application")}`,
+      detail: "Check your email before you apply again.",
+      minutes: 3,
+      link: "/applications",
+    });
+  if (input.questions > 0)
+    add({
+      title: `Answer ${some(Math.min(input.questions, 4), "question")}`,
+      detail: "Each answer settles several jobs.",
+      minutes: 3,
+      link: "/questions",
+    });
+  if (input.queue.length > 0)
+    add({
+      title: `Review ${some(input.queue.length, "job")}`,
+      detail: "Pursue, save for later, or skip.",
+      minutes: Math.min(8, input.queue.length),
+      link: "/#queue",
+    });
+  const next = input.waiting[0];
+  if (next)
+    add({
+      title: `Finish ${next.opening.employer}`,
+      detail: next.nextAction,
+      minutes: 5,
+      link: `/openings/${next.opening.id}`,
+    });
+  return steps;
+}
