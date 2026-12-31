@@ -112,3 +112,110 @@ const ask: Chat = async () => ({
   }),
 });
 
+describe("finding people to ask", () => {
+  it("keeps only people a public page ties to the employer", async () => {
+    const { people, notes } = await findReferrers(job, { read, toolbox, ask });
+    expect(people.map((item) => item.name).sort()).toEqual([
+      "Asha Rao",
+      "Meena Example",
+      "Ravi Example",
+    ]);
+    expect(notes).toEqual([]);
+    for (const found of people)
+      expect(found.sources[0].url).toMatch(/^https:\/\//);
+    expect(JSON.stringify(people)).not.toContain("meena@");
+  });
+
+  it("does not list you", async () => {
+    const { people } = await findReferrers(job, {
+      read,
+      toolbox: null,
+      ask,
+      notMe: "ravi",
+    });
+    expect(people.map((item) => item.name)).toEqual(["Meena Example"]);
+  });
+
+  it("says what was not read instead of saying nobody works there", async () => {
+    const { people, notes } = await findReferrers(job, {
+      read: async () => {
+        throw new Error(
+          "GitHub allows a limited number of free reads an hour.",
+        );
+      },
+      toolbox: null,
+      ask,
+    });
+    expect(people).toEqual([]);
+    expect(notes.join(" ")).toContain("limited number");
+    expect(notes.join(" ")).toContain("WebCrawler is off");
+  });
+
+  it("keeps whom it found when the limit is reached midway", async () => {
+    const { people, notes } = await findReferrers(job, {
+      read: async <T>(path: string) => {
+        if (path === "/users/Visitor")
+          throw new Error("GitHub allows a limited number of reads.");
+        return read<T>(path);
+      },
+      toolbox,
+      ask,
+    });
+    expect(people.map((item) => item.name).sort()).toEqual([
+      "Asha Rao",
+      "Meena Example",
+      "Ravi Example",
+    ]);
+    expect(notes.join(" ")).toContain("not read to the end");
+  });
+
+  it("does not trust an organisation that only shares the name", () => {
+    expect(isEmployersOrg(org, "Acme")).toBe(true);
+    expect(
+      isEmployersOrg({ ...org, blog: "https://a-fan.example" }, "Acme"),
+    ).toBe(false);
+    expect(
+      isEmployersOrg({ ...org, name: "Acme Fans", login: "fans" }, "Acme"),
+    ).toBe(false);
+  });
+
+  it.each([
+    ["@acme", "", true],
+    ["Acme Inc, Pune", "", true],
+    ["Globex", "", false],
+    [null, "Loves tea", null],
+    [null, "Ex-Acme, now travelling", false],
+    ["Acme", "Formerly at Acme", false],
+  ])("reads company %s and bio “%s”", (company, bio, expected) =>
+    expect(worksThere({ company, bio }, "Acme", "acme")).toBe(expected));
+
+  it("drops a name that a page ties to another company", () => {
+    const text = "**Jo Li** CTO at Globex. **Sam Roy** Data Engineer";
+    expect(roleBeside(text, "Jo Li", "CTO", "Acme")).toBeNull();
+    expect(roleBeside(text, "Sam Roy", "Data Engineer", "Acme")).toBe(
+      "Data Engineer",
+    );
+    expect(roleBeside(text, "Sam Roy", "Recruiter", "Acme")).toBe("");
+  });
+
+  it("joins one person from two pages and stops at five", () => {
+    const found = (name: string, url: string, score: number): Found => ({
+      name,
+      about: "",
+      why: url,
+      hook: "",
+      sources: [{ label: url, url }],
+      score,
+    });
+    const best = pickBest([
+      found("Asha Rao", "a", 3),
+      found("asha rao", "b", 4),
+      ...[1, 2, 3, 4, 5, 6].map((n) => found(`Person ${n}`, `p${n}`, n)),
+    ]);
+    expect(best).toHaveLength(5);
+    expect(best.find((item) => /asha/i.test(item.name))?.sources).toHaveLength(
+      2,
+    );
+  });
+});
+
