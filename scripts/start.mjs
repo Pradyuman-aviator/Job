@@ -68,3 +68,12 @@ if (!existsSync(join(root, "node_modules")))
       shell: true,
       env: { ...process.env, NODE_ENV: "development" },
     },
+  );
+
+const newest = (path) => {
+  const stat = statSync(path);
+  if (!stat.isDirectory()) return stat.mtimeMs;
+  return Math.max(
+    0,
+    ...readdirSync(path).map((name) => newest(join(path, name))),
+  );
