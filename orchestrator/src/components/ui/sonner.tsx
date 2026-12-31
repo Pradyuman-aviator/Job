@@ -8,6 +8,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={useTheme() === "night" ? "dark" : "light"}
       className="toaster group"
+      style={{ fontFamily: "var(--font-sans)" }}
       toastOptions={{
         classNames: {
           toast:
