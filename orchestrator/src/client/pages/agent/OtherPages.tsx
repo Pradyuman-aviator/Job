@@ -400,7 +400,9 @@ export function CoachPage() {
   if (!rules.data.coachOn)
     return (
       <>
-        <Head title="Coach">The Coach is off. Nothing else depends on it.</Head>
+        <Head title="Coach" art="coach">
+          The Coach is off. Nothing else depends on it.
+        </Head>
         <button
           type="button"
           className="main"
