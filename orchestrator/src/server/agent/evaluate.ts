@@ -20,6 +20,7 @@ import {
 } from "./eligibility";
 import { scoreFit, titleKey } from "./fit";
 import { ghostSign } from "./ghost";
+import { statedPay } from "./pay";
 import { listedSkills, listProof } from "./proof";
 import { applyReading, type Reading } from "./reading";
 import { toOpening } from "./scan";
