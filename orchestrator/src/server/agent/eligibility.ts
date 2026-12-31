@@ -608,3 +608,203 @@ export function readPay(text: string): {
   };
 }
 
+function pay(text: string, facts: Facts): EligibilityCheck[] {
+  const found = readPay(text);
+  const out: EligibilityCheck[] = [];
+  const one = (
+    key: "stipend" | "ctc",
+    label: string,
+    range: { low: number; high: number; excerpt: string } | null,
+    mine: number | null,
+    per: string,
+  ) => {
+    if (!range) return;
+    const shown =
+      range.low === range.high
+        ? rupees(range.low)
+        : `${rupees(range.low)} to ${rupees(range.high)}`;
+    if (mine === null)
+      out.push(
+        check(key, label, "preference", `${shown} ${per}.`, {
+          excerpt: range.excerpt,
+        }),
+      );
+    else
+      out.push(
+        check(
+          key,
+          label,
+          range.high >= mine ? "satisfied" : "preference",
+          `${shown} ${per}. Your minimum is ${rupees(mine)}.`,
+          { excerpt: range.excerpt },
+        ),
+      );
+  };
+  one("stipend", "Stipend", found.stipend, facts.stipendMin, "a month");
+  one(
+    "ctc",
+    found.ctc?.fixed ? "Yearly pay (fixed)" : "Yearly CTC",
+    found.ctc,
+    facts.ctcMin,
+    "a year",
+  );
+  return out;
+}
+
+function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
+  const text = post.description;
+  const out: EligibilityCheck[] = [];
+  const auth = find(
+    text,
+    /\b(?:security clearance|(?:us|u\.s\.) citizen\w*|citizenship (?:is )?required|(?:not|unable to|cannot|don't) (?:offer |provide )?sponsor\w*|no (?:visa )?sponsorship)\b[^.\n]{0,80}/i,
+  );
+  if (auth && readPlace(post.location) !== "india")
+    out.push(
+      check(
+        "workAuth",
+        "Right to work",
+        /clearance|citizen/i.test(auth.text) ? "excluded" : "missing",
+        "The posting limits who can legally work in this role.",
+        { excerpt: auth.excerpt, resolveBy: "employer" },
+      ),
+    );
+  const intern = /\bintern(?:ship)?\b/i.test(post.title);
+  const dates =
+    find(
+      text,
+      /\b(?:start(?:s|ing)?|commenc\w+|from|joining)\b[^.\n]{0,30}\b(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?\s*(?:20\d\d)?[^.\n]{0,50}/i,
+    ) ??
+    find(
+      text,
+      /\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b[^.\n]{0,40}\bintern\w*|intern\w*[^.\n]{0,60}\b(\d{1,2})\s*(?:-|–|to)?\s*(\d{1,2})?\s*[- ]?(?:months?|weeks?)\b/i,
+    );
+  if (intern) {
+    if (!dates)
+      out.push(
+        check(
+          "dates",
+          "Internship dates",
+          "missing",
+          "No dates or length stated.",
+          { resolveBy: "employer" },
+        ),
+      );
+    else
+      out.push(
+        facts.availableFrom
+          ? check(
+              "dates",
+              "Internship dates",
+              "preference",
+              `You are free from ${facts.availableFrom}. Compare with the posting.`,
+              { excerpt: dates.excerpt },
+            )
+          : check(
+              "dates",
+              "Internship dates",
+              "missing",
+              "Dates are stated. Yours are not confirmed.",
+              {
+                excerpt: dates.excerpt,
+                resolveBy: "you",
+                needsAnswer: "available_from",
+              },
+            ),
+      );
+  }
+  const noc = find(
+    text,
+    /\b(?:NOC|no[- ]objection certificate|college permission|permission from (?:the |your )?(?:college|university|institute))\b/i,
+  );
+  if (noc)
+    out.push(
+      facts.noc === null
+        ? check(
+            "noc",
+            "College permission",
+            "missing",
+            "Asks for a no-objection certificate.",
+            { excerpt: noc.excerpt, resolveBy: "you", needsAnswer: "noc" },
+          )
+        : check(
+            "noc",
+            "College permission",
+            facts.noc === "yes" ? "satisfied" : "conflict",
+            facts.noc === "yes"
+              ? "You can get this certificate."
+              : "You said you cannot get this certificate yet.",
+            {
+              excerpt: noc.excerpt,
+              resolveBy: facts.noc === "yes" ? "nobody" : "you",
+            },
+          ),
+    );
+  const bond = find(
+    text,
+    /\b(?:service (?:bond|agreement)|employment bond|\d+[- ](?:year|month)s? bond|bond (?:of|period)|training bond)\b[^.\n]{0,80}/i,
+  );
+  if (bond)
+    out.push(
+      facts.bond === "no"
+        ? check(
+            "bond",
+            "Bond",
+            "excluded",
+            "Requires a bond. You said you will not accept one.",
+            { excerpt: bond.excerpt },
+          )
+        : check(
+            "bond",
+            "Bond",
+            facts.bond === "yes" ? "preference" : "missing",
+            "Requires a bond. Read its length and penalty.",
+            {
+              excerpt: bond.excerpt,
+              resolveBy: facts.bond ? "nobody" : "you",
+              needsAnswer: facts.bond ? null : "bond",
+            },
+          ),
+    );
+  const ppo = find(
+    text,
+    /\b(?:PPO|pre[- ]placement offer|full[- ]time (?:offer|conversion|opportunity)|convert\w* to full[- ]time)\b[^.\n]{0,80}/i,
+  );
+  if (ppo)
+    out.push(
+      check(
+        "ppo",
+        "Full-time offer",
+        "preference",
+        "Mentions a possible full-time offer. This is not a promise.",
+        { excerpt: ppo.excerpt },
+      ),
+    );
+  return out;
+}
+
+export function checkEligibility(
+  post: Posting,
+  facts: Facts,
+  rules: AgentRules,
+): EligibilityCheck[] {
+  const text = post.description;
+  return [
+    location(post, facts, rules),
+    ...experience(post, rules),
+    gradBatch(`${post.title}\n${text}`, facts),
+    degree(text, facts),
+    cgpa(text, facts),
+    backlogs(text, facts),
+    ...pay(text, facts),
+    ...conditions(post, facts),
+  ].filter((item): item is EligibilityCheck => item !== null);
+}
+
+export function verdictOf(checks: EligibilityCheck[]): Verdict {
+  if (checks.some((item) => item.state === "excluded")) return "excluded";
+  return checks.some(
+    (item) => item.state === "missing" || item.state === "conflict",
+  )
+    ? "check"
+    : "eligible";
+}
