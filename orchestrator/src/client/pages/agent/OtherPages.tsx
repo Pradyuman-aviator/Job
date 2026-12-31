@@ -132,7 +132,7 @@ export function InboxPage() {
   if (!query.data) return <Loading query={query} />;
   return (
     <>
-      <Head title="Inbox">
+      <Head title="Inbox" art="letter">
         Job emails with their deadlines. Connect Gmail in{" "}
         <Link to="/tracking-inbox">the JobOps inbox</Link>, or paste one here.
       </Head>
