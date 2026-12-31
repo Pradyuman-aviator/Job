@@ -418,7 +418,17 @@ function PacketView({ id }: { id: string }) {
           </output>
         ) : null}
       </section>
-      {packet.intro ? <Intro intro={packet.intro} /> : null}
+      {packet.intro ? (
+        <section>
+          <h2>
+            {packet.intro.to
+              ? `Message to ${packet.intro.to}`
+              : "Short introduction"}
+          </h2>
+          <MessageBox id={id} draft={packet.intro} />
+        </section>
+      ) : null}
+      <Referrers id={id} />
       <section>
         <h2>Practise these</h2>
         {packet.interview.length === 0 ? (
