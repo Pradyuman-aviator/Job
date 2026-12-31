@@ -841,6 +841,14 @@
   .ja-foot .push {
     margin-left: 0;
   }
+  .ja-list > li {
+    padding-inline: 1rem;
+  }
+  /* Two buttons do not fit beside a name here, so they go under it. */
+  .ja-item:not(.marked):has(> .ja-actions) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
   .ja-empty {
     grid-template-columns: minmax(0, 1fr);
   }
