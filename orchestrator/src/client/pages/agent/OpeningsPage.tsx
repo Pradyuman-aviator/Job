@@ -336,7 +336,7 @@ function Row({ item }: { item: EvaluatedOpening }) {
           {excluded ? excluded.detail : (item.why[0] ?? item.nextAction)}
         </p>
       </div>
-      <div className="small" style={{ textAlign: "right" }}>
+      <div className="small ja-end">
         <span className="ja-state">{BAND[item.fit.band]}</span>
         <br />
         <span className="soft">
