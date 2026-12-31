@@ -98,3 +98,11 @@ async function install(home) {
     ],
     env,
   );
+  // SearXNG asks for the Linux user name in one log message.
+  if (windows)
+    writeFileSync(
+      join(place, "Lib", "site-packages", "pwd.py"),
+      'def getpwuid(_uid):\n    raise KeyError("Windows has no users file")\n',
+    );
+  writeFileSync(join(home, "ready"), COMMIT);
+}
