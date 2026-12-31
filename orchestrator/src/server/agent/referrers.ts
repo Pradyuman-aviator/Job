@@ -539,3 +539,13 @@ export function pickBest(people: Found[], most = MOST): Found[] {
       byName.set(key, { ...person });
       continue;
     }
+    const [first, second] =
+      known.score >= person.score ? [known, person] : [person, known];
+    byName.set(key, {
+      ...first,
+      about: first.about || second.about,
+      why: first.why === second.why ? first.why : `${first.why}. ${second.why}`,
+      sources: [...first.sources, ...second.sources].filter(
+        (source, i, list) =>
+          list.findIndex((other) => other.url === source.url) === i,
+      ),
