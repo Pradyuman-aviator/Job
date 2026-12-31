@@ -1,0 +1,160 @@
+// @vitest-environment node
+import type { ProofItem } from "@shared/agent-types";
+import { describe, expect, it, vi } from "vitest";
+import { buildSheet, readQuestion } from "./answers";
+import { checkClaims } from "./claims";
+import { readDeadline } from "./deadlines";
+import { readJobPosting } from "./discover";
+import {
+  checkEligibility,
+  type Facts,
+  readBatches,
+  readLevel,
+  readPay,
+  readPlace,
+  readYears,
+  verdictOf,
+} from "./eligibility";
+import { readFamily, scoreFit, skillsIn } from "./fit";
+import { canonicalUrl, readJobAddress } from "./identity";
+import { matchOpenings, readKind } from "./inbox";
+import { isPrivateAddress } from "./net";
+import { parseCsv } from "./people";
+import { parseResume } from "./proof";
+import { DEFAULT_RULES } from "./store";
+import { htmlToText } from "./text";
+
+// These tests are pure. Never open the real database.
+vi.mock("@server/db/index", () => ({ db: {} }));
+
+const facts: Facts = {
+  gradMonth: "2028-05",
+  degree: "B.Tech",
+  branch: "Civil Engineering",
+  cgpa: 8.1,
+  cgpaScale: 10,
+  backlogs: 0,
+  availableFrom: "2027-05-20",
+  fullTime: "yes",
+  cities: ["Bengaluru"],
+  relocate: "yes",
+  stipendMin: 20000,
+  ctcMin: null,
+  noc: null,
+  bond: "no",
+};
+const post = (title: string, description: string, location = "Bengaluru, India") => ({
+  title,
+  description,
+  location,
+});
+const find = (checks: ReturnType<typeof checkEligibility>, key: string) =>
+  checks.find((item) => item.key === key);
+
+describe("job identity", () => {
+  it("keeps the parameters that name a job and drops tracking", () => {
+    const one = canonicalUrl("https://juspay.io/careers/apply?utm_source=x&jobId=DEV-BE02&ref=li");
+    const two = canonicalUrl("https://juspay.io/careers/apply?jobId=DEV-BE04");
+    expect(one).toBe("https://juspay.io/careers/apply?jobId=DEV-BE02");
+    expect(readJobAddress(one).key).not.toBe(readJobAddress(two).key);
+    expect(readJobAddress(one).jobId).toBe("DEV-BE02");
+  });
+  it("treats two Amazon requisitions as two jobs, and two links to one job as one", () => {
+    const a = readJobAddress("https://www.amazon.jobs/en/jobs/10572995/sde-intern?cmpid=1");
+    const b = readJobAddress("https://amazon.jobs/jobs/10627794");
+    expect(a.key).toBe("amazon:10572995");
+    expect(b.key).toBe("amazon:10627794");
+    expect(readJobAddress("https://amazon.jobs/en/jobs/10572995").key).toBe(a.key);
+  });
+  it("recognises employer boards", () => {
+    expect(readJobAddress("https://job-boards.greenhouse.io/cloudsek/jobs/6272361004?gh_src=a").key).toBe(
+      "greenhouse:cloudsek:6272361004",
+    );
+    expect(readJobAddress("https://boards.greenhouse.io/embed/job_app?for=cloudsek&token=6272361004").key).toBe(
+      "greenhouse:cloudsek:6272361004",
+    );
+    expect(() => readJobAddress("javascript:alert(1)")).toThrow();
+  });
+});
+
+describe("eligibility", () => {
+  it("does not read an internship year as a graduation year", () => {
+    expect(readBatches("SDE Intern, Summer 2027. Apply now.").years).toEqual([]);
+    const text =
+      "Summer 2027 internship. Candidates must be graduating between December 2027 and September 2029.";
+    expect(readBatches(text).years).toEqual([2027, 2028, 2029]);
+    const checks = checkEligibility(post("SDE Intern 2027", text), facts, DEFAULT_RULES);
+    expect(find(checks, "gradBatch")?.state).toBe("satisfied");
+  });
+  it("excludes a stated batch that does not match and quotes it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "This role is only for the 2027 batch."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "gradBatch")).toMatchObject({ state: "excluded", excerpt: expect.stringContaining("2027 batch") });
+    expect(verdictOf(checks)).toBe("excluded");
+  });
+  it("asks for the graduation month instead of guessing it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "Open to 2028 graduates."),
+      { ...facts, gradMonth: null },
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "gradBatch")).toMatchObject({ state: "missing", needsAnswer: "grad_month" });
+  });
+  it("flags “related field” for a Civil student without deciding it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "Pursuing a degree in Computer Science, Information Technology or a related field."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "degree")).toMatchObject({ state: "conflict", resolveBy: "employer" });
+    expect(verdictOf(checks)).toBe("check");
+  });
+  it("excludes a strict computer science rule", () => {
+    const checks = checkEligibility(
+      post("Engineer", "Must have a B.Tech in Computer Science only."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "degree")?.state).toBe("excluded");
+  });
+  it("reads places", () => {
+    expect(readPlace("Bengaluru")).toBe("india");
+    expect(readPlace("Remote, India")).toBe("india");
+    expect(readPlace("San Francisco; Hyderabad")).toBe("india");
+    expect(readPlace("Remote")).toBe("remote_unstated");
+    expect(readPlace("Remote, APAC")).toBe("remote_open");
+    expect(readPlace("Remote - US")).toBe("elsewhere");
+    expect(readPlace("Berlin, Germany")).toBe("elsewhere");
+  });
+  it("reads experience, and ignores company age", () => {
+    expect(readYears("3+ years of experience with Go")?.years).toBe(3);
+    expect(readYears("0-2 years of professional experience")?.years).toBe(0);
+    expect(readYears("We have been building software for over 10 years")).toBeNull();
+  });
+  it("reads levels", () => {
+    expect(readLevel("Senior Software Engineer")).toBe("senior");
+    expect(readLevel("Software Engineer Intern")).toBe("early");
+    expect(readLevel("Software Engineer II")).toBe("senior");
+    expect(readLevel("SDE-1")).toBe("early");
+    expect(readLevel("Software Engineer")).toBe("open");
+  });
+  it("never turns a stipend into a CTC", () => {
+    const pay = readPay("Stipend: ₹40,000 per month for six months.");
+    expect(pay.stipend).toMatchObject({ low: 40000, high: 40000 });
+    expect(pay.ctc).toBeNull();
+    const both = readPay("Stipend of ₹50,000/month. Full-time CTC ₹12-18 LPA after conversion.");
+    expect(both.stipend?.low).toBe(50000);
+    expect(both.ctc).toMatchObject({ low: 1200000, high: 1800000 });
+  });
+  it("compares CGPA only on the same scale", () => {
+    const read = (text: string) =>
+      find(checkEligibility(post("Intern", text), facts, DEFAULT_RULES), "cgpa");
+    expect(read("Minimum CGPA of 7.5 required")?.state).toBe("satisfied");
+    expect(read("Minimum GPA 3.5/4.0")?.state).toBe("conflict");
+    expect(read("60% throughout")).toMatchObject({ state: "missing", needsAnswer: "percentage" });
+  });
+});
+
