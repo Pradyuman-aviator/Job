@@ -27,3 +27,16 @@ export function canonicalUrl(raw: string): string {
   url.pathname = url.pathname.replace(/\/+$/, "") || "/";
   return url.toString();
 }
+
+export function readJobAddress(raw: string): JobAddress {
+  const url = new URL(canonicalUrl(raw));
+  const host = url.hostname.replace(/^www\./, "");
+  const parts = url.pathname.split("/").filter(Boolean);
+  const make = (kind: SourceKind, token: string, jobId: string | null) => ({
+    key: jobId
+      ? `${kind}:${token.toLowerCase()}:${jobId}`
+      : `url:${url.toString()}`,
+    url: url.toString(),
+    board: { kind, token: token.toLowerCase() },
+    jobId,
+  });
