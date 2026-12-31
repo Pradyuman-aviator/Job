@@ -191,6 +191,9 @@ agentRouter.get(
     const search = String(req.query.q ?? "")
       .toLowerCase()
       .trim();
+    const kind = req.query.pay;
+    const least = Math.max(0, Number(req.query.min) || 0);
+    let unstated = 0;
     const list = evaluateAll(
       undefined,
       view === "closed" ? "state='closed'" : undefined,
