@@ -106,3 +106,10 @@ describe("postings the rules could not settle", () => {
     expect(by("gradBatch")?.state).toBe("conflict");
     expect(verdictOf(after)).toBe("check");
   });
+
+  it("does not overrule an answer the rules found", () => {
+    const strict = checkEligibility(
+      { ...post, description: "Only 2026 graduates may apply." },
+      facts,
+      DEFAULT_RULES,
+    );
