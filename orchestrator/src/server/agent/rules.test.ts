@@ -86,3 +86,12 @@ describe("eligibility", () => {
     const checks = checkEligibility(post("SDE Intern 2027", text), facts, DEFAULT_RULES);
     expect(find(checks, "gradBatch")?.state).toBe("satisfied");
   });
+  it("excludes a stated batch that does not match and quotes it", () => {
+    const checks = checkEligibility(
+      post("SDE Intern", "This role is only for the 2027 batch."),
+      facts,
+      DEFAULT_RULES,
+    );
+    expect(find(checks, "gradBatch")).toMatchObject({ state: "excluded", excerpt: expect.stringContaining("2027 batch") });
+    expect(verdictOf(checks)).toBe("excluded");
+  });
