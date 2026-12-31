@@ -151,3 +151,10 @@ describe.sequential("Job Agent", () => {
         title: `Software Engineer Intern ${i}`,
       }),
     );
+    await scan.recordScan(source, many);
+    const first = (await call<TodayBrief>("GET", "/today")).data.queue;
+    expect(first).toHaveLength(10);
+    const same = (await call<TodayBrief>("GET", "/today")).data.queue;
+    expect(same.map((item) => item.opening.id).sort()).toEqual(
+      first.map((item) => item.opening.id).sort(),
+    );
