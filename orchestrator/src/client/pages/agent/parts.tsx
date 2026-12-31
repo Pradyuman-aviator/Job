@@ -156,6 +156,7 @@ export function Shell({
     "/inbox": today.data?.urgent.length,
   };
   useEffect(() => {
+    if (old) return;
     document.title = `${LINKS.find(([to]) => to === pathname)?.[1] ?? "Opening"}, Job`;
   }, [pathname]);
   return (
