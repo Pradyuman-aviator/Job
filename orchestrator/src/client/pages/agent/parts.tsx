@@ -21,3 +21,14 @@ export function day(value: string | null): string {
         ? undefined
         : "numeric",
   });
+}
+export function ago(value: string | null): string {
+  if (!value) return "Never";
+  const minutes = Math.round((Date.now() - Date.parse(value)) / 60_000);
+  if (minutes < 2) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${plural(hours, "hour")} ago`;
+  const days = Math.round(hours / 24);
+  return days < 31 ? `${plural(days, "day")} ago` : day(value);
+}
