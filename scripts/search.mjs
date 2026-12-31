@@ -40,3 +40,12 @@ const FILES = {
     "8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef",
   ],
 };
+const windows = process.platform === "win32";
+
+const run = (command, args, env) =>
+  new Promise((done, fail) => {
+    const child = spawn(command, args, {
+      env: { ...process.env, ...env },
+      stdio: ["ignore", "ignore", "inherit"],
+      windowsHide: true,
+    });
