@@ -226,6 +226,12 @@ export function Head({
   return (
     <header className="ja-head">
       <div>
+        {mark ? (
+          <div className="ja-title" style={{ marginBottom: "0.8rem" }}>
+            <Mark name={mark} />
+            <p>{mark}</p>
+          </div>
+        ) : null}
         <h1>{title}</h1>
         {children ? <p>{children}</p> : null}
       </div>
