@@ -194,3 +194,54 @@ function Item({ item }: { item: ProofItem }) {
         </form>
       </li>
     );
+  return (
+    <li className="ja-stack" style={{ gap: "0.5rem" }}>
+      <p>{item.text}</p>
+      {item.sourceUrl ? (
+        <p className="small">
+          <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+            {item.sourceUrl.replace(/^https?:\/\//, "").slice(0, 70)}
+          </a>
+          {item.linkStatus === "broken" ? (
+            <span className="hot"> This link is dead for other people.</span>
+          ) : null}
+        </p>
+      ) : null}
+      <div className="ja-actions">
+        <span
+          className={`ja-state ${item.status === "confirmed" ? "ok" : item.status === "blocked" ? "failed" : "missing"}`}
+        >
+          {LABEL[item.status]}
+        </span>
+        {item.status !== "confirmed" ? (
+          <button
+            type="button"
+            onClick={() => change.mutate({ status: "confirmed" })}
+          >
+            This is true
+          </button>
+        ) : null}
+        <button type="button" onClick={() => setEditing(true)}>
+          Edit
+        </button>
+        {item.status !== "blocked" ? (
+          <button
+            type="button"
+            className="plain"
+            onClick={() => change.mutate({ status: "blocked" })}
+          >
+            Do not use
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="plain"
+            onClick={() => remove.mutate()}
+          >
+            Delete
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
