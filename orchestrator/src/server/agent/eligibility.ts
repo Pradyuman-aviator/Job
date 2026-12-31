@@ -709,3 +709,10 @@ function conditions(post: Posting, facts: Facts): EligibilityCheck[] {
                 resolveBy: "you",
                 needsAnswer: "available_from",
               },
+            ),
+      );
+  }
+  const noc = find(
+    text,
+    /\b(?:NOC|no[- ]objection certificate|college permission|permission from (?:the |your )?(?:college|university|institute))\b/i,
+  );
