@@ -143,3 +143,10 @@ export const INTENTS: IntentDefinition[] = [
     60,
     true,
   ),
+  def(
+    "location_ok",
+    "Can you work from this place?",
+    "Answer for the named city only.",
+    "yes_no",
+    60,
+  ),
