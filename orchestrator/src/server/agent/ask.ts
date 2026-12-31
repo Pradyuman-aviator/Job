@@ -46,3 +46,17 @@ export function checkAnswer(raw: QwenAnswer, seen: string): QwenAnswer {
     links.length;
   return { answer: String(raw.answer ?? ""), jobs, links, dropped };
 }
+
+export async function answerQuestion(
+  question: string,
+  toolbox: Toolbox | null,
+  onStep?: (steps: QwenRun["steps"]) => void,
+  ask?: Chat,
+): Promise<{ answer: QwenAnswer; steps: QwenRun["steps"] }> {
+  const result = await runQwen<QwenAnswer>({
+    task: question,
+    schema: ANSWER,
+    toolbox,
+    onStep,
+    ask,
+  });
