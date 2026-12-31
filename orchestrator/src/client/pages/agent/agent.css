@@ -13,7 +13,8 @@
   line-height: 1.55;
 }
 .ja *,
-.ja *::before {
+.ja *::before,
+.ja *::after {
   box-sizing: border-box;
 }
 .ja h1,
