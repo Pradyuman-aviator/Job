@@ -242,3 +242,17 @@ function Saved({
       }),
     "Answer deleted",
   );
+  if (editing && definition)
+    return (
+      <li>
+        <AnswerForm
+          intent={item.intent}
+          context={item.context}
+          unit={definition.unit}
+          value={item.value}
+          label={definition.label}
+          help={definition.help}
+          done={() => setEditing(false)}
+        />
+      </li>
+    );
