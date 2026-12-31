@@ -87,3 +87,14 @@ export async function fillPage(
       skip("Private or consent question");
       continue;
     }
+    if (!read.intent && /^(full )?name$/i.test(info.label)) {
+      const names = ["first_name", "last_name"].map(
+        (intent) =>
+          answers.find((item) => item.intent === intent && !item.stale)?.value,
+      );
+      if (names.every(Boolean) && !info.value) {
+        await field.fill(names.join(" "));
+        report.filled.push(info.label);
+      } else skip("No saved answer");
+      continue;
+    }
