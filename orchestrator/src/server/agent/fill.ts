@@ -81,8 +81,13 @@ export async function fillPage(
       skip("Attach the file yourself");
       continue;
     }
-    if (["checkbox", "radio", "password"].includes(info.type)) {
-      skip("Yours to choose");
+    // Forms label every "Yes" and "No" separately. One line for all is enough.
+    if (info.type === "checkbox" || info.type === "radio") {
+      choices += 1;
+      continue;
+    }
+    if (info.type === "password") {
+      skip("Never typed by this app");
       continue;
     }
     const read = readQuestion(info.label, employer, location);
