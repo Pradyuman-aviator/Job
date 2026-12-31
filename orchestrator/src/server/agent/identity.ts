@@ -60,3 +60,12 @@ export function readJobAddress(raw: string): JobAddress {
       parts[0],
       parts[1]?.match(/^\d+/)?.[0] ?? null,
     );
+  if (host === "amazon.jobs") {
+    const id = url.pathname.match(/\/jobs\/(\d+)/)?.[1];
+    if (id)
+      return {
+        key: `amazon:${id}`,
+        url: `https://www.amazon.jobs/en/jobs/${id}`,
+        board: null,
+        jobId: id,
+      };
