@@ -362,3 +362,10 @@ export function validateAnswer(intent: string, raw: string): string {
         throw new Error("Use a number, without words");
       return String(number);
     }
+    default:
+      if (intent === "cgpa" && !/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(value))
+        throw new Error("Include the scale, for example 8.1/10");
+      return value;
+  }
+}
+
