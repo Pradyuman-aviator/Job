@@ -135,3 +135,11 @@ export const INTENTS: IntentDefinition[] = [
     60,
     true,
   ),
+  def(
+    "notice_period",
+    "What is your notice period?",
+    "In days. Do not guess: 0 means you can start at once.",
+    "days",
+    60,
+    true,
+  ),
