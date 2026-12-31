@@ -267,3 +267,11 @@ type FillReport = {
   left: Array<{ label: string; reason: string }>;
 };
 
+function PacketView({ id }: { id: string }) {
+  const navigate = useNavigate();
+  const query = useAgent<Packet>(`/openings/${id}/packet`);
+  const [report, setReport] = useState<FillReport | null>(null);
+  const fill = useAct(
+    () => send<FillReport>("POST", `/openings/${id}/fill`),
+    "Form filled. Check it, then submit it yourself.",
+  );
