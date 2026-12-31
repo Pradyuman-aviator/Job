@@ -57,7 +57,7 @@ export async function findTypst(root) {
   const [asset, sha256] = file;
   try {
     console.log("Getting Typst, which makes the resume PDFs. Only once.");
-    const response = await fetch(
+    await getArchive(
       `https://github.com/typst/typst/releases/download/v${VERSION}/${asset}`,
       { signal: AbortSignal.timeout(180_000) },
     );
