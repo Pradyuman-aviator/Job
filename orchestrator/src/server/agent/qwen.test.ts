@@ -69,3 +69,56 @@ describe("Qwen and the web crawler", () => {
         ],
         links: ["https://made-up.example.com/x"],
       },
+      PAGE,
+    );
+    expect(checked.jobs).toEqual([{ ...job, employer: "" }]);
+    expect(checked.links).toEqual([]);
+    expect(checked.dropped).toBe(3);
+  });
+
+  it("stops a model that keeps calling tools", async () => {
+    const toolbox = box();
+    let count = 0;
+    const ask: Chat = async (body) => {
+      if (body.format) return final();
+      count += 1;
+      return callTool("find_jobs", { page: count });
+    };
+    const { steps } = await runQwen({
+      task: "x",
+      schema: {},
+      toolbox,
+      ask,
+    });
+    expect(steps).toHaveLength(6);
+  });
+
+  it("does not repeat an identical call", async () => {
+    const toolbox = box();
+    const again = callTool("find_jobs", { url: "a" });
+    const { ask } = script(again, again, say("Done"), final());
+    await runQwen({ task: "x", schema: {}, toolbox, ask });
+    expect(toolbox.call).toHaveBeenCalledTimes(1);
+  });
+
+  it("carries on when a tool fails, and reports it", async () => {
+    const toolbox = box();
+    toolbox.call.mockRejectedValueOnce(new Error("Timed out"));
+    const { ask, sent } = script(
+      callTool("find_jobs", { url: "a" }),
+      say("Could not read it"),
+      final(),
+    );
+    const result = await answerQuestion("x", toolbox, undefined, ask);
+    expect(result.steps[0].ok).toBe(false);
+    expect(result.answer.jobs).toEqual([]);
+    expect(JSON.stringify(sent[1].messages)).toContain("Timed out");
+  });
+
+  it("matches words and links whole", () => {
+    expect(wasSeen(PAGE, "backend  intern")).toBe(true);
+    expect(wasSeen(PAGE, "Back")).toBe(false);
+    expect(linkWasSeen(PAGE, "https://jobs.example.com/acme")).toBe(false);
+    expect(linkWasSeen(PAGE, job.url)).toBe(true);
+  });
+});
