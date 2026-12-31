@@ -369,3 +369,21 @@ export function validateAnswer(intent: string, raw: string): string {
   }
 }
 
+export function saveAnswer(intent: string, context: string, raw: string): void {
+  const definition = INTENT.get(intent);
+  const value = validateAnswer(intent, raw);
+  const expires = definition?.freshDays
+    ? new Date(Date.now() + definition.freshDays * 86_400_000).toISOString()
+    : null;
+  run(
+    `INSERT INTO agent_answers VALUES (?,?,?,?,?,?,?)
+     ON CONFLICT (tenant_id,intent,context) DO UPDATE SET
+     value=excluded.value, approved_at=excluded.approved_at, expires_at=excluded.expires_at`,
+    tenant(),
+    intent,
+    context,
+    value,
+    definition?.unit ?? "text",
+    nowIso(),
+    expires,
+  );
