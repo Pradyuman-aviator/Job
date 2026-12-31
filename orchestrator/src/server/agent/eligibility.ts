@@ -100,9 +100,10 @@ export function readBatches(text: string): {
   for (const pattern of patterns) {
     const hit = find(text, pattern);
     if (!hit) continue;
-    // "Summer 2027 internship ... graduating" must not lend its year.
+    // "Summer 2027 internship" and "start in July 2027" must not lend their
+    // year. "Graduating in Spring 2028" must keep it.
     const cleaned = hit.text.replace(
-      /\b(?:summer|winter|spring|fall|autumn|intern(?:ship)?)\s+20[2-3]\d\b|\b20[2-3]\d\s+(?:summer|winter|intern(?:ship)?s?)\b/gi,
+      /\b(?:intern(?:ship)?s?|start\w*|join\w*|begin\w*|available|commenc\w*)\b[^.\n]{0,30}?\b20[2-3]\d\b|\b20[2-3]\d\s+(?:(?:summer|winter)\s+)?(?:intern(?:ship)?s?|start|cohort|program(?:me)?)\b/gi,
       " ",
     );
     let years = [...cleaned.matchAll(/\b(20[2-3]\d)\b/g)].map((m) =>
@@ -116,13 +117,17 @@ export function readBatches(text: string): {
       const [low, high] = [Math.min(...years), Math.max(...years)];
       years = Array.from({ length: high - low + 1 }, (_, i) => low + i);
     }
-    const open = /or later|onwards|and after|\bafter\b|no earlier/i.test(
-      hit.excerpt,
-    )
-      ? "after"
-      : /or earlier|\bbefore\b|\bby\b|no later/i.test(hit.excerpt)
-        ? "before"
-        : null;
+    const near = hit.excerpt.slice(hit.excerpt.indexOf(hit.text.slice(0, 12)));
+    const open =
+      /\b20[2-3]\d\s*(?:or later|or after|onwards?|and (?:after|later|above|beyond))|\b(?:after|no earlier than)\s+(?:[a-z/]+\s+){0,2}20[2-3]\d/i.test(
+        near,
+      )
+        ? "after"
+        : /\b20[2-3]\d\s*(?:or (?:earlier|before))|\b(?:by|before|no later than|until)\s+(?:[a-z/]+\s+){0,3}20[2-3]\d/i.test(
+              near,
+            )
+          ? "before"
+          : null;
     return { years: [...new Set(years)].sort(), excerpt: hit.excerpt, open };
   }
   return { years: [], excerpt: null, open: null };
@@ -183,6 +188,12 @@ function findStudy(text: string, pattern: RegExp): Found | null {
   return null;
 }
 
+/** "Computer Science, Engineering or related" also takes civil or mechanical. */
+const ANY_ENGINEERING =
+  /(?:[,(/]\s*(?:or |and )?|\b(?:in|or|any)\s+)engineering\b(?!\s*(?:experience|roles?|teams?|work|manag|leader|principles|practices))/i;
+const DEGREE_LINE =
+  /\b(?:degree|bachelor|master['’]?s|b\.? ?tech|b\.?s\.?|ph\.?d|graduat(?:e|ing) (?:in|with)|pursuing|major(?:ing)? in)\b/i;
+
 function degree(text: string, facts: Facts): EligibilityCheck {
   const label = "Degree and branch";
   const any = find(
@@ -197,6 +208,17 @@ function degree(text: string, facts: Facts): EligibilityCheck {
     text,
     /\b(?:or|and)\s+(?:an?\s+)?(?:\w+\s+)?(?:related|similar|relevant|equivalent|quantitative|technical)\s*(?:technical |engineering |quantitative |stem )?(?:field|discipline|degree|branch|major|subject|stream)s?\b/i,
   );
+  const engineering = text
+    .split(/\n+|(?<=[a-z)]{3}[.!?])\s+/)
+    .find((line) => DEGREE_LINE.test(line) && ANY_ENGINEERING.test(line));
+  if (!any && engineering)
+    return check(
+      "degree",
+      label,
+      "satisfied",
+      "Accepts engineering as a field of study.",
+      { excerpt: engineering.trim().slice(0, 240) },
+    );
   if (any)
     return check(
       "degree",
@@ -368,7 +390,7 @@ export function readYears(
     )
       continue;
     if (
-      /\b(we have|we've|founded|for over|past|last|within)\b/i.test(
+      /\b(we have|we've|founded|for over|past|last|within|alumni|scientists|team (?:has|with|brings)|combined|less than|no more than|up to)\b/i.test(
         around.slice(0, 90),
       )
     )
