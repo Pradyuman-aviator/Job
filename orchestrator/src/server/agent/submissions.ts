@@ -68,3 +68,10 @@ export function setSubmission(
       ...(input.note ? { note: input.note } : {}),
       ...(input.snapshot ? { snapshot: input.snapshot } : {}),
     });
+  }
+  if (
+    (state === "submitted" || state === "confirmed") &&
+    !["submitted", "confirmed"].includes(String(old?.state))
+  )
+    logEvent("application", openingId);
+}
