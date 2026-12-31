@@ -332,51 +332,26 @@ export function SignInPage() {
                 </span>
                 <Separator className="flex-1" />
               </div>
-              {errorMessage ? (
-                <p className="text-sm text-destructive" role="alert">
-                  {errorMessage}
-                </p>
-              ) : null}
-              <Button className="w-full" type="submit" disabled={isBusy}>
-                {isBusy
-                  ? authMode === "signup"
-                    ? "Creating account..."
-                    : "Signing in..."
-                  : authMode === "signup"
-                    ? "Create account"
-                    : "Sign in"}
-              </Button>
-            </form>
-            {ssoProviders.length > 0 ? (
-              <div className="mt-6 space-y-3">
-                <div className="flex items-center gap-3">
-                  <Separator className="flex-1" />
-                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    or continue with
-                  </span>
-                  <Separator className="flex-1" />
-                </div>
-                {ssoProviders.map((provider) => {
-                  const ProviderIcon = SSO_PROVIDER_ICONS[provider.id];
-                  return (
-                    <Button
-                      key={provider.id}
-                      type="button"
-                      variant="outline"
-                      className="w-full"
-                      disabled={isBusy}
-                      onClick={() => void handleSsoSignIn(provider)}
-                    >
-                      <ProviderIcon className="mr-2 h-4 w-4" />
-                      Continue with {provider.displayName}
-                    </Button>
-                  );
-                })}
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+              {ssoProviders.map((provider) => {
+                const ProviderIcon = SSO_PROVIDER_ICONS[provider.id];
+                return (
+                  <Button
+                    key={provider.id}
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={isBusy}
+                    onClick={() => void handleSsoSignIn(provider)}
+                  >
+                    <ProviderIcon className="mr-2 h-4 w-4" />
+                    Continue with {provider.displayName}
+                  </Button>
+                );
+              })}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+    </Entry>
   );
 }
