@@ -67,16 +67,75 @@ export const BAND: Record<FitBand, string> = {
   unread: "Not enough text",
 };
 
-const LINKS: Array<[string, string]> = [
-  ["/", "Today"],
-  ["/openings", "Openings"],
-  ["/questions", "Questions"],
-  ["/applications", "Applications"],
-  ["/inbox", "Inbox"],
-  ["/proof", "Proof"],
-  ["/people", "People"],
-  ["/coach", "Coach"],
-  ["/sources", "Sources and rules"],
+/** Drawn size of each scene, so the page does not jump while it loads. */
+const SCENES = {
+  today: [593, 589],
+  look: [619, 414],
+  ask: [591, 469],
+  stamp: [555, 538],
+  letter: [560, 382],
+  proof: [606, 490],
+  line: [630, 403],
+  coach: [464, 534],
+  signs: [397, 583],
+} as const;
+export type Scene = keyof typeof SCENES;
+
+/** The sparrow at work. It wriggles for a few seconds, then holds still. */
+export function Doodle({ scene }: { scene: Scene }) {
+  const base = `/doodles/${useTheme()}/${scene}`;
+  const [width, height] = SCENES[scene];
+  return (
+    <picture className="ja-doodle">
+      <source
+        media="(prefers-reduced-motion: reduce)"
+        srcSet={`${base}-still.webp`}
+      />
+      <img src={`${base}.webp`} width={width} height={height} alt="" />
+    </picture>
+  );
+}
+
+export function Icon({ name }: { name: string }) {
+  return (
+    <img
+      className="ja-icon"
+      src={`/doodles/${useTheme()}/icon/${name}.webp`}
+      width={96}
+      height={96}
+      alt=""
+    />
+  );
+}
+
+const PATCHES = ["yellow", "sky", "green", "pink"];
+
+/** The employer's first letter. The same employer always gets the same colour. */
+export function Mark({ name }: { name: string }) {
+  let sum = 0;
+  for (const letter of name) sum += letter.charCodeAt(0);
+  return (
+    <span className={`ja-mark edge-${PATCHES[sum % 4]}`} aria-hidden="true">
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+const LINKS: Array<[string, string, string]> = [
+  ["/", "Today", "today"],
+  ["/openings", "Openings", "openings"],
+  ["/questions", "Questions", "questions"],
+  ["/applications", "Applications", "applications"],
+  ["/inbox", "Inbox", "inbox"],
+  ["/proof", "Proof", "proof"],
+  ["/people", "People", "people"],
+  ["/coach", "Coach", "coach"],
+  ["/sources", "Sources and rules", "sources"],
+];
+const MORE: typeof LINKS = [
+  ["/design-resume", "Resume studio", "resume"],
+  ["/jobs/ready", "Tracker", "calendar"],
+  ["/settings", "Settings", "settings"],
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
