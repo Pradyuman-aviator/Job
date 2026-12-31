@@ -15,3 +15,11 @@ import {
   worksThere,
 } from "./referrers";
 
+vi.mock("@server/db/index", () => ({ db: {} }));
+vi.mock("@server/repositories/jobs", () => ({}));
+
+const job = {
+  title: "Backend Intern",
+  employer: "Acme",
+  description: "You will write Python.",
+};
