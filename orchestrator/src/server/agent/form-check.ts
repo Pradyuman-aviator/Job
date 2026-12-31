@@ -173,12 +173,60 @@ export function agrees(
   saved: string,
 ): boolean | null {
   if (flat(typed) === flat(saved)) return true;
-  // Phone boxes often add a country code or spaces.
-  return (
-    digits(saved).length >= 10 &&
-    digits(typed).slice(-10) === digits(saved).slice(-10)
-  );
-};
+  if (intent === "phone")
+    // Phone boxes often add a country code or spaces.
+    return (
+      digits(saved).length >= 10 &&
+      digits(typed).slice(-10) === digits(saved).slice(-10)
+    );
+  if (EXACT.includes(intent)) return false;
+  if (intent === "cgpa") {
+    const [mine, form] = [saved, typed].map((value) =>
+      (value.match(/\d+(?:\.\d+)?/g) ?? []).map(Number),
+    );
+    if (form.length === 0) return null;
+    return form[0] === mine[0] && (form.length < 2 || form[1] === mine[1]);
+  }
+  if (intent === "degree") {
+    const [mine, form] = [saved, typed].map(
+      (value) => DEGREES.find(([, words]) => words.test(value.trim()))?.[0],
+    );
+    return mine && form ? mine === form : null;
+  }
+  if (intent === "branch") return sameBranch(typed, saved);
+  // Where you heard of a job differs from job to job.
+  if (intent === "heard_from") return true;
+  if (intent === "cities") {
+    const mine = flat(saved).split(/\s*,\s*/);
+    return mine.includes(flat(typed)) || null;
+  }
+  switch (INTENT.get(intent)?.unit) {
+    case "yes_no": {
+      const said = typed.match(/^\s*(yes|no)\b/i)?.[1];
+      return said ? said.toLowerCase() === saved.toLowerCase() : null;
+    }
+    case "month":
+    case "date": {
+      const [mine] = readDates(saved);
+      const forms = readDates(typed);
+      if (!mine || forms.length === 0) return null;
+      return forms.some((form) =>
+        form.every(
+          (part, i) => part === null || mine[i] === null || part === mine[i],
+        ),
+      );
+    }
+    case "number":
+    case "days":
+    case "inr_per_month":
+    case "inr_per_year": {
+      const amount = readAmount(typed);
+      return amount === null ? null : amount === Number(saved);
+    }
+    default:
+      return null;
+  }
+}
 
 export function checkByRules(
   fields: FormField[],
