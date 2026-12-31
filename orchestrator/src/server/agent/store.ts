@@ -91,3 +91,93 @@ export function sql() {
   return client;
 }
 
+export function all(query: string, ...args: unknown[]): Row[] {
+  return sql()
+    .prepare(query)
+    .all(...args) as Row[];
+}
+export function get(query: string, ...args: unknown[]): Row | undefined {
+  return sql()
+    .prepare(query)
+    .get(...args) as Row | undefined;
+}
+export function run(query: string, ...args: unknown[]) {
+  return sql()
+    .prepare(query)
+    .run(...args);
+}
+export function inTransaction<T>(work: () => T): T {
+  return sql().transaction(work)();
+}
+
+export const tenant = () => getActiveTenantId();
+export const newId = () => randomUUID();
+export const nowIso = () => new Date().toISOString();
+
+export function insert(table: string, row: Row): void {
+  const names = Object.keys(row);
+  run(
+    `INSERT INTO ${table} (${names.join(",")}) VALUES (${names.map(() => "?").join(",")})`,
+    ...names.map((name) => row[name]),
+  );
+}
+
+export function patch(table: string, id: string, row: Row): void {
+  const names = Object.keys(row);
+  run(
+    `UPDATE ${table} SET ${names.map((name) => `${name}=?`).join(",")} WHERE id=? AND tenant_id=?`,
+    ...names.map((name) => row[name]),
+    id,
+    tenant(),
+  );
+}
+
+export function readKv<T>(key: string, fallback: T): T {
+  const row = get(
+    "SELECT value FROM agent_kv WHERE tenant_id=? AND key=?",
+    tenant(),
+    key,
+  );
+  return row ? (JSON.parse(String(row.value)) as T) : fallback;
+}
+export function writeKv(key: string, value: unknown): void {
+  run(
+    "INSERT INTO agent_kv VALUES (?,?,?) ON CONFLICT (tenant_id,key) DO UPDATE SET value=excluded.value",
+    tenant(),
+    key,
+    JSON.stringify(value),
+  );
+}
+
+export function logEvent(kind: string, ref: string | null, detail = ""): void {
+  run(
+    "INSERT INTO agent_events (tenant_id,at,kind,ref,detail) VALUES (?,?,?,?,?)",
+    tenant(),
+    nowIso(),
+    kind,
+    ref,
+    detail,
+  );
+}
+export function countEvents(kind: string, since: string): number {
+  return Number(
+    get(
+      "SELECT COUNT(*) n FROM agent_events WHERE tenant_id=? AND kind=? AND at>=?",
+      tenant(),
+      kind,
+      since,
+    )?.n ?? 0,
+  );
+}
+
+export const DEFAULT_RULES: AgentRules = {
+  maxYears: 1,
+  allowSenior: false,
+  countries: ["IN"],
+  includeRemoteUnstated: true,
+  dailyLimit: 10,
+  coachOn: true,
+};
+export function getRules(): AgentRules {
+  return { ...DEFAULT_RULES, ...readKv<Partial<AgentRules>>("rules", {}) };
+}
