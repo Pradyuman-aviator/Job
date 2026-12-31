@@ -128,6 +128,7 @@ const LINKS: Array<[string, string, string]> = [
   ["/applications", "Applications", "applications"],
   ["/inbox", "Inbox", "inbox"],
   ["/proof", "Proof", "proof"],
+  ["/referrals", "Referrals", "star"],
   ["/people", "People", "people"],
   ["/coach", "Coach", "coach"],
   ["/sources", "Sources and rules", "sources"],
