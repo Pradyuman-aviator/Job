@@ -43,3 +43,18 @@ export function pageLines(pieces: Piece[], links: PageLink[] = []): string[] {
       line.height = Math.max(line.height, piece.height);
     } else lines.push({ y: piece.y, height: piece.height, pieces: [piece] });
   }
+
+  const out: string[] = [];
+  let bullet: Pick<Piece, "x" | "y" | "height"> | null = null;
+  for (const { y, height, pieces: parts } of lines) {
+    parts.sort((a, b) => a.x - b.x);
+    let text = "";
+    let end = parts[0].x;
+    for (const part of parts) {
+      const gap = part.x - end;
+      // A wide gap is a date or place pushed to the other side of the page.
+      if (text && gap > height * 2 && !BULLET.test(text)) text += ", ";
+      else if (text && gap > height * 0.12) text += " ";
+      text += part.str;
+      end = part.x + part.width;
+    }
