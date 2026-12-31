@@ -166,3 +166,63 @@ export function QuestionsPage() {
       </section>
     </>
   );
+}
+
+function AddAnswer({
+  intents,
+  answers,
+}: {
+  intents: IntentDefinition[];
+  answers: SavedAnswer[];
+}) {
+  const [chosen, setChosen] = useState("");
+  const PER_JOB = new Set([
+    "location_ok",
+    "work_auth",
+    "sponsorship",
+    "relatives",
+    "worked_before",
+    "expected_ctc",
+    "expected_stipend",
+  ]);
+  const open = intents.filter(
+    (item) =>
+      !PER_JOB.has(item.id) &&
+      !answers.some((saved) => saved.intent === item.id),
+  );
+  const definition = open.find((item) => item.id === chosen);
+  if (open.length === 0) return null;
+  return (
+    <details>
+      <summary>Save an answer ahead of time</summary>
+      <div className="ja-form">
+        <label>
+          Question
+          <select
+            value={chosen}
+            onChange={(event) => setChosen(event.target.value)}
+          >
+            <option value="">Choose a question</option>
+            {open.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {definition ? (
+          <AnswerForm
+            key={chosen}
+            intent={definition.id}
+            context=""
+            unit={definition.unit}
+            label={definition.label}
+            help={definition.help}
+            done={() => setChosen("")}
+          />
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
