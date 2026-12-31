@@ -583,3 +583,14 @@ export function readPay(text: string): {
         `\\b(?:ctc|compensation|salary)\\b[^.\\n₹]{0,40}${money}`,
         "i",
       ),
+    );
+  const range = (hit: Found | null) => {
+    if (!hit) return null;
+    const [, a, au, b, bu] = hit.match;
+    if (!a && b) {
+      const low = Number(b) * 100_000;
+      return {
+        low,
+        high: bu ? Number(bu) * 100_000 : low,
+        excerpt: hit.excerpt,
+      };
