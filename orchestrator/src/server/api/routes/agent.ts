@@ -492,3 +492,65 @@ agentRouter.patch(
   }),
 );
 
+const rulesSchema = z
+  .object({
+    maxYears: z.number().int().min(0).max(10),
+    allowSenior: z.boolean(),
+    includeRemoteUnstated: z.boolean(),
+    dailyLimit: z.number().int().min(3).max(10),
+    coachOn: z.boolean(),
+  })
+  .partial();
+agentRouter.get(
+  "/rules",
+  asyncRoute(async (_req, res) => ok(res, getRules())),
+);
+agentRouter.post(
+  "/rules/preview",
+  asyncRoute(async (req, res) =>
+    ok(res, compareRules({ ...getRules(), ...parse(rulesSchema, req) })),
+  ),
+);
+agentRouter.put(
+  "/rules",
+  asyncRoute(async (req, res) => {
+    const next = { ...getRules(), ...parse(rulesSchema, req) };
+    const change = compareRules(next);
+    writeKv("rules", next);
+    if (change.added.length + change.removed.length > 0)
+      logEvent("correction", null, JSON.stringify(next));
+    ok(res, change);
+  }),
+);
+
+agentRouter.get(
+  "/coach",
+  asyncRoute(async (_req, res) => ok(res, readCoach())),
+);
+agentRouter.put(
+  "/coach/plan",
+  asyncRoute(async (req, res) => {
+    const goal = z.number().int().min(0).max(50);
+    const input = parse(
+      z.object({
+        plan: z.object({
+          what: text(200),
+          when: text(100),
+          where: text(100),
+          ifThen: text(300),
+        }),
+        goals: z.object({ applications: goal, messages: goal, practice: goal }),
+      }),
+      req,
+    );
+    saveWeekPlan(input.plan, input.goals);
+    ok(res, readCoach());
+  }),
+);
+agentRouter.post(
+  "/coach/practice",
+  asyncRoute(async (_req, res) => {
+    logEvent("practice", null);
+    ok(res, readCoach());
+  }),
+);
