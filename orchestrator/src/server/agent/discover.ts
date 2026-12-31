@@ -321,7 +321,7 @@ export async function addLink(
     key: address.key,
     source_id: null,
     source_kind: kind,
-    source_label: "Added by you",
+    source_label: sourceLabel,
     employer,
     requisition_id: read.requisitionId ?? address.jobId,
     title,
