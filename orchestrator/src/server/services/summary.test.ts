@@ -461,7 +461,7 @@ describe("generateTailoring", () => {
       success: true,
       data: {
         summary: "Sensitive candidate bio text that must not be logged",
-        headline: "",
+        headline: "Engineer",
         skills: [],
       },
     });
