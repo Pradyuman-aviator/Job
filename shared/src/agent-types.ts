@@ -64,3 +64,77 @@ export type EligibilityCheck = {
   /** The answer that would settle it, when it is yours to give. */
   needsAnswer: string | null;
 };
+
+export type Verdict = "eligible" | "check" | "excluded";
+
+export type RoleFamily = "core" | "adjacent" | "off";
+export type FitBand = "strong" | "good" | "stretch" | "weak" | "unread";
+
+export type SkillMatch = {
+  skill: string;
+  required: boolean;
+  proofIds: string[];
+  listed: boolean;
+};
+
+export type RoleFit = {
+  family: RoleFamily;
+  familyReason: string;
+  band: FitBand;
+  score: number;
+  skills: SkillMatch[];
+  domains: string[];
+};
+
+export type OpeningState = "open" | "unconfirmed" | "closed";
+export type Decision = "pursue" | "later" | "skip";
+
+export type Opening = {
+  id: string;
+  key: string;
+  sourceId: string | null;
+  sourceKind: SourceKind;
+  sourceLabel: string;
+  employer: string;
+  requisitionId: string | null;
+  title: string;
+  location: string;
+  url: string;
+  applyUrl: string;
+  description: string;
+  postedAt: string | null;
+  firstSeenAt: string;
+  changedAt: string | null;
+  verifiedAt: string | null;
+  closedAt: string | null;
+  deadlineAt: string | null;
+  state: OpeningState;
+  route: "watched" | "unfamiliar" | "manual";
+  decision: Decision | null;
+  decidedAt: string | null;
+  laterUntil: string | null;
+  changeNote: string | null;
+  firstShownOn: string | null;
+  repostOf: string | null;
+  questions: FormQuestion[] | null;
+};
+
+export type FormQuestion = { label: string; required: boolean; type: string };
+
+export type EvaluatedOpening = {
+  opening: Omit<Opening, "description">;
+  checks: EligibilityCheck[];
+  verdict: Verdict;
+  fit: RoleFit;
+  priority: number;
+  why: string[];
+  blockers: string[];
+  nextAction: string;
+  minutes: number;
+  connections: number;
+  siblings: Array<{
+    id: string;
+    location: string;
+    requisitionId: string | null;
+  }>;
+};
