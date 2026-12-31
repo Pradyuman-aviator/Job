@@ -397,3 +397,11 @@ agentRouter.delete(
     ok(res, null);
   }),
 );
+
+agentRouter.get(
+  "/inbox",
+  asyncRoute(async (_req, res) => {
+    pullFromJobOps();
+    ok(res, listInbox());
+  }),
+);
