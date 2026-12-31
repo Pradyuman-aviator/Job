@@ -84,3 +84,16 @@ describe("postings the rules could not settle", () => {
       years: null,
       place: null,
     });
+  });
+
+  it("settles an open check and never hides a job", () => {
+    const checks = checkEligibility(post, facts, DEFAULT_RULES);
+    expect(isUnclear(checks)).toBe(true);
+    const after = applyReading(
+      checks,
+      {
+        batch: { quote: "finishing college in 2027", from: 2027, to: 2027 },
+        degree: { quote: "every engineering background", anyBranch: true },
+        years: null,
+        place: { quote: "people in Canada", india: false },
+      },
