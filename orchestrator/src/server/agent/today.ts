@@ -113,3 +113,12 @@ export function pendingQuestions(
           item.opening.employer,
           item.opening.location,
         );
+        if (read.intent) add(read.intent, read.context, question.label, item);
+      }
+  }
+  return [...found.values()].sort(
+    (a, b) =>
+      Number(SETUP_INTENTS.includes(b.intent)) -
+        Number(SETUP_INTENTS.includes(a.intent)) ||
+      b.affects.length - a.affects.length,
+  );
