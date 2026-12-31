@@ -110,3 +110,15 @@ agentRouter.post(
     ok(res, null);
   }),
 );
+
+agentRouter.get(
+  "/scan",
+  asyncRoute(async (_req, res) => ok(res, scanStatus())),
+);
+agentRouter.post(
+  "/scan",
+  asyncRoute(async (_req, res) => {
+    void runScan(false);
+    ok(res, scanStatus(), 202);
+  }),
+);
