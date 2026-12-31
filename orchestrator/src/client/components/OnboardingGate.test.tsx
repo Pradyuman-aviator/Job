@@ -21,7 +21,6 @@ const visit = (path: string) =>
       </Routes>
     </MemoryRouter>,
   );
-};
 
 describe("OnboardingGate", () => {
   beforeEach(() => {
