@@ -16,7 +16,8 @@ export type Reading = {
 };
 
 const text = { type: "string" };
-const number = { type: ["integer", "null"] };
+// No "null" choice: Qwen took it even right after quoting the year.
+const number = { type: "integer" };
 export const READING_SCHEMA = {
   type: "object",
   properties: {
