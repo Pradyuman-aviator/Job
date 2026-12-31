@@ -72,3 +72,14 @@ export function crawlerDir(): string | null {
   return (
     places.find((place) => existsSync(join(place, "package.json"))) ?? null
   );
+}
+
+export async function openCrawler(
+  command: string,
+  args: string[],
+  cwd: string,
+): Promise<Toolbox> {
+  const client = new Client({ name: "job-agent", version: "1.0.0" });
+  await client.connect(
+    new StdioClientTransport({ command, args, cwd, stderr: "ignore" }),
+  );
