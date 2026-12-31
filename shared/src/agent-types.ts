@@ -343,3 +343,26 @@ export type CoachState = {
     corrections: number;
   };
 };
+
+export type QwenJob = {
+  title: string;
+  employer: string;
+  location: string;
+  url: string;
+};
+export type QwenAnswer = {
+  answer: string;
+  jobs: QwenJob[];
+  links: string[];
+  /** Jobs and links removed because no page showed them. */
+  dropped?: number;
+};
+export type QwenRun = {
+  question: string;
+  state: "working" | "done" | "failed";
+  steps: Array<{ tool: string; input: string; ok: boolean }>;
+  answer: QwenAnswer | null;
+  error: string | null;
+  /** False when the crawler was not there and Qwen worked without the web. */
+  web: boolean;
+};
