@@ -51,3 +51,20 @@ const tidy = (text: string) =>
 const clip = (text: string, most: number) =>
   text.length <= most ? text : `${text.slice(0, most).replace(/\s\S*$/, "")}…`;
 
+export const HIRES =
+  /\b(?:recruit\w*|talent|hiring|human resources|hr|people (?:ops|operations|partner))\b/i;
+const REFERS =
+  /\b(?:(?:happy|glad|open|willing|able) to refer|(?:can|will|i'?ll) refer|for (?:a )?referral|referral|refer you)\b/i;
+
+/** One LinkedIn search result, or null when it does not prove enough. */
+export function readLinkedInHit(
+  hit: Hit,
+  employer: string,
+  need: (line: string) => number = () => 0,
+): WebPerson | null {
+  let link: URL;
+  try {
+    link = new URL(hit.url);
+  } catch {
+    return null;
+  }
