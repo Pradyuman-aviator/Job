@@ -167,3 +167,16 @@ agentRouter.post(
       }),
       req,
     );
+    ok(res, await attempt(() => addLink(input)));
+  }),
+);
+agentRouter.get(
+  "/openings/:id",
+  asyncRoute(async (req, res) => {
+    const found = opening(param(req));
+    ok(res, {
+      evaluated: evaluateOne(found.id),
+      description: found.description,
+      contacts: listContacts(found.employer),
+      submission: getSubmission(found.id),
+    });
