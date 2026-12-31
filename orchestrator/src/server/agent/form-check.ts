@@ -290,9 +290,14 @@ export async function checkForm(
     job.location,
     matches,
   );
-  const typed = fields.filter((field) => field.value);
-  const result: FormCheck = { fields: typed.length, issues, qwen: false };
-  if (typed.length === 0 || !ask) return result;
+  const result: FormCheck = {
+    fields: fields.filter((field) => field.value).length,
+    issues,
+    qwen: false,
+  };
+  if (result.fields === 0 || !ask) return result;
+  // The rules settled every field, so there is nothing to ask.
+  if (doubts.length === 0) return { ...result, qwen: true };
   try {
     const reply = await ask({
       messages: [
