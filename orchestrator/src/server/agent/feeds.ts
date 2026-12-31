@@ -154,3 +154,33 @@ type AshbyJob = {
   descriptionHtml?: string;
   address?: { postalAddress?: { addressCountry?: string } };
 };
+const ashby: Feed = {
+  async list(token) {
+    const body = await getJson<{ jobs: AshbyJob[] }>(
+      `https://api.ashbyhq.com/posting-api/job-board/${slug(token)}`,
+    );
+    return body.jobs
+      .filter((job) => job.isListed !== false)
+      .map((job) => {
+        const places = [
+          job.location,
+          ...(job.secondaryLocations ?? []).map((place) => place.location),
+        ].filter(Boolean) as string[];
+        const country = job.address?.postalAddress?.addressCountry;
+        if (country && !places.join().includes(country)) places.push(country);
+        if (job.isRemote && !/remote/i.test(places.join()))
+          places.push("Remote");
+        return {
+          jobId: job.id,
+          employer: null,
+          title: job.title.trim(),
+          location: places.join("; "),
+          url: job.jobUrl,
+          applyUrl: job.applyUrl,
+          description:
+            job.descriptionPlain?.trim() ||
+            htmlToText(job.descriptionHtml ?? ""),
+          postedAt: iso(job.publishedAt),
+          deadlineAt: null,
+          updatedToken: null,
+        };
