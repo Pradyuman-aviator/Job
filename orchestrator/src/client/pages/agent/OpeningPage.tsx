@@ -402,15 +402,7 @@ function PacketView({ id }: { id: string }) {
           Opens a separate Chrome window. It stops before Submit, and leaves
           CAPTCHAs, pay and private questions to you.
         </p>
-        {report ? (
-          <output className="ja-note">
-            Filled {plural(report.filled.length, "field")}.
-            {report.left.length > 0
-              ? ` Left for you: ${report.left.map((row) => row.label).join(", ")}.`
-              : ""}
-            {report.check ? <CheckResult check={report.check} /> : null}
-          </output>
-        ) : null}
+        {report ? <FillResult report={report} /> : null}
       </section>
       {packet.intro ? (
         <section>
