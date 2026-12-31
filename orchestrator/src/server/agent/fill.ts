@@ -110,3 +110,11 @@ export async function fillPage(
       skip(
         `Your saved answer is ${saved.value}. Check it and type it yourself`,
       );
+    else if (info.tag === "SELECT" || info.combo) skip(`Choose ${saved.value}`);
+    else {
+      await field.fill(saved.value);
+      report.filled.push(info.label);
+    }
+  }
+  return report;
+}
