@@ -120,3 +120,11 @@ async function findOrg(employer: string, read: Read): Promise<Org | null> {
     if (error instanceof Error && error.message === NOT_FOUND) return null;
     throw error;
   };
+  for (const login of new Set([
+    key.replace(/ /g, ""),
+    key.replace(/ /g, "-"),
+  ])) {
+    if (!login) continue;
+    const org = await read<Org>(`/orgs/${login}`).catch(missing);
+    if (org && isEmployersOrg(org, employer)) return org;
+  }
