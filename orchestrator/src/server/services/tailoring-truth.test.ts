@@ -94,3 +94,16 @@ describe("keepToResume", () => {
           items: [job("Fabrikam", "Clerk", "Helped teams go to market.")],
         },
       },
+    };
+    expect(
+      run({ skills: [{ name: "Skills", keywords: ["Go"] }] }, person).skills,
+    ).toEqual([]);
+  });
+
+  it("keeps the person's own skills when nothing the model wrote is true", () => {
+    expect(
+      run({ skills: [{ name: "Security", keywords: ["VPN", "IDS"] }] }).skills,
+    ).toEqual([
+      { name: "Code", keywords: ["Python", "ReactJS", "Machine Learning"] },
+    ]);
+  });
