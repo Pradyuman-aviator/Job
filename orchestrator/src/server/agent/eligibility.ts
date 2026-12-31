@@ -557,3 +557,10 @@ export function readPay(text: string): {
         `${money}\\s*(?:\\/|per|a|p\\.?)\\s*(?:month|mo\\b|m\\b|pm\\b)`,
         "i",
       ),
+    ) ??
+    find(
+      text,
+      new RegExp(
+        `stipend[^.\\n₹]{0,40}${money}(?!\\s*(?:lpa|per annum|\\/\\s*year))`,
+        "i",
+      ),
