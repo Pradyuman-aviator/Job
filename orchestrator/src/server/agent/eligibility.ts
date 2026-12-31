@@ -629,3 +629,12 @@ function pay(text: string, facts: Facts): EligibilityCheck[] {
           excerpt: range.excerpt,
         }),
       );
+    else
+      out.push(
+        check(
+          key,
+          label,
+          range.high >= mine ? "satisfied" : "preference",
+          `${shown} ${per}. Your minimum is ${rupees(mine)}.`,
+          { excerpt: range.excerpt },
+        ),
