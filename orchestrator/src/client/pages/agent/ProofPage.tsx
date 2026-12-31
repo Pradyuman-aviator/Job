@@ -65,3 +65,10 @@ export function ProofPage() {
         ? `${plural(result.broken, "dead link")} found`
         : `${plural(result.checked, "link")} checked, none dead`,
   );
+  const confirmAll = useAct(
+    (ids: string[]) =>
+      Promise.all(
+        ids.map((id) => send("PATCH", `/proof/${id}`, { status: "confirmed" })),
+      ),
+    "Confirmed",
+  );
