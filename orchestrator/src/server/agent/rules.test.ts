@@ -168,7 +168,9 @@ describe("eligibility", () => {
         ?.years,
     ).toBe(2);
     expect(readYears("0-2 years of professional experience")?.years).toBe(0);
-    expect(readYears("We have been building software for over 10 years")).toBeNull();
+    expect(
+      readYears("We have been building software for over 10 years"),
+    ).toBeNull();
   });
   it("reads levels", () => {
     expect(readLevel("Senior Software Engineer")).toBe("senior");
