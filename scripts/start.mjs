@@ -52,3 +52,19 @@ if (await isUp()) {
   openBrowser();
   process.exit(0);
 }
+
+process.env.DATA_DIR ||= join(root, "data");
+process.env.NODE_ENV = "production";
+process.env.PORT = port;
+mkdirSync(process.env.DATA_DIR, { recursive: true });
+
+if (!existsSync(join(root, "node_modules")))
+  run(
+    "Installing packages. The first time takes a few minutes.",
+    "npm",
+    ["ci"],
+    {
+      cwd: root,
+      shell: true,
+      env: { ...process.env, NODE_ENV: "development" },
+    },
