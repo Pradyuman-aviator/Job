@@ -68,3 +68,63 @@ export function texToText(tex: string): string {
     .replace(/\s+([.,;:)])/g, "$1")
     .trim();
 }
+
+function parseTex(tex: string): ParsedResume {
+  const body = tex.split("\\begin{document}").at(-1) ?? tex;
+  const items: ParsedProof[] = [];
+  const listed = new Set<string>();
+  let section = "";
+  let group = "";
+  let groupUrl: string | null = null;
+  const command =
+    /\\(section|resumeSubheading|resumeProjectHeading|resumeItem|item)(?![a-zA-Z])/g;
+  for (const match of body.matchAll(command)) {
+    const at = match.index + match[0].length;
+    const args: string[] = [];
+    let next = at;
+    for (let i = 0; i < 4; i += 1) {
+      const arg = readBraces(body, next);
+      if (!arg) break;
+      args.push(arg[0]);
+      next = arg[1];
+    }
+    if (args.length === 0) continue;
+    if (match[1] === "section") {
+      section = texToText(args[0]);
+      group = section;
+      groupUrl = null;
+    } else if (match[1] === "resumeSubheading") {
+      const stack = texToText(args[2] ?? "")
+        .split("|")
+        .at(1)
+        ?.trim();
+      group = [texToText(args[0]), stack].filter(Boolean).join(" | ");
+      groupUrl = firstLink(args.join(" "));
+      if (/education/i.test(section))
+        items.push({
+          group: "Education",
+          text: args.map(texToText).filter(Boolean).join(", "),
+          url: null,
+        });
+    } else if (match[1] === "resumeProjectHeading") {
+      group = texToText(args[0]);
+      groupUrl = firstLink(args.join(" "));
+    } else if (match[1] === "resumeItem") {
+      items.push({
+        group,
+        text: texToText(args[0]),
+        url: firstLink(args[0]) ?? groupUrl,
+      });
+    } else {
+      for (const line of args[0].split(/\\\\(?:\[[^\]]*\])?/)) {
+        const text = texToText(line);
+        if (!text) continue;
+        if (/skill/i.test(section))
+          for (const skill of skillsIn(text)) listed.add(skill);
+        else items.push({ group: section, text, url: firstLink(line) });
+      }
+    }
+  }
+  return { items, listed: [...listed] };
+}
+
