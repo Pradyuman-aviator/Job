@@ -81,3 +81,12 @@ function AddJob() {
       </form>
     </details>
   );
+}
+
+export function OpeningsPage() {
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") ?? "possible";
+  const q = params.get("q") ?? "";
+  const query = useAgent<{ total: number; items: EvaluatedOpening[] }>(
+    `/openings?view=${encodeURIComponent(view)}&q=${encodeURIComponent(q)}`,
+  );
