@@ -122,3 +122,69 @@ export function pendingQuestions(
         Number(SETUP_INTENTS.includes(a.intent)) ||
       b.affects.length - a.affects.length,
   );
+}
+
+export function buildToday(context: Context = readContext()): TodayBrief {
+  const day = dayInIndia();
+  const now = nowIso();
+  const list = evaluateAll(context);
+  const onRole = list.filter((item) => item.fit.family !== "off");
+  const possible = onRole.filter((item) => item.verdict !== "excluded");
+  const submissions = listSubmissions();
+  const sent = new Set(
+    submissions
+      .filter((item) => item.state !== "preparing")
+      .map((item) => item.openingId),
+  );
+
+  const shownToday = list.filter((item) => item.opening.firstShownOn === day);
+  const pool = possible.filter(
+    (item) => !item.opening.firstShownOn && !item.opening.decision,
+  );
+  const hasProof = context.proof.some((item) => item.status === "confirmed");
+  const fresh = chooseQueue(
+    pool,
+    shownToday,
+    context.rules.dailyLimit,
+    hasProof,
+  );
+  inTransaction(() => {
+    for (const item of fresh) {
+      patch("agent_openings", item.opening.id, { first_shown_on: day });
+      item.opening.firstShownOn = day;
+    }
+  });
+  const returned = possible.filter(
+    (item) =>
+      item.opening.decision === "later" &&
+      item.opening.laterUntil &&
+      item.opening.laterUntil <= day,
+  );
+  const queue = [
+    ...returned,
+    ...shownToday.filter(
+      (item) => !item.opening.decision && item.verdict !== "excluded",
+    ),
+    ...fresh,
+  ].sort((a, b) => b.priority - a.priority);
+  const waiting = list
+    .filter(
+      (item) =>
+        item.opening.decision === "pursue" && !sent.has(item.opening.id),
+    )
+    .sort((a, b) => b.priority - a.priority);
+  const recent = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const changed = possible.filter(
+    (item) =>
+      (item.opening.changedAt ?? "") > recent &&
+      item.opening.firstShownOn &&
+      item.opening.firstShownOn !== day &&
+      item.opening.decision !== "skip",
+  );
+  const soon = new Date(Date.now() + 4 * 86_400_000).toISOString();
+  const urgent = listInbox().filter(
+    (item) =>
+      !item.done &&
+      ((item.dueAt !== null && item.dueAt < soon) ||
+        ["interview", "offer", "assessment"].includes(item.kind)),
+  );
