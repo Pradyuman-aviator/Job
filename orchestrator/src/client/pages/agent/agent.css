@@ -508,3 +508,13 @@
     min-height: 2.75rem;
     margin-left: 0;
   }
+  .ja-main {
+    padding-top: 1.3rem;
+  }
+  .ja-block {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ja button,
+  .ja .btn {
+    min-height: 2.75rem;
+  }
