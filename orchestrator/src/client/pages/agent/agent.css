@@ -464,7 +464,7 @@
 }
 .ja .ja-drop:hover,
 .ja .ja-drop.over {
-  background: #dfe8e4;
+  background: var(--hover);
 }
 .ja .ja-drop.over {
   border-style: solid;
