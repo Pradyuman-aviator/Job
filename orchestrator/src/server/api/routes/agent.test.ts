@@ -143,3 +143,11 @@ describe.sequential("Job Agent", () => {
     expect(today.queue).toHaveLength(1);
     expect(today.queue[0].siblings).toHaveLength(1);
   });
+
+  it("shows at most ten, two per employer, and does not repeat them the next day", async () => {
+    const many = Array.from({ length: 30 }, (_, i) =>
+      raw(`J-${i}`, {
+        employer: `Employer ${i % 15}`,
+        title: `Software Engineer Intern ${i}`,
+      }),
+    );
