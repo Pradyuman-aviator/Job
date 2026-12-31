@@ -218,7 +218,7 @@
 }
 .ja-side {
   display: grid;
-  gap: 1.9rem;
+  gap: 2rem;
 }
 /* Deadlines and the plan come before the jobs, the rest after, also when read on a phone. */
 .ja-today {
