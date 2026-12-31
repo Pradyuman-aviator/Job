@@ -8,6 +8,7 @@ import type {
 import { INTENT, listAnswers, readQuestion, SETUP_INTENTS } from "./answers";
 import { type Context, evaluateAll, readContext } from "./evaluate";
 import { listInbox } from "./inbox";
+import { listMatches } from "./matching";
 import { listProof } from "./proof";
 import { listSources, scanStatus } from "./scan";
 import { inTransaction, nowIso, patch } from "./store";
