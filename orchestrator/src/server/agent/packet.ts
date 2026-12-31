@@ -121,6 +121,10 @@ export async function buildPacket(id: string): Promise<Packet | null> {
     .map(({ item }) => item);
 
   const { questions, source } = await readQuestions(opening);
+  // Seconds the first time, remembered after. Without Qwen the row stays yours.
+  await matchQuestions(questions.map((item) => item.label)).catch(
+    () => undefined,
+  );
   const contact = listContacts(opening.employer)[0] ?? null;
   const text = draftIntro(opening, lead, contact?.name ?? null);
   const evidence = result.fit.skills
