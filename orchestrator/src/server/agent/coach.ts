@@ -59,3 +59,75 @@ export function payRanges(
     ),
   ];
 }
+
+export function readCoach(): CoachState {
+  const week = weekStart();
+  const since = new Date(Date.parse(`${week}T00:00:00+05:30`)).toISOString();
+  const saved = readKv<{
+    week: string;
+    plan: CoachState["plan"];
+    goals: Goals;
+  } | null>("week_plan", null);
+  const goals = saved?.goals ?? GOALS;
+  const gaps = new Map<string, number>();
+  const wanted = evaluateAll().filter(
+    (item) => item.verdict !== "excluded" && item.fit.family === "core",
+  );
+  for (const item of wanted)
+    for (const skill of item.fit.skills)
+      if (skill.required && skill.proofIds.length === 0 && !skill.listed)
+        gaps.set(skill.skill, (gaps.get(skill.skill) ?? 0) + 1);
+  const ids = new Set(wanted.map((item) => item.opening.id));
+  const count = (where: string) =>
+    Number(
+      get(
+        `SELECT COUNT(*) n FROM agent_openings WHERE tenant_id=? AND ${where}`,
+        tenant(),
+      )?.n ?? 0,
+    );
+  return {
+    weekOf: week,
+    // Last week's plan is kept as a starting point, not as a failure.
+    plan: saved?.plan ?? null,
+    actions: [
+      {
+        label: "Applications sent",
+        done: countEvents("application", since),
+        goal: goals.applications,
+      },
+      {
+        label: "People messaged",
+        done: countEvents("message", since),
+        goal: goals.messages,
+      },
+      {
+        label: "Practice sessions",
+        done: countEvents("practice", since),
+        goal: goals.practice,
+      },
+    ],
+    goals,
+    rejections: Number(
+      get(
+        "SELECT COUNT(*) n FROM agent_inbox WHERE tenant_id=? AND kind='rejection' AND received_at>=?",
+        tenant(),
+        since,
+      )?.n ?? 0,
+    ),
+    gaps: [...gaps]
+      .map(([skill, jobs]) => ({ skill, jobs }))
+      .sort((a, b) => b.jobs - a.jobs)
+      .slice(0, 6),
+    pay: payRanges(
+      loadOpenings()
+        .map((item) => item.opening)
+        .filter((item) => ids.has(item.id)),
+    ),
+    results: {
+      reviewMinutes: countEvents("review_minute", "2000"),
+      shown: count("first_shown_on IS NOT NULL"),
+      pursued: count("decision='pursue'"),
+      corrections: countEvents("correction", "2000"),
+    },
+  };
+}
