@@ -297,7 +297,7 @@ export function readQuestion(
   location: string,
   matches: Record<string, string> = {},
 ): ReadQuestion {
-  const text = label.replace(/\*/g, "").trim();
+  const text = label.replace(/[*✱]/g, "").replace(/\s+/g, " ").trim();
   if (PRIVATE.test(text))
     return { intent: null, context: "", consent: false, personal: true };
   const intent =
