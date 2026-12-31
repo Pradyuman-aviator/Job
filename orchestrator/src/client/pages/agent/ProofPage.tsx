@@ -96,9 +96,8 @@ export function ProofPage() {
           : "The app writes only what is confirmed here."}
       </Head>
       {items.length === 0 ? (
-        <Empty art="stamp" title="Nothing to vouch for yet">
-          Add your resume. Each line becomes one piece of proof that you
-          confirm, edit or block.
+        <Empty art="stamp" title="Start with your resume" action={<Import />}>
+          Each line becomes one piece of proof that you confirm, edit or block.
         </Empty>
       ) : null}
       <Import open={items.length === 0} />
