@@ -92,3 +92,11 @@ export async function openCrawler(
         undefined,
         { timeout: 90_000 },
       );
+      const parts = result.content as Array<{ type: string; text?: string }>;
+      return {
+        ok: !result.isError,
+        text: parts.map((part) => part.text ?? "").join("\n"),
+      };
+    },
+    close: () => client.close(),
+  };
