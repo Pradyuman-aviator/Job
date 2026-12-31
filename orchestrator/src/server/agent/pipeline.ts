@@ -131,3 +131,68 @@ async function nextEmployers(): Promise<Array<{ name: string; site: string }>> {
     .sort((a, b) => (looked[a.site] ?? "").localeCompare(looked[b.site] ?? ""))
     .slice(0, EMPLOYERS_A_RUN);
 }
+
+async function searchEmployers(
+  state: QwenWork,
+  toolbox: Toolbox,
+): Promise<void> {
+  const looked = readKv<Record<string, string>>("qwen_looked", {});
+  for (const { name, site } of await nextEmployers()) {
+    state.now = `Looking for jobs at ${name}`;
+    const entry: QwenWork["employers"][number] = {
+      name,
+      at: nowIso(),
+      result: "failed",
+      detail: "",
+    };
+    try {
+      const { answer, steps } = await answerQuestion(
+        `Find the open software, data or AI jobs and internships at ${name} that someone in India could do. Their website is ${site}. Find their careers page, then list the jobs on it with the exact link of each job.`,
+        toolbox,
+        (current) => {
+          const last = current.at(-1);
+          if (last) state.now = `Looking for jobs at ${name}: ${last.tool}`;
+        },
+      );
+      let added = 0;
+      for (const job of answer.jobs.slice(0, 15)) {
+        const result = await addLink(
+          {
+            url: job.url,
+            title: job.title,
+            employer: name,
+            location: job.location,
+          },
+          "Found by Qwen",
+          toolbox,
+        ).catch(() => null);
+        if (result?.status === "added") added += 1;
+      }
+      // A page that could not be read is not the same as "no jobs".
+      if (steps.some((step) => step.ok)) {
+        entry.result = answer.jobs.length > 0 ? "found" : "none";
+        entry.detail =
+          answer.jobs.length > 0
+            ? `${answer.jobs.length} listed, ${added} new`
+            : "Its pages were read and no matching job was seen";
+        looked[site] = entry.at;
+        writeKv("qwen_looked", looked);
+      } else entry.detail = "Its pages could not be read";
+    } catch (error) {
+      entry.detail = error instanceof Error ? error.message : "Did not finish";
+    }
+    state.employers = [
+      entry,
+      ...state.employers.filter((item) => item.name !== name),
+    ].slice(0, 20);
+  }
+}
+
+export async function runQwenWork(): Promise<void> {
+  if (work) return;
+  const parts = getParts();
+  const state: QwenWork = {
+    ...IDLE,
+    employers: qwenWork().employers,
+    running: true,
+  };
