@@ -85,3 +85,48 @@ export function ReferralsPage() {
       ) : null}
     </>
   );
+}
+
+function Rows({
+  rows,
+  onRemove,
+}: {
+  rows: ReferralRow[];
+  onRemove?: (id: string) => void;
+}) {
+  return (
+    <ul className="ja-list">
+      {rows.map((row) => (
+        <li key={row.id} className="ja-item">
+          <div>
+            <h3>
+              <Link to={`/referrals/${row.id}`}>{row.employer}</Link>
+            </h3>
+            {row.title ? <p className="small">{row.title}</p> : null}
+            <p className="small soft">
+              {row.running
+                ? "Looking for people now"
+                : row.at
+                  ? `${plural(row.found, "person", "people")} found, ${ago(row.at).toLowerCase()}`
+                  : "Not searched yet"}
+            </p>
+          </div>
+          <div className="ja-actions">
+            <Link className="btn" to={`/referrals/${row.id}`}>
+              {row.at ? "See people" : "Open"}
+            </Link>
+            {onRemove ? (
+              <button
+                type="button"
+                className="plain"
+                disabled={row.running}
+                onClick={() => onRemove(row.id)}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
