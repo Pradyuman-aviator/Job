@@ -167,3 +167,10 @@
 .ja section + section {
   margin-top: 2.4rem;
 }
+.ja-side section + section {
+  margin-top: 0;
+}
+.ja section > h2 {
+  margin-bottom: 0.7rem;
+}
+
