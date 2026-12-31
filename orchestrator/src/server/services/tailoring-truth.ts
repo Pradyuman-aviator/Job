@@ -71,6 +71,8 @@ const stem = (word: string) =>
 const rawTokens = (text: string): string[] =>
   text
     .replace(/(\w)\.(?=[a-z]{2}\b)/gi, "$1")
+    // "TPUs" is more than one "TPU".
+    .replace(/\b(\p{Lu}{2,})s\b/gu, "$1")
     .match(/[\p{L}\p{N}][\p{L}\p{N}+#&]*/gu) ?? [];
 
 const tokens = (text: string): string[] =>
