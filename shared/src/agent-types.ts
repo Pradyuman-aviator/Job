@@ -277,3 +277,69 @@ export type InboxItem = {
   done: boolean;
 };
 
+export type PlanStep = {
+  title: string;
+  detail: string;
+  minutes: number;
+  link: string;
+};
+
+export type TodayBrief = {
+  generatedAt: string;
+  queue: EvaluatedOpening[];
+  waiting: EvaluatedOpening[];
+  changed: EvaluatedOpening[];
+  urgent: InboxItem[];
+  questionCount: number;
+  uncertain: Submission[];
+  plan: PlanStep[];
+  scan: ScanStatus;
+  setup: { answers: number; proof: number; sources: number };
+  counts: {
+    open: number;
+    excluded: number;
+    offRole: number;
+    failedSources: number;
+  };
+};
+
+export type ScanStatus = {
+  running: boolean;
+  startedAt: string | null;
+  finishedAt: string | null;
+  done: number;
+  total: number;
+  found: number;
+  failed: number;
+};
+
+export type AgentRules = {
+  maxYears: number;
+  allowSenior: boolean;
+  countries: string[];
+  includeRemoteUnstated: boolean;
+  dailyLimit: number;
+  coachOn: boolean;
+};
+
+export type RuleChange = {
+  rules: AgentRules;
+  added: Array<{ id: string; title: string; employer: string }>;
+  removed: Array<{ id: string; title: string; employer: string }>;
+};
+
+export type CoachState = {
+  weekOf: string;
+  plan: { what: string; when: string; where: string; ifThen: string } | null;
+  actions: Array<{ label: string; done: number; goal: number }>;
+  goals: { applications: number; messages: number; practice: number };
+  rejections: number;
+  gaps: Array<{ skill: string; jobs: number }>;
+  pay: Array<{ label: string; low: string; high: string; jobs: number }>;
+  results: {
+    reviewMinutes: number;
+    shown: number;
+    pursued: number;
+    corrections: number;
+  };
+};
