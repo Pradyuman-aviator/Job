@@ -362,7 +362,7 @@ export function readYears(
 const EARLY =
   /\b(intern(?:ship)?|graduate|new grad|fresher|freshers|entry[- ]level|early career|campus|trainee|apprentice|junior|jr\.?|sde[- ]?(?:1|i)\b|engineer[- ]?(?:1|i)\b|associate (?:software|developer|engineer))\b/i;
 const SENIOR =
-  /\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect|distinguished|fellow|chief|(?:sde|engineer|developer|swe)[- ]?(?:2|3|4|ii|iii|iv)|sme)\b/i;
+  /\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect|distinguished|fellow|chief|(?:sde|sdet|engineer|developer|swe|scientist)[- ]{0,3}[2-4]|(?<!\bI\/)(?:ii|iii|iv)|sme)\b/i;
 
 export function readLevel(title: string): "early" | "senior" | "open" {
   // "Senior Associate" is senior; "Associate Software Engineer" is not.
