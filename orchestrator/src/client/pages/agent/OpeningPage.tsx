@@ -269,7 +269,10 @@ function PacketView({ id }: { id: string }) {
   const [report, setReport] = useState<FillReport | null>(null);
   const fill = useAct(
     () => send<FillReport>("POST", `/openings/${id}/fill`),
-    "Form filled. Check it, then submit it yourself.",
+    ({ filled }) =>
+      filled.length > 0
+        ? `Filled ${plural(filled.length, "field")}. Check it, then submit it yourself.`
+        : null,
   );
   const recheck = useAct(() =>
     send<FormCheck>("POST", `/openings/${id}/check-form`),
