@@ -214,3 +214,10 @@ describe("the filled form", () => {
         ],
       }),
     });
+    const result = await checkForm(
+      [field("Why us?", "I admire Globex")],
+      answers,
+      job,
+      {},
+      ask,
+    );
