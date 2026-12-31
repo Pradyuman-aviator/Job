@@ -173,3 +173,22 @@ const noContact = (text: string) =>
 const clip = (text: string, most: number) =>
   text.length <= most ? text : `${text.slice(0, most).replace(/\s\S*$/, "")}…`;
 
+export async function peopleOnGitHub(
+  job: Job,
+  read: Read,
+  notMe = "",
+  /** Filled as it goes, so a limit reached midway loses nothing. */
+  found: { people: Found[]; site: string } = { people: [], site: "" },
+): Promise<string | null> {
+  const org = await findOrg(job.employer, read);
+  if (!org) return `No GitHub organisation could be tied to ${job.employer}.`;
+  found.site = hostOf(org.blog);
+  const need = skillsIn(`${job.title}\n${job.description}`);
+  const repos = (
+    await read<Repo[]>(`/orgs/${org.login}/repos?sort=pushed&per_page=50`)
+  )
+    .filter((repo) => !repo.fork && !repo.archived)
+    .map((repo) => {
+      const about = skillsIn(
+        `${repo.language ?? ""} ${repo.name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`,
+      );
