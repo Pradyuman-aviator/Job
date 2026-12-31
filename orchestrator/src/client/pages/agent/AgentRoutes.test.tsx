@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppModeContext } from "@/client/components/layout";
 import { AgentRoutes } from "./AgentRoutes";
 
-vi.mock("@client/api", () => ({ hasAuthenticatedSession: vi.fn() }));
+vi.mock("@client/api", () => ({
+  hasAuthenticatedSession: vi.fn(),
+  getAuthBootstrapStatus: vi.fn(),
+}));
 vi.mock("./parts", () => ({
   Shell: ({ children }: { children: React.ReactNode }) => children,
 }));
