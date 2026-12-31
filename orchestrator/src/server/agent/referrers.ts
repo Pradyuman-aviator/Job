@@ -527,3 +527,15 @@ export async function peopleOnSite(
         ? `${plural(pages.length, "page")} on ${site} read. No useful name was found.`
         : `The team page and blog on ${site} could not be read.`,
   };
+}
+
+/** One entry a person, best first. A short list is never padded. */
+export function pickBest(people: Found[], most = MOST): Found[] {
+  const byName = new Map<string, Found>();
+  for (const person of people) {
+    const key = normalizeName(person.name);
+    const known = byName.get(key);
+    if (!known) {
+      byName.set(key, { ...person });
+      continue;
+    }
