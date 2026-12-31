@@ -152,3 +152,14 @@ export function worksThere(
       name.startsWith(`${key} `) ||
       name === normalizeName(login)
     );
+  };
+  const bio = person.bio ?? "";
+  const past = new RegExp(
+    `\\b(?:ex|former(?:ly)?|previously|past|was)\\b[^.;|\\n]{0,40}${key.replace(/ /g, "\\W+")}`,
+    "i",
+  );
+  if (past.test(bio) || past.test(person.company ?? "")) return false;
+  const company = person.company?.trim();
+  if (!company) return null;
+  return company.split(/[,|/&;]|\band\b|\s@/i).some(mine);
+}
