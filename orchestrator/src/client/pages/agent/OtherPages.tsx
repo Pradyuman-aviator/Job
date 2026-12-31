@@ -635,3 +635,13 @@ export function SourcesPage() {
     (id: string) => send("POST", `/sources/${id}/scan`),
     "Checked",
   );
+  const state = useAct((input: { id: string; state: string }) =>
+    send("PATCH", `/sources/${input.id}`, { state: input.state }),
+  );
+  if (!query.data) return <Loading query={query} />;
+  const troubled = (source: AgentSource) =>
+    ["failed", "suspicious"].includes(source.health);
+  const list = [...query.data].sort(
+    (a, b) =>
+      Number(troubled(b)) - Number(troubled(a)) || b.openings - a.openings,
+  );
