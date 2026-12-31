@@ -345,3 +345,63 @@ export async function scanSource(source: SourceRow): Promise<number> {
     throw error;
   }
 }
+
+const status: ScanStatus = {
+  running: false,
+  startedAt: null,
+  finishedAt: null,
+  done: 0,
+  total: 0,
+  found: 0,
+  failed: 0,
+};
+export const scanStatus = (): ScanStatus =>
+  status.startedAt
+    ? { ...status }
+    : { ...status, ...readKv("last_scan", {}), running: false };
+
+export async function scanAll(): Promise<void> {
+  if (status.running) return;
+  const sources = all(
+    "SELECT * FROM agent_sources WHERE tenant_id=? AND state='watching' ORDER BY COALESCE(last_attempt_at,'')",
+    tenant(),
+  ) as unknown as SourceRow[];
+  Object.assign(status, {
+    running: true,
+    startedAt: nowIso(),
+    finishedAt: null,
+    done: 0,
+    total: sources.length,
+    found: 0,
+    failed: 0,
+  });
+  try {
+    await eachLimited(sources, 6, async (source) => {
+      try {
+        status.found += await scanSource(source);
+      } catch (error) {
+        status.failed += 1;
+        logger.warn("Job Agent source failed", {
+          source: `${source.kind}:${source.token}`,
+          error: sanitizeUnknown(error),
+        });
+      }
+      status.done += 1;
+    });
+    expireOld();
+  } finally {
+    status.running = false;
+    status.finishedAt = nowIso();
+    writeKv("last_scan", status);
+  }
+}
+
+/** Deadlines pass even when the board is slow to remove the job. */
+export function expireOld(now = nowIso()): void {
+  run(
+    "UPDATE agent_openings SET state='closed', closed_at=? WHERE tenant_id=? AND state<>'closed' AND deadline_at IS NOT NULL AND deadline_at<?",
+    now,
+    tenant(),
+    now,
+  );
+}
