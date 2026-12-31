@@ -444,3 +444,12 @@ function location(
             excerpt: limited.excerpt,
             resolveBy: "employer",
           },
+        )
+      : check(
+          "location",
+          label,
+          "excluded",
+          "Remote, but limited to another country.",
+          {
+            excerpt: limited.excerpt,
+          },
