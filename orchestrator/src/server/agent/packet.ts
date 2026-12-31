@@ -151,3 +151,12 @@ export async function buildPacket(id: string): Promise<Packet | null> {
       because:
         "You have confirmed proof, but the skills line does not name it.",
     });
+  const absent = evidence.filter(
+    (item) => !item.proof && !listed.includes(item.need) && item.required,
+  );
+  if (absent.length > 0)
+    resumeEdits.push({
+      change: `Leave out ${absent.map((item) => item.need).join(", ")}`,
+      because:
+        "The posting asks for it, but you have no proof. Expect the question in an interview.",
+    });
