@@ -78,3 +78,12 @@ const LINKS: Array<[string, string]> = [
   ["/sources", "Sources and rules"],
 ];
 
+export function Shell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const today = useAgent<TodayBrief>("/today");
+  const count: Record<string, number | undefined> = {
+    "/": today.data?.queue.length,
+    "/questions": today.data?.questionCount,
+    "/inbox": today.data?.urgent.length,
+  };
