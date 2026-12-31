@@ -67,3 +67,13 @@
 .ja .soft {
   color: var(--soft);
 }
+.ja .small {
+  font-size: 0.9rem;
+}
+.ja .num {
+  font-variant-numeric: tabular-nums;
+}
+.ja .hot {
+  color: var(--hot);
+  font-weight: 600;
+}
