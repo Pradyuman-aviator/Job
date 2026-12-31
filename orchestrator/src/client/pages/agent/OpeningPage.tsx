@@ -269,7 +269,10 @@ function PacketView({ id }: { id: string }) {
   const [report, setReport] = useState<FillReport | null>(null);
   const fill = useAct(
     () => send<FillReport>("POST", `/openings/${id}/fill`),
-    "Form filled. Check it, then submit it yourself.",
+    ({ filled }) =>
+      filled.length > 0
+        ? `Filled ${plural(filled.length, "field")}. Check it, then submit it yourself.`
+        : null,
   );
   const recheck = useAct(() =>
     send<FormCheck>("POST", `/openings/${id}/check-form`),
@@ -399,15 +402,7 @@ function PacketView({ id }: { id: string }) {
           Opens a separate Chrome window. It stops before Submit, and leaves
           CAPTCHAs, pay and private questions to you.
         </p>
-        {report ? (
-          <output className="ja-note">
-            Filled {plural(report.filled.length, "field")}.
-            {report.left.length > 0
-              ? ` Left for you: ${report.left.map((row) => row.label).join(", ")}.`
-              : ""}
-            {report.check ? <CheckResult check={report.check} /> : null}
-          </output>
-        ) : null}
+        {report ? <FillResult report={report} /> : null}
       </section>
       {packet.intro ? (
         <section>
@@ -438,26 +433,60 @@ function PacketView({ id }: { id: string }) {
   );
 }
 
-function CheckResult({ check }: { check: FormCheck }) {
-  const who = check.qwen ? "The rules and Qwen" : "The rules";
+function FillResult({ report }: { report: FillReport }) {
+  const { filled, check } = report;
+  const issues = check?.issues ?? [];
+  const named = new Set(issues.map((issue) => issue.label));
+  const rest = report.left.filter((row) => !named.has(row.label));
   return (
-    <>
-      <p>
-        {who} looked at {plural(check.fields, "filled field")}.{" "}
-        {check.issues.length === 0
-          ? "Nothing stood out. Read it once yourself, then press Submit."
-          : "Look at these before you press Submit:"}
-      </p>
-      {check.issues.length > 0 ? (
-        <ul>
-          {check.issues.map((issue) => (
-            <li key={issue.label}>
-              <strong>{issue.label}</strong>: {issue.problem}
-            </li>
-          ))}
-        </ul>
+    <output className="ja-note ja-report">
+      <h3>
+        {filled.length > 0
+          ? `Filled ${plural(filled.length, "field")}`
+          : "Nothing was filled"}
+      </h3>
+      {filled.length > 0 ? (
+        <p>{filled.join(", ")}</p>
+      ) : (
+        <p>
+          The form is open in Chrome, but you have no saved answer for its
+          simple questions.{" "}
+          <Link to="/questions">Save your name, email and links</Link>, then try
+          again.
+        </p>
+      )}
+      {check && check.fields > 0 ? (
+        <p>
+          {check.qwen ? "The rules and Qwen" : "The rules"} checked{" "}
+          {plural(check.fields, "filled field")}.
+          {issues.length === 0
+            ? " Nothing stood out. Read it once yourself, then press Submit."
+            : ""}
+        </p>
       ) : null}
-    </>
+      {issues.length > 0 ? (
+        <div>
+          <h3>Look at these before you press Submit</h3>
+          <ul className="ja-why unknown">
+            {issues.map((issue) => (
+              <li key={issue.label}>
+                <strong>{issue.label}</strong>: {issue.problem}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {rest.length > 0 ? (
+        <div>
+          <h3>{issues.length > 0 ? "Also left for you" : "Left for you"}</h3>
+          <ul className="ja-why unknown">
+            {rest.map((row) => (
+              <li key={row.label}>{row.label}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </output>
   );
 }
 
