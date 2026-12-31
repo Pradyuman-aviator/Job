@@ -198,3 +198,36 @@ function interviewQuestions(
       (item) =>
         `${plainGroup(item.group)}: “${shortClaim(item.text)}”. What was broken before, what did you try first, and how do you know it worked?`,
     );
+  for (const item of evidence
+    .filter((entry) => entry.required && entry.proof)
+    .slice(0, 3))
+    out.push(
+      `Where have you used ${item.need}, and what would you do differently now?`,
+    );
+  for (const item of evidence
+    .filter((entry) => entry.required && !entry.proof)
+    .slice(0, 2))
+    out.push(
+      `You have not shown ${item.need} yet. How would you learn enough in your first two weeks?`,
+    );
+  return out;
+}
+
+/** Hands the job to JobOps for resume tailoring, PDF export and tracking. */
+export async function sendToJobOps(id: string): Promise<string> {
+  const opening = getOpening(id);
+  if (!opening) throw new Error("Opening not found");
+  const job = await jobsRepo.createJob({
+    source: "manual",
+    title: opening.title,
+    employer: opening.employer,
+    jobUrl: opening.url,
+    applicationLink: opening.applyUrl,
+    location: opening.location,
+    jobDescription: opening.description,
+    ...(opening.deadlineAt ? { deadline: opening.deadlineAt } : {}),
+    ...(opening.postedAt ? { datePosted: opening.postedAt } : {}),
+    ...(opening.requisitionId ? { sourceJobId: opening.requisitionId } : {}),
+  });
+  return job.id;
+}
