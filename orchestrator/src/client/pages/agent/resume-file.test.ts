@@ -8,3 +8,20 @@ const at = (str: string, x: number, y: number, width = str.length * 5) => ({
   width,
   height: 10,
 });
+
+describe("resume files", () => {
+  it("joins wrapped bullets, splits off dates and keeps links", () => {
+    expect(
+      pageLines(
+        [
+          at("Portal", 40, 700),
+          at("Jun 2026", 500, 700),
+          at("•", 50, 685, 4),
+          at("Fixed the ﬁlter in", 62, 685),
+          at("Kubernetes and more", 62, 673),
+          at("•", 50, 660, 4),
+          at("Second point", 62, 660),
+          at("Projects", 40, 640),
+        ],
+        [{ url: "https://example.com/pr", rect: [60, 670, 160, 684] }],
+      ),
