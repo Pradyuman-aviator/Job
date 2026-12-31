@@ -57,3 +57,20 @@ function Setup({ brief }: { brief: TodayBrief }) {
       </ul>
     </section>
   );
+}
+
+export function TodayPage() {
+  const query = useAgent<TodayBrief>("/today", 60_000);
+  const rules = useAgent<AgentRules>("/rules");
+  const brief = query.data;
+  const scan = useAct(() => send("POST", "/scan"), "Checking employers now");
+  const running = brief?.scan.running ?? false;
+  const { refetch } = query;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => void refetch(), 4_000);
+    return () => window.clearInterval(timer);
+  }, [running, refetch]);
+  useReviewTimer((brief?.queue.length ?? 0) > 0);
+  if (!brief) return <Loading query={query} />;
+
